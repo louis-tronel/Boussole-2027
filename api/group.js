@@ -49,7 +49,7 @@ function cleanProfile(p) {
   if (!p || typeof p !== "object") return null;
   const label = typeof p.label === "string" ? p.label.trim().slice(0, 40) : "";
   if (!label) return null;
-  if (!Array.isArray(p.hist) || p.hist.length > 20) return null;
+  if (!Array.isArray(p.hist) || p.hist.length > 30) return null;
   const hist = [];
   for (const h of p.hist) {
     if (!h || typeof h.qid !== "string" || !RE_QID.test(h.qid)) return null;

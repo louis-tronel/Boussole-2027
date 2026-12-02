@@ -146,6 +146,15 @@ img,svg{max-width:100%}
 const UPDATED = "2 décembre 2026";
 const PG = "https://poligraph.fr/elections/presidentielle-2027/mesures/";
 const TH = "https://poligraph.fr/elections/presidentielle-2027/themes/";
+const PS = "https://www.publicsenat.fr/actualites/economie/presidentielle-que-proposent-les-candidats-pour-augmenter-les-salaires";
+const MT = "https://placement.meilleurtaux.com/placement-financier/actualites/2026-septembre/heritage-taxer-plus-ou-taxer-moins-le-grand-clivage-de-la-presidentielle-2027.html";
+const SPL = "https://www.sondages-presidentielle2027.fr/themes/logement-presidentielle-2027.html";
+const SPI = "https://www.sondages-presidentielle2027.fr/themes/institutions-presidentielle-2027.html";
+const VI = "https://votons-2027.fr/themes/institutions";
+const SEL = "https://selectra.info/energie/actualites/marche/presidentielle-2027-facture-electricite-candidats";
+const KO = "https://kohenavocats.com/abroger-loi-aide-a-mourir-presidentielle-2027-candidats-constitution-cedh/";
+const FI = "https://www.franceinfo.fr/societe/euthanasie/presidentielle-2027-les-candidats-hostiles-a-la-loi-sur-la-fin-de-vie-vont-ils-promettre-de-l-abroger_8108582.html";
+const AFP = "https://actu.orange.fr/france/presidentielle-attal-veut-donner-quot-un-temps-d-avance-quot-a-la-france-et-justifie-les-raisons-de-sa-candidature-CNT000002u9BfR.html";
 const CAND = "https://poligraph.fr/elections/presidentielle-2027/candidats/";
 const VS = "https://votons-2027.fr/themes/securite";
 
@@ -161,8 +170,8 @@ const C = [
   {id:"tondelier", name:"Marine Tondelier", party:"Les Écologistes"},
 ];
 
-// 14 thèmes, chacun avec une ou plusieurs questions possibles. Une seule question est posée par thème ;
-// le parcours choisit à chaque étape celle qui départage le mieux les candidats les plus proches de vos réponses.
+// 16 thèmes, chacun avec une ou plusieurs questions possibles. Le parcours aborde d'abord chaque thème une fois,
+// puis complète avec d'autres questions ; à chaque étape, il choisit celle qui départage le mieux les candidats les plus proches de vos réponses.
 // Options A à E, chacune avec une valeur de +2 à -2. Positions : [valeur, résumé, source]. Absente = pas de position documentée.
 const T = [
  {id:"eco", name:"Économie et travail", qs:[
@@ -184,6 +193,15 @@ const T = [
       retailleau:[2,"Capitalisation pour les nouveaux entrants (25 à 30 % de la pension).","https://lessentieldeleco.fr/9412-david-lisnard-un-programme-de-rupture-pour-la-droite/"],
       attal:[1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 53 : un pilier de capitalisation, compte ouvert à la naissance et abondé de 1 000 € par l'État.","https://actu.orange.fr/france/presidentielle-attal-veut-donner-quot-un-temps-d-avance-quot-a-la-france-et-justifie-les-raisons-de-sa-candidature-CNT000002u9BfR.html"],
       melenchon:[-2,"Supprimer les avantages fiscaux de la capitalisation.",PG+"jean-luc-melenchon-supprimer-les-avantages-fiscaux-de-la-retraite-par-capitalisation-pour-financer-le-systeme-de-retraite-par-repartition"]}},
+  {id:"smic", text:"Pour augmenter les salaires, la priorité devrait être de…",
+   o:["Augmenter fortement le Smic (vers 1 700 € net)","Augmenter le Smic, en aidant les petites entreprises","Supprimer des cotisations ou la CSG pour augmenter le net","Exonérer les heures supplémentaires pour travailler plus","Ne pas augmenter le Smic, alléger les charges sur les hausses de salaire"],
+   p:{melenchon:[2,"Smic à 1 700 € net dès l'élection, indexation des salaires sur l'inflation.",PS],
+      glucksmann:[2,"Smic à 1 700 € net, CSG rendue progressive.",PS],
+      tondelier:[1,"Smic à 2 000 € brut dès 2027, avec une compensation pour les petites entreprises.",PS],
+      attal:[0,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 10 : supprimer la CSG sur les revenus d'activité, jusqu'à 270 € net de plus par mois.",AFP],
+      philippe:[-1,"Heures au-delà de 35 h, négociées dans l'entreprise, défiscalisées et sans cotisations.",PS],
+      retailleau:[-1,"Heures au-delà de 1 623 h par an exonérées de cotisations et d'impôt sur le revenu.",PS],
+      lepen:[-2,"Pas de hausse du Smic ; exonérer de cotisations les hausses de salaire (proposition du RN, 2023).",PS]}}
  ]},
  {id:"tax", name:"Fiscalité", qs:[
   {id:"isf", text:"Faut-il taxer davantage les très grandes fortunes ?",
@@ -193,6 +211,15 @@ const T = [
       glucksmann:[1,"Contribution exceptionnelle d'un an sur les plus hauts patrimoines (50 Md€).",TH+"economie-budget"],
       lepen:[1,"Remplacer l'impôt sur la fortune immobilière par un impôt sur la fortune financière.",TH+"economie-budget"],
       attal:[-1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 10 et 55 : suppression de la CSG sur les revenus d'activité, aucune hausse d'impôt sur l'héritage.","https://actu.orange.fr/france/presidentielle-attal-veut-donner-quot-un-temps-d-avance-quot-a-la-france-et-justifie-les-raisons-de-sa-candidature-CNT000002u9BfR.html"]}},
+  {id:"succ", text:"Les droits de succession (l'impôt sur l'héritage) devraient…",
+   o:["Fortement augmenter sur les gros héritages, avec un plafond","Augmenter seulement sur les très gros héritages","Rester tels quels","Baisser, surtout pour les donations aux enfants et petits-enfants","Baisser nettement pour tous"],
+   p:{melenchon:[2,"Taxer davantage les grandes successions, héritage plafonné à 12 M€ par bénéficiaire.",MT],
+      tondelier:[1,"Contribution de 10 % au-delà de 4 M€, et de 10 % de plus au-delà de 13 M€.",MT],
+      glucksmann:[1,"Taxer davantage les « méga-héritages », environ 1 % des successions.",MT],
+      attal:[-1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 55 : transmission aux petits-enfants alignée sur celle aux enfants, aucune hausse d'impôt sur l'héritage.",AFP],
+      philippe:[-1,"Relever fortement les plafonds de donation.",MT],
+      retailleau:[-2,"Baisser les droits de succession.",MT],
+      lepen:[-2,"Abattement en ligne directe porté à 100 000 €, 300 000 € de biens immobiliers exonérés.",MT]}}
  ]},
  {id:"debt", name:"Dette publique", qs:[
   {id:"dep", text:"Pour réduire la dette publique, il faut surtout…",
@@ -225,6 +252,26 @@ const T = [
       lisnard:[2,"Baisse de 120 Md€ des cotisations, suppression de la C3S, baisse des impôts de production.","https://cryptoast.fr/?p=230808"],
       glucksmann:[-1,"Pilotage public de l'industrie, Crédit d'impôt recherche plafonné pour les grands groupes.",TH+"economie-budget"],
       melenchon:[-2,"Pôle public bancaire, aides conditionnées, renationalisation d'Engie.",CAND+"jean-luc-melenchon"]}},
+ ]},
+ {id:"log", name:"Logement", qs:[
+  {id:"loyers", text:"L'encadrement des loyers devrait…",
+   o:["Être généralisé à toute la France","Être renforcé dans les zones tendues","Être maintenu là où il existe","Être allégé","Être supprimé"],
+   p:{melenchon:[2,"Encadrer les loyers sur l'ensemble du territoire.",SPL],
+      tondelier:[2,"Généraliser l'encadrement des loyers.",SPL],
+      glucksmann:[1,"Renforcer l'encadrement et les protections des locataires.",SPL],
+      attal:[0,"Maintien dans les zones tendues, opposé à sa généralisation.",SPL],
+      philippe:[-1,"Réservé sur l'encadrement généralisé, alléger les contraintes.",SPL],
+      retailleau:[-2,"Opposé à l'encadrement des loyers, jugé contre-productif.",SPL]}}
+ ]},
+ {id:"sante", name:"Santé", qs:[
+  {id:"medecins", text:"Contre les déserts médicaux, l'installation des médecins devrait…",
+   o:["Être imposée dans les zones qui en manquent","Être régulée : en zone bien dotée, seulement pour remplacer un départ","Rester libre, en répartissant davantage de jeunes médecins","Rester libre, avec des incitations financières","Rester totalement libre"],
+   p:{melenchon:[2,"Réguler l'installation des médecins par la contrainte (L'Avenir en commun, nov. 2026).","https://repere2027.fr/programmes/sante/"],
+      tondelier:[1,"En zone surdotée, s'installer seulement au départ d'un confrère, sinon hors conventionnement.","https://www.egora.fr/actus-pro/politiques/deserts-medicaux-hopital-ame-huit-candidats-la-presidentielle-devoilent-leurs"],
+      philippe:[1,"Une semaine par an en zone sous-dotée pour chaque médecin ; règle d'installation à négocier, sinon imposée.","https://www.whatsupdoc-lemag.fr/article/presidentielle-2027-une-semaine-par-en-desert-medical-14-000-medecins-formes-par-ce-que"],
+      attal:[0,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 49 : répartir 3 000 docteurs juniors dans les territoires qui manquent de médecins.",AFP],
+      retailleau:[-1,"Volontariat : frais de déplacement et indemnité pour les médecins qui vont en désert médical.","https://www.egora.fr/actus-pro/politiques/deserts-medicaux-hopital-ame-huit-candidats-la-presidentielle-devoilent-leurs"],
+      lisnard:[-1,"Refuse la régulation ; mieux rembourser les actes en zone sous-dotée.","https://repere2027.fr/programmes/sante/"]}}
  ]},
  {id:"immi", name:"Immigration", qs:[
   {id:"flux", text:"L'immigration légale en France devrait…",
@@ -285,7 +332,7 @@ const T = [
       lepen:[-1,"Pas d'engagement financier au-delà de ceux déjà pris.",TH+"affaires-etrangeres-defense"],
       melenchon:[-1,"Priorité à un cadre diplomatique : cessez-le-feu, retrait russe, négociations.",TH+"affaires-etrangeres-defense"]}},
  ]},
- {id:"nuc", name:"Nucléaire", qs:[
+ {id:"nuc", name:"Nucléaire et énergie", qs:[
   {id:"epr", text:"Pour le nucléaire, la France devrait…",
    o:["Construire au moins 14 nouveaux réacteurs","Construire de nouveaux réacteurs en complément des renouvelables","Prolonger les centrales existantes sans en construire","Réduire progressivement sa part","En sortir"],
    p:{lepen:[2,"20 EPR2 d'ici 2045, plus des petits réacteurs.",TH+"environnement-energie"],
@@ -296,6 +343,11 @@ const T = [
       glucksmann:[1,"Construire à temps de nouvelles unités, doubler les renouvelables.",TH+"environnement-energie"],
       melenchon:[-2,"Arrêter le programme EPR2, fermer progressivement les centrales.",TH+"environnement-energie"],
       tondelier:[-2,"Arrêt des EPR2 et SMR, sortie en une vingtaine d'années.","https://www.elyseescope.com/candidat/marine-tondelier/energie-q16-"]}},
+  {id:"elec", text:"Pour le prix de l'électricité, la France devrait…",
+   o:["Sortir des règles du marché européen : un prix fixé sur nos coûts de production","Rester dans le marché européen, avec des tarifs fortement régulés","Sans avis tranché","Rester dans le marché européen et miser sur une production moins chère","Laisser jouer davantage la concurrence"],
+   p:{melenchon:[2,"Annuler la libéralisation du marché, tarifs réglementés calculés sur les coûts de production.",SEL],
+      lepen:[2,"Fonder le prix de l'électricité sur les coûts de production français ; TVA à 5,5 %.",SEL],
+      retailleau:[-1,"Sortir du marché européen est « une fausse piste » ; viser une baisse de 10 % du prix.",SEL]}}
  ]},
  {id:"env", name:"Environnement", qs:[
   {id:"enr", text:"L'éolien et le solaire devraient…",
@@ -330,6 +382,12 @@ const T = [
   {id:"cannabis", text:"Le cannabis devrait…",
    o:["Être légalisé et encadré par l'État","Être dépénalisé pour l'usage personnel","Sans avis tranché","Rester interdit avec des amendes","Être réprimé plus durement"],
    p:{tondelier:[2,"Légaliser et encadrer le cannabis.",VS]}},
+  {id:"findevie", text:"L'aide à mourir, légalisée en 2026, devrait…",
+   o:["Devenir un droit inscrit dans la Constitution","Être maintenue telle qu'elle a été votée","Être maintenue, en surveillant les dérives","Être réévaluée, voire soumise à référendum","Être abrogée"],
+   p:{melenchon:[2,"Inscrire dans la Constitution le droit de mourir dans la dignité (L'Avenir en commun, nov. 2026).",KO],
+      attal:[1,"A voté la loi et salué « la consécration d'un droit nouveau ».",KO],
+      lepen:[0,"Pas d'abrogation, mais une vigilance sur les dérives (porte-parole du RN, juillet 2026).",FI],
+      retailleau:[-1,"Faire un bilan au bout d'un an, puis éventuellement un référendum.",FI]}}
  ]},
  {id:"inst", name:"Réforme des institutions", qs:[
   {id:"ric", text:"Les citoyens devraient-ils pouvoir déclencher eux-mêmes un référendum ?",
@@ -343,9 +401,18 @@ const T = [
    o:["Tout à fait d'accord","Plutôt d'accord","Sans avis tranché","Plutôt pas d'accord","Pas du tout d'accord"],
    p:{retailleau:[2,"Permettre au peuple de « censurer la censure » par référendum.","https://www.publicsenat.fr/actualites/politique/presidentielle-2027-bruno-retailleau-veut-renverser-la-table-avec-une-profonde-reforme-constitutionnelle"],
       lisnard:[2,"Recours au référendum contre les censures du Conseil constitutionnel.","https://lessentieldeleco.fr/9412-david-lisnard-un-programme-de-rupture-pour-la-droite/"]}},
+  {id:"propor", text:"Les députés devraient être élus…",
+   o:["À la proportionnelle intégrale","Largement à la proportionnelle (par exemple par région)","Avec une petite dose de proportionnelle","Plutôt au scrutin majoritaire actuel","Au scrutin majoritaire : la proportionnelle bloquerait le pays"],
+   p:{melenchon:[2,"Introduire la proportionnelle intégrale.",SPI],
+      tondelier:[2,"Proportionnelle intégrale sans prime majoritaire aux législatives.",VI],
+      glucksmann:[1,"Instaurer immédiatement la proportionnelle, de préférence par circonscriptions régionales.",VI],
+      lepen:[1,"Mettre en place la proportionnelle (programme du RN).",VI],
+      attal:[0,"Réservé sur la proportionnelle intégrale, favorable à une dose limitée.",SPI],
+      philippe:[-2,"Opposé à la proportionnelle, qui risquerait de créer des gouvernements fragiles.",SPI],
+      retailleau:[-2,"Opposé à la proportionnelle, qu'il juge susceptible de paralyser le pays.",SPI]}}
  ]},
 ];
-const NQ = T.length + 1; // 14 thèmes + la question des priorités
+const CORE = 19, NQ = CORE + 1, MAX_REFINE = 5; // 19 questions + les priorités, puis jusqu'à 5 questions de départage
 const VALS = [2,1,0,-1,-2], LET = ["A","B","C","D","E"];
 const MIN_COMMON = 4, PRIO_W = 3, PRIOR_K = 2; // PRIOR_K : poids d'un avis « neutre » (50 %) ajouté à chaque score
 const confidence=n=>n>=10?"élevée":n>=6?"moyenne":"faible";
@@ -376,7 +443,7 @@ const app=document.getElementById("app");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const val=h=>h.picks&&h.picks.length?h.picks.reduce((a,i)=>a+VALS[i],0)/h.picks.length:null;
-const done=()=>S.hist.length>=T.length&&S.prio&&S.prio.length===3;
+const done=()=>S.hist.length>0&&S.prio&&S.prio.length===3;
 
 function scoresFor(hist,prio){
   return C.map(c=>{
@@ -393,18 +460,18 @@ const ranked=(hist,prio)=>scoresFor(hist,prio).sort((a,b)=>{
   const al=a.n<MIN_COMMON,bl=b.n<MIN_COMMON; if(al!==bl)return al?1:-1;
   return (b.pct??-1)-(a.pct??-1)||a.c.name.localeCompare(b.c.name,"fr")});
 
-// Choix adaptatif : parmi les thèmes pas encore abordés, la question dont les positions varient le plus
+// Choix adaptatif : d'abord un thème pas encore abordé, puis d'autres questions ; à chaque fois, la question dont les positions varient le plus
 // parmi les candidats pondérés par leur proximité actuelle avec vos réponses.
 function nextQuestion(){
   const doneT=new Set(S.hist.map(h=>QBY[h.qid].theme.id));
   const sc=scores(), w={}; sc.forEach(r=>w[r.c.id]=Math.exp(5*(r.score==null?.5:r.score)));
-  let best=null;
-  T.forEach((t,ti)=>{ if(doneT.has(t.id))return;
-    t.qs.forEach(q=>{
+  const asked=new Set(S.hist.map(h=>h.qid)); let best=null;
+  T.forEach((t,ti)=>{
+    t.qs.forEach(q=>{ if(asked.has(q.id))return;
       const ids=C.map(c=>c.id).filter(id=>q.p[id]); if(!ids.length)return;
       const W=ids.reduce((a,id)=>a+w[id],0), m=ids.reduce((a,id)=>a+w[id]*q.p[id][0],0)/W;
       const v=ids.reduce((a,id)=>a+w[id]*(q.p[id][0]-m)**2,0)/W;
-      const s=v*(ids.length/C.length)+0.001*(T.length-ti);
+      const s=v*(ids.length/C.length)+0.001*(T.length-ti)+(doneT.has(t.id)?0:100); // chaque thème d'abord
       if(!best||s>best.s)best={q,s};
     });
   });
@@ -436,7 +503,7 @@ function intro(){
       ${started?'<button class="btn ghost" id="reset">Recommencer à zéro</button>':""}
       <span id="grpslot">${groupLink()}</span></div>
     <div class="facts">
-      <div class="fact"><b>${NQ}</b><span class="small muted">questions, environ 5 minutes</span></div>
+      <div class="fact"><b>${NQ}</b><span class="small muted">questions, environ 7 minutes</span></div>
       <div class="fact"><b>${C.length}</b><span class="small muted">candidats en tête des sondages</span></div>
       <div class="fact"><b>×3</b><span class="small muted">pour vos trois sujets prioritaires</span></div></div>
     <div class="themes">${T.map(t=>`<span>${esc(t.name)}</span>`).join("")}</div>
@@ -451,7 +518,7 @@ function bindGrp(){const b=$("grp"); if(b) b.onclick=()=>{S.view="group";render(
 
 function question(){
   const i=S.hist.length;
-  if(i>=T.length){S.view="prio";return render()}
+  if(i>=CORE){ if(S.prio&&S.prio.length===3){S.view="results";render();if(G.mine)saveProfile(G.mine.label);return} S.view="prio";return render()}
   const q=nextQuestion();
   const why = i===0?"Première question : celle qui sépare le plus nettement les candidats."
     : i<3?"Choisie parmi les sujets restants pour situer vos grandes orientations."
@@ -479,10 +546,10 @@ function refine(){
     onBack:()=>{S.rq=[];S.sel=[];S.note="";S.view="results";render()}});
 }
 function refineCandidates(R){
-  if(R.length<2||R[0].n<MIN_COMMON||R[1].n<MIN_COMMON||R[0].pct-R[1].pct>6) return [];
+  if(R.length<2||R[0].n<MIN_COMMON||R[1].n<MIN_COMMON||R[0].pct-R[1].pct>8) return [];
   const a=R[0].c.id,b=R[1].c.id, asked=new Set(S.hist.map(h=>h.qid));
   return Object.values(QBY).filter(q=>!asked.has(q.id)&&q.p[a]&&q.p[b]&&q.p[a][0]!==q.p[b][0])
-    .sort((x,y)=>Math.abs(y.p[a][0]-y.p[b][0])-Math.abs(x.p[a][0]-x.p[b][0])).slice(0,3).map(q=>q.id);
+    .sort((x,y)=>Math.abs(y.p[a][0]-y.p[b][0])-Math.abs(x.p[a][0]-x.p[b][0])).slice(0,MAX_REFINE).map(q=>q.id);
 }
 
 function askView(q,o){
@@ -586,7 +653,8 @@ function results(){
     <div class="card winner"><span class="mono">${esc(mono(W.c))}</span>
       <div class="stack" style="gap:4px"><span class="wname">${esc(W.c.name)}</span><span class="rparty">${esc(W.c.party)} · ${W.n} sujets comparés · fiabilité ${confidence(W.n)}</span></div>
       <span class="big">${W.pct==null?"–":W.pct+"%"}</span></div>
-    ${RQ.length?`<div class="card refine"><div class="stack" style="gap:4px"><b>Résultat serré entre ${esc(R[0].c.name)} et ${esc(R[1].c.name)}</b><span class="small muted">${RQ.length} question${RQ.length>1?"s":""} de plus, choisie${RQ.length>1?"s":""} pour les départager.</span></div><button class="btn accent" id="refine">Affiner</button></div>`:""}
+    ${S.hist.length<CORE?`<div class="card refine"><div class="stack" style="gap:4px"><b>Nouvelles questions disponibles</b><span class="small muted">${CORE-S.hist.length} question${CORE-S.hist.length>1?"s":""} de plus sur des sujets ajoutés depuis (salaires, héritage, logement, santé…).</span></div><button class="btn accent" id="more">Compléter</button></div>`:""}
+    ${RQ.length&&S.hist.length>=CORE?`<div class="card refine"><div class="stack" style="gap:4px"><b>Résultat serré entre ${esc(R[0].c.name)} et ${esc(R[1].c.name)}</b><span class="small muted">${RQ.length} question${RQ.length>1?"s":""} de plus, choisie${RQ.length>1?"s":""} pour les départager.</span></div><button class="btn accent" id="refine">Affiner</button></div>`:""}
     <div class="row"><button class="btn ghost" id="shareres">Partager mon résultat</button><span class="small muted" id="shmsg"></span></div>
     <p class="small muted">Vos priorités, comptées triple : ${esc(prioNames.join(", "))}. Touchez un nom pour voir le détail question par question, avec les sources.</p>
     <div class="card" style="padding-block:10px">${R.map(r=>{const low=r.n<MIN_COMMON; return `<details class="result ${low?"low":""}">
@@ -617,6 +685,7 @@ function results(){
   $("m").onclick=()=>{S.view="method";render()};
   app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{S.editQ=b.dataset.edit;S.shown=null;S.view="edit";render()});
   $("editprio").onclick=()=>{S.view="prio";S.prioBack="results";render()};
+  const mo=$("more"); if(mo) mo.onclick=()=>{S.shown=null;S.view="q";render()};
   const rf=$("refine"); if(rf) rf.onclick=()=>{S.rq=RQ;S.rqTotal=RQ.length;S.shown=null;S.view="refine";render()};
   $("shareres").onclick=async()=>{
     const url=location.origin+location.pathname;
@@ -717,8 +786,8 @@ function method(){
     <ul>
       <li><b>Candidats.</b> Les huit candidats déclarés les mieux placés dans la moyenne des sondages de <a href="https://votons-2027.fr/sondages" target="_blank" rel="noopener">Votons</a> (1er décembre 2026) et dont le programme est documenté. Éric Zemmour et Teddy Riner (environ 3 % chacun) ne sont pas inclus faute de programme recensé à cette date. La liste officielle sera arrêtée par le Conseil constitutionnel après les parrainages.</li>
       <li><b>Positions.</b> En priorité les mesures recensées par <a href="https://poligraph.fr/elections/presidentielle-2027/candidats" target="_blank" rel="noopener">Poligraph</a> et <a href="https://votons-2027.fr/themes/securite" target="_blank" rel="noopener">Votons</a>, qui renvoient aux programmes et sites de campagne. À défaut, articles de presse. Chaque position est liée à sa source.</li>
-      <li><b>Parcours adaptatif.</b> ${T.length} thèmes (économie et travail, fiscalité, dette, services publics, compétitivité, immigration, Europe, défense, politique étrangère, nucléaire, environnement, justice et sécurité, libertés, institutions), une question par thème. À chaque étape, la boussole choisit, parmi les thèmes restants, la question où les candidats les plus proches de vos réponses divergent le plus.</li>
-      <li><b>Score.</b> Accord de 100 % pour une réponse identique à la position du candidat, 0 % pour l'extrême opposé. Deux options cochées donnent une réponse intermédiaire. Vos trois priorités comptent triple. Pour éviter qu'un candidat peu documenté soit surclassé, chaque score est légèrement ramené vers 50 % (comme si deux réponses neutres s'y ajoutaient) ; l'indice de fiabilité dépend du nombre de sujets comparés. Si les deux premiers sont à moins de 6 points, la boussole propose jusqu'à trois questions de départage. Les commentaires ne changent pas le score : ils figurent dans votre récapitulatif. Sous ${MIN_COMMON} sujets en commun, le résultat est signalé comme peu fiable.</li>
+      <li><b>Parcours adaptatif.</b> ${CORE} questions puis vos trois priorités. Le parcours aborde d'abord chacun des ${T.length} thèmes une fois (économie et travail, fiscalité, dette, services publics, compétitivité, immigration, logement, santé, Europe, défense, politique étrangère, énergie, environnement, justice et sécurité, libertés, institutions), puis complète avec d'autres questions. À chaque étape, il choisit la question où les candidats les plus proches de vos réponses divergent le plus. Tous les candidats ne se sont pas prononcés sur tout : une question sans position documentée pour un candidat est simplement ignorée dans son score.</li>
+      <li><b>Score.</b> Accord de 100 % pour une réponse identique à la position du candidat, 0 % pour l'extrême opposé. Deux options cochées donnent une réponse intermédiaire. Vos trois priorités comptent triple. Pour éviter qu'un candidat peu documenté soit surclassé, chaque score est légèrement ramené vers 50 % (comme si deux réponses neutres s'y ajoutaient) ; l'indice de fiabilité dépend du nombre de sujets comparés. Si les deux premiers sont à 8 points ou moins, la boussole propose jusqu'à cinq questions de départage, choisies là où ces deux candidats divergent. Les commentaires ne changent pas le score : ils figurent dans votre récapitulatif. Sous ${MIN_COMMON} sujets en commun, le résultat est signalé comme peu fiable.</li>
       <li><b>Groupe.</b> Partager son profil est facultatif. Un groupe est désigné par un code aléatoire contenu dans son lien. Un profil partagé (prénom, réponses, commentaires, priorités) est visible par toutes les personnes qui ont ce lien ; chacun peut retirer le sien à tout moment, depuis l'appareil où il l'a créé. Les scores du groupe sont recalculés avec les positions à jour des candidats.</li>
       <li><b>Limites.</b> Quinze questions ne résument pas un programme, et placer une position sur cinq niveaux reste une interprétation ; les sources permettent de vérifier. Certains thèmes (libertés, institutions) sont encore peu couverts par les programmes publiés. La boussole est mise à jour chaque mois.</li>
     </ul><div class="row"><button class="btn ghost" id="b">Retour</button></div></div>`;
