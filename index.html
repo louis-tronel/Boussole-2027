@@ -117,6 +117,16 @@ textarea{min-height:60px;resize:vertical}
 .gtable td.top{font-weight:700;color:var(--accent-ink);background:var(--accent);border-radius:8px}
 .gtable td.lowc{color:var(--muted)}
 .method li{margin-bottom:8px}
+.nuance summary{cursor:pointer;color:var(--muted);font-size:.9rem;list-style:none}
+.nuance summary::-webkit-details-marker{display:none}
+.nuance summary::before{content:"+ "}
+.nuance[open] summary::before{content:"− "}
+.nuance textarea{margin-top:8px}
+.qnav{position:sticky;bottom:0;z-index:2;background:var(--paper);margin:0 calc(-1 * clamp(20px,5vw,36px)) calc(-1 * clamp(20px,5vw,36px));padding:12px clamp(20px,5vw,36px) calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);border-radius:0 0 22px 22px}
+.refine{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:18px 20px;border-color:var(--accent)}
+.recap-row{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.recap-row .linkbtn{flex:none;padding:0}
+@media (hover:none){.kbd-hint{display:none}}
 .fade{animation:fade .35s ease both}
 @keyframes fade{from{opacity:.001;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -325,7 +335,9 @@ const T = [
    o:["Oui, un vrai référendum d'initiative citoyenne","Oui, en abaissant fortement le seuil du référendum d'initiative partagée","Sans avis tranché","Avec prudence, la démocratie représentative suffit","Non"],
    p:{glucksmann:[2,"Droit d'initiative citoyenne pour déclencher un référendum.",CAND+"raphael-glucksmann"],
       lisnard:[1,"Rendre effectif le référendum d'initiative populaire.","https://lessentieldeleco.fr/9412-david-lisnard-un-programme-de-rupture-pour-la-droite/"],
-      retailleau:[1,"Abaisser le seuil du RIP d'environ 5 à 2,5 millions de signatures.","https://www.publicsenat.fr/actualites/politique/presidentielle-2027-bruno-retailleau-veut-renverser-la-table-avec-une-profonde-reforme-constitutionnelle"]}},
+      retailleau:[1,"Abaisser le seuil du RIP d'environ 5 à 2,5 millions de signatures.","https://www.publicsenat.fr/actualites/politique/presidentielle-2027-bruno-retailleau-veut-renverser-la-table-avec-une-profonde-reforme-constitutionnelle"],
+      lepen:[2,"Inscrire dans la Constitution un référendum d'initiative citoyenne législatif.",TH+"institutions"],
+      melenchon:[2,"Référendums d'initiative citoyenne pour proposer ou abroger des lois et révoquer des élus.","https://www.elyseescope.com/le-radar/jean-luc-melenchon-consultation-populaire"]}},
   {id:"cc", text:"Après la censure d'une loi par le Conseil constitutionnel, le peuple devrait pouvoir trancher par référendum.",
    o:["Tout à fait d'accord","Plutôt d'accord","Sans avis tranché","Plutôt pas d'accord","Pas du tout d'accord"],
    p:{retailleau:[2,"Permettre au peuple de « censurer la censure » par référendum.","https://www.publicsenat.fr/actualites/politique/presidentielle-2027-bruno-retailleau-veut-renverser-la-table-avec-une-profonde-reforme-constitutionnelle"],
@@ -334,7 +346,8 @@ const T = [
 ];
 const NQ = T.length + 1; // 14 thèmes + la question des priorités
 const VALS = [2,1,0,-1,-2], LET = ["A","B","C","D","E"];
-const MIN_COMMON = 4, PRIO_W = 3;
+const MIN_COMMON = 4, PRIO_W = 3, PRIOR_K = 2; // PRIOR_K : poids d'un avis « neutre » (50 %) ajouté à chaque score
+const confidence=n=>n>=10?"élevée":n>=6?"moyenne":"faible";
 const QBY = {}; T.forEach(t=>t.qs.forEach(q=>{QBY[q.id]={...q,theme:t}}));
 
 
@@ -369,7 +382,9 @@ function scoresFor(hist,prio){
     let num=0,den=0,n=0;
     hist.forEach(h=>{const q=QBY[h.qid]; if(!q)return; const u=val(h),p=q.p[c.id]; if(u==null||!p)return;
       const w=prio&&prio.includes(q.theme.id)?PRIO_W:1; num+=w*(1-Math.abs(u-p[0])/4); den+=w; n++;});
-    return {c,score:den?num/den:null,n,pct:den?Math.round(100*num/den):null};
+    // Un score calculé sur peu de sujets est ramené vers 50 %, pour ne pas surclasser un candidat peu documenté.
+    const adj=den?(num+PRIOR_K*.5)/(den+PRIOR_K):null;
+    return {c,score:den?num/den:null,n,pct:adj==null?null:Math.round(100*adj)};
   });
 }
 const scores=()=>scoresFor(S.hist,S.prio);
@@ -437,40 +452,79 @@ function question(){
   const i=S.hist.length;
   if(i>=T.length){S.view="prio";return render()}
   const q=nextQuestion();
-  setTimeout(()=>{S.shown=q.id},0);
   const why = i===0?"Première question : celle qui sépare le plus nettement les candidats."
     : i<3?"Choisie parmi les sujets restants pour situer vos grandes orientations."
     : "Choisie pour départager les candidats les plus proches de vos réponses jusqu'ici.";
+  askView(q,{counter:`Question ${i+1} sur ${NQ}`,step:i,why,backLabel:i===0?"Accueil":"Précédente",
+    onCommit:(picks,note)=>{S.hist.push({qid:q.id,picks,note});save();render()},
+    onBack:()=>{ if(i===0){S.view="intro";S.sel=[];S.note="";return render()}
+      const h=S.hist.pop(); S.sel=h.picks; S.note=h.note||""; save(); render(); }});
+}
+// Modifier une réponse depuis les résultats.
+function edit(){
+  const h=S.hist.find(x=>x.qid===S.editQ); if(!h){S.view="results";return render()}
+  const q=QBY[h.qid];
+  if(S.shown!==q.id){S.sel=[...h.picks];S.note=h.note||""}
+  askView(q,{counter:"Modifier une réponse",step:null,why:"Votre résultat sera recalculé aussitôt.",backLabel:"Annuler",okLabel:"Enregistrer",
+    onCommit:(picks,note)=>{h.picks=picks;h.note=note;save();S.view="results";render();if(G.mine)saveProfile(G.mine.label)},
+    onBack:()=>{S.sel=[];S.note="";S.view="results";render()}});
+}
+// Questions de départage quand le résultat est serré.
+function refine(){
+  const qid=S.rq&&S.rq[0]; if(!qid){S.view="results";return render()}
+  const q=QBY[qid], k=S.rqTotal-S.rq.length;
+  askView(q,{counter:`Départage ${k+1} sur ${S.rqTotal}`,step:null,why:"Question supplémentaire, choisie parce que vos deux candidats les plus proches y répondent différemment.",backLabel:"Arrêter",
+    onCommit:(picks,note)=>{S.hist.push({qid,picks,note});S.rq.shift();save();if(!S.rq.length){S.view="results";render();if(G.mine)saveProfile(G.mine.label)}else render()},
+    onBack:()=>{S.rq=[];S.sel=[];S.note="";S.view="results";render()}});
+}
+function refineCandidates(R){
+  if(R.length<2||R[0].n<MIN_COMMON||R[1].n<MIN_COMMON||R[0].pct-R[1].pct>6) return [];
+  const a=R[0].c.id,b=R[1].c.id, asked=new Set(S.hist.map(h=>h.qid));
+  return Object.values(QBY).filter(q=>!asked.has(q.id)&&q.p[a]&&q.p[b]&&q.p[a][0]!==q.p[b][0])
+    .sort((x,y)=>Math.abs(y.p[a][0]-y.p[b][0])-Math.abs(x.p[a][0]-x.p[b][0])).slice(0,3).map(q=>q.id);
+}
+
+function askView(q,o){
+  const fresh=S.shown!==q.id;
+  setTimeout(()=>{S.shown=q.id},0);
+  const seg=o.step==null?"":`<div class="seg" aria-hidden="true">${Array.from({length:NQ},(_,k)=>`<i class="${k<o.step?"done":k===o.step?"now":""}"></i>`).join("")}</div>`;
   app.innerHTML=`<div class="stack" style="gap:18px">
     <div class="stack" style="gap:10px">
-      <div class="row" style="justify-content:space-between"><span class="eyebrow">Boussole 2027</span><span class="small muted" style="font-variant-numeric:tabular-nums">Question ${i+1} sur ${NQ}</span></div>
-      <div class="seg" aria-hidden="true">${Array.from({length:NQ},(_,k)=>`<i class="${k<i?"done":k===i?"now":""}"></i>`).join("")}</div></div>
-    <div class="card stack ${S.shown===q.id?"":"fade"}" style="gap:18px">
+      <div class="row" style="justify-content:space-between"><span class="eyebrow">Boussole 2027</span><span class="small muted" style="font-variant-numeric:tabular-nums">${esc(o.counter)}</span></div>
+      ${seg}</div>
+    <div class="card stack ${fresh?"fade":""}" style="gap:18px">
     <span><span class="pill">${esc(q.theme.name)}</span></span>
     <p class="qtext" id="qt">${esc(q.text)}</p>
-    <p class="why">${why}</p>
+    <p class="why">${esc(o.why)}</p>
     <div class="opts" role="group" aria-labelledby="qt">${q.o.map((t,k)=>`<button class="opt" data-k="${k}" aria-pressed="${S.sel.includes(k)}"><span class="k">${LET[k]}</span><span>${esc(t)}</span></button>`).join("")}</div>
-    <p class="small muted">Vous pouvez cocher deux options pour une réponse intermédiaire.</p>
-    <label class="stack" style="gap:6px"><span class="small">Nuance ou contexte (facultatif)</span>
-      <textarea id="note-${q.id}" placeholder="Ex. : d'accord, mais seulement pour les métiers pénibles">${esc(S.note)}</textarea></label>
-    <div class="nav">
-      <button class="linkbtn" id="back">← ${i===0?"Accueil":"Précédente"}</button>
-      <div class="row"><button class="linkbtn" id="skip">Je ne sais pas</button><button class="btn accent" id="ok" ${S.sel.length?"":"disabled"}>Valider</button></div></div></div></div>`;
-  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
-    const k=+b.dataset.k;
+    <p class="small muted">Hésitant ? Cochez deux options pour une réponse intermédiaire.<span class="kbd-hint"> Clavier : A à E, puis Entrée.</span></p>
+    <details class="nuance" ${S.note?"open":""}><summary>Ajouter une nuance</summary>
+      <textarea id="note" placeholder="Ex. : d'accord, mais seulement pour les métiers pénibles">${esc(S.note)}</textarea></details>
+    <div class="nav qnav">
+      <button class="linkbtn" id="back">← ${esc(o.backLabel)}</button>
+      <div class="row"><button class="linkbtn" id="skip">Je ne sais pas</button><button class="btn accent" id="ok" ${S.sel.length?"":"disabled"}>${esc(o.okLabel||"Valider")}</button></div></div></div></div>`;
+  const note=()=>$("note").value.trim();
+  const toggle=k=>{
     if(S.sel.includes(k)) S.sel=S.sel.filter(x=>x!==k);
     else S.sel=S.sel.length>=2?[S.sel[1],k]:[...S.sel,k];
-    S.note=$("note-"+q.id).value;
-    question();
-  });
-  const commit=picks=>{S.hist.push({qid:q.id,picks,note:$("note-"+q.id).value.trim()});S.sel=[];S.note="";save();render()};
+    S.note=$("note").value;
+    app.querySelectorAll(".opt").forEach(b=>b.setAttribute("aria-pressed",S.sel.includes(+b.dataset.k)));
+    $("ok").disabled=!S.sel.length;
+  };
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>toggle(+b.dataset.k));
+  const commit=picks=>{const n=note();S.sel=[];S.note="";o.onCommit(picks,n)};
   $("ok").onclick=()=>commit([...S.sel].sort());
   $("skip").onclick=()=>commit([]);
-  $("back").onclick=()=>{
-    if(i===0){S.view="intro";S.sel=[];return render()}
-    const h=S.hist.pop(); S.sel=h.picks; S.note=h.note||""; save(); render();
-  };
+  $("back").onclick=o.onBack;
+  S.keys={toggle,ok:()=>{if(S.sel.length)$("ok").click()}};
 }
+addEventListener("keydown",e=>{
+  if(!["q","edit","refine"].includes(S.view)||!S.keys) return;
+  const t=e.target; if(t&&(t.tagName==="TEXTAREA"||t.tagName==="INPUT")||e.metaKey||e.ctrlKey||e.altKey) return;
+  const k="abcde".indexOf(e.key.toLowerCase()), n="12345".indexOf(e.key);
+  if(k>=0||n>=0){e.preventDefault();S.keys.toggle(k>=0?k:n)}
+  else if(e.key==="Enter"&&!(t&&t.tagName==="BUTTON")){e.preventDefault();S.keys.ok()}
+});
 
 function prio(){
   const sel=S.prio||[];
@@ -484,14 +538,15 @@ function prio(){
     <p class="why">Ces trois thèmes compteront triple dans le calcul de proximité.</p>
     <div class="chips">${T.map(t=>`<button data-t="${t.id}" aria-pressed="${sel.includes(t.id)}">${esc(t.name)}</button>`).join("")}</div>
     <p class="small muted">${sel.length} / 3 sélectionnés</p>
-    <div class="nav"><button class="linkbtn" id="back">← Précédente</button><button class="btn accent" id="ok" ${sel.length===3?"":"disabled"}>Voir mes résultats</button></div></div></div>`;
+    <div class="nav qnav"><button class="linkbtn" id="back">← ${S.prioBack==="results"?"Annuler":"Précédente"}</button><button class="btn accent" id="ok" ${sel.length===3?"":"disabled"}>Voir mes résultats</button></div></div></div>`;
   app.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{
     let s=S.prio||[]; const id=b.dataset.t;
     s=s.includes(id)?s.filter(x=>x!==id):(s.length>=3?s:[...s,id]);
     S.prio=s; save(); prio();
   });
-  $("ok").onclick=()=>{S.view="results";render(); if(G.mine) saveProfile(G.mine.label)};
-  $("back").onclick=()=>{const h=S.hist.pop();S.sel=h.picks;S.note=h.note||"";S.prio=null;save();S.view="q";render()};
+  $("ok").onclick=()=>{S.prioBack=null;S.view="results";render(); if(G.mine) saveProfile(G.mine.label)};
+  $("back").onclick=()=>{ if(S.prioBack==="results"&&S.prio&&S.prio.length===3){S.prioBack=null;S.view="results";return render()}
+    S.prioBack=null; const h=S.hist.pop();S.sel=h.picks;S.note=h.note||"";S.prio=null;save();S.view="q";render()};
 }
 
 const ansText=(h,q=QBY[h.qid])=>h.picks&&h.picks.length?h.picks.map(i=>LET[i]+". "+q.o[i]).join(" + "):"Je ne sais pas";
@@ -523,19 +578,21 @@ function shareBox(){
 function results(){
   const R=ranked(S.hist,S.prio);
   const prioNames=(S.prio||[]).map(themeName);
-  const W=R[0];
+  const W=R[0], RQ=refineCandidates(R);
   app.innerHTML=`<div class="stack fade" style="gap:28px">
     <div class="stack" style="gap:10px"><span class="eyebrow">Vos résultats</span>
       <h2>Le candidat le plus proche de vos réponses</h2></div>
     <div class="card winner"><span class="mono">${esc(mono(W.c))}</span>
-      <div class="stack" style="gap:4px"><span class="wname">${esc(W.c.name)}</span><span class="rparty">${esc(W.c.party)} · ${W.n} sujets comparés</span></div>
+      <div class="stack" style="gap:4px"><span class="wname">${esc(W.c.name)}</span><span class="rparty">${esc(W.c.party)} · ${W.n} sujets comparés · fiabilité ${confidence(W.n)}</span></div>
       <span class="big">${W.pct==null?"–":W.pct+"%"}</span></div>
+    ${RQ.length?`<div class="card refine"><div class="stack" style="gap:4px"><b>Résultat serré entre ${esc(R[0].c.name)} et ${esc(R[1].c.name)}</b><span class="small muted">${RQ.length} question${RQ.length>1?"s":""} de plus, choisie${RQ.length>1?"s":""} pour les départager.</span></div><button class="btn accent" id="refine">Affiner</button></div>`:""}
+    <div class="row"><button class="btn ghost" id="shareres">Partager mon résultat</button><span class="small muted" id="shmsg"></span></div>
     <p class="small muted">Vos priorités, comptées triple : ${esc(prioNames.join(", "))}. Touchez un nom pour voir le détail question par question, avec les sources.</p>
     <div class="card" style="padding-block:10px">${R.map(r=>{const low=r.n<MIN_COMMON; return `<details class="result ${low?"low":""}">
       <summary><span class="mono">${esc(mono(r.c))}</span><span><span class="rname">${esc(r.c.name)}</span> <span class="rparty">${esc(r.c.party)}</span></span>
         <span class="rscore">${r.pct==null?"–":r.pct+" %"}</span>
         <span class="bar"><i style="width:${r.pct||0}%"></i></span>
-        <span class="rmeta">${r.n} sujet${r.n>1?"s":""} comparé${r.n>1?"s":""}${low?" · trop peu de données pour un résultat fiable":""}</span></summary>
+        <span class="rmeta">${r.n} sujet${r.n>1?"s":""} comparé${r.n>1?"s":""} · fiabilité ${low?"insuffisante":confidence(r.n)}</span></summary>
       <div class="detail">${S.hist.map(h=>{const q=QBY[h.qid],p=q.p[r.c.id],u=val(h); let chip="";
         if(u!=null&&p){const d=Math.abs(u-p[0]);chip=d<=.5?'<span class="chip ok">même avis</span>':d<=1.5?'<span class="chip ok">proche</span>':d>=3?'<span class="chip ko">opposé</span>':'<span class="chip mid">écart</span>'}
         return `<div class="drow"><span class="muted small">${esc(q.theme.name)} · ${esc(q.text)}</span>
@@ -544,7 +601,9 @@ function results(){
           <span class="small muted">Vous : ${esc(ansText(h))}</span></div>`}).join("")}</div></details>`}).join("")}</div>
     <div class="card stack"><h2>Comparer avec vos proches</h2><div class="stack" id="sharebox" style="gap:12px">${shareBox()}</div></div>
     <div class="stack"><h2>Votre récapitulatif</h2>
-      <div class="recap">${S.hist.map(h=>{const q=QBY[h.qid];return `<div><span class="muted small">${esc(q.theme.name)}</span><br>${esc(ansText(h))}${h.note?`<br><span class="muted">« ${esc(h.note)} »</span>`:""}</div>`}).join("")}</div>
+      <p class="small muted">Touchez « Modifier » pour changer une réponse : le résultat est recalculé aussitôt.</p>
+      <div class="recap">${S.hist.map(h=>{const q=QBY[h.qid];return `<div class="recap-row"><div style="min-width:0"><span class="muted small">${esc(q.theme.name)} · ${esc(q.text)}</span><br>${esc(ansText(h))}${h.note?`<br><span class="muted">« ${esc(h.note)} »</span>`:""}</div><button class="linkbtn" data-edit="${esc(h.qid)}">Modifier</button></div>`}).join("")}
+        <div class="recap-row"><div><span class="muted small">Vos priorités</span><br>${esc(prioNames.join(", "))}</div><button class="linkbtn" id="editprio">Modifier</button></div></div>
       <div class="row"><button class="btn ghost" id="copy">Copier mon récapitulatif</button><span class="small muted" id="cmsg"></span></div>
       <textarea id="recaptxt" readonly hidden></textarea></div>
     <div class="row"><button class="btn ghost" id="redo">Recommencer</button><button class="linkbtn" id="m">Méthode et sources</button></div></div>`;
@@ -555,6 +614,15 @@ function results(){
     try{navigator.clipboard.writeText(txt).then(()=>$("cmsg").textContent="Copié.",fb)}catch(e){fb()}};
   $("redo").onclick=()=>{S.hist=[];S.prio=null;save();S.view="q";render()};
   $("m").onclick=()=>{S.view="method";render()};
+  app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{S.editQ=b.dataset.edit;S.shown=null;S.view="edit";render()});
+  $("editprio").onclick=()=>{S.view="prio";S.prioBack="results";render()};
+  const rf=$("refine"); if(rf) rf.onclick=()=>{S.rq=RQ;S.rqTotal=RQ.length;S.shown=null;S.view="refine";render()};
+  $("shareres").onclick=async()=>{
+    const url=location.origin+location.pathname;
+    const text=`Sur la Boussole 2027, le candidat le plus proche de mes réponses est ${W.c.name} (${W.pct} %). Et vous ?`;
+    try{ if(navigator.share){await navigator.share({title:"Boussole 2027",text,url});return} }catch(e){ if(e&&e.name==="AbortError")return }
+    try{await navigator.clipboard.writeText(text+" "+url);$("shmsg").textContent="Texte copié, à coller où vous voulez."}catch(e){$("shmsg").textContent=text+" "+url}
+  };
   bindShare();
 }
 function refreshShareBox(){const b=$("sharebox"); if(b&&S.view==="results"){b.innerHTML=shareBox();bindShare()}}
@@ -649,14 +717,14 @@ function method(){
       <li><b>Candidats.</b> Les huit candidats déclarés les mieux placés dans la moyenne des sondages de <a href="https://votons-2027.fr/sondages" target="_blank" rel="noopener">Votons</a> (1er décembre 2026) et dont le programme est documenté. Éric Zemmour et Teddy Riner (environ 3 % chacun) ne sont pas inclus faute de programme recensé à cette date. La liste officielle sera arrêtée par le Conseil constitutionnel après les parrainages.</li>
       <li><b>Positions.</b> En priorité les mesures recensées par <a href="https://poligraph.fr/elections/presidentielle-2027/candidats" target="_blank" rel="noopener">Poligraph</a> et <a href="https://votons-2027.fr/themes/securite" target="_blank" rel="noopener">Votons</a>, qui renvoient aux programmes et sites de campagne. À défaut, articles de presse. Chaque position est liée à sa source.</li>
       <li><b>Parcours adaptatif.</b> ${T.length} thèmes (économie et travail, fiscalité, dette, services publics, compétitivité, immigration, Europe, défense, politique étrangère, nucléaire, environnement, justice et sécurité, libertés, institutions), une question par thème. À chaque étape, la boussole choisit, parmi les thèmes restants, la question où les candidats les plus proches de vos réponses divergent le plus.</li>
-      <li><b>Score.</b> Accord de 100 % pour une réponse identique à la position du candidat, 0 % pour l'extrême opposé. Deux options cochées donnent une réponse intermédiaire. Vos trois priorités comptent triple. Les commentaires ne changent pas le score : ils figurent dans votre récapitulatif. Sous ${MIN_COMMON} sujets en commun, le résultat est signalé comme peu fiable.</li>
+      <li><b>Score.</b> Accord de 100 % pour une réponse identique à la position du candidat, 0 % pour l'extrême opposé. Deux options cochées donnent une réponse intermédiaire. Vos trois priorités comptent triple. Pour éviter qu'un candidat peu documenté soit surclassé, chaque score est légèrement ramené vers 50 % (comme si deux réponses neutres s'y ajoutaient) ; l'indice de fiabilité dépend du nombre de sujets comparés. Si les deux premiers sont à moins de 6 points, la boussole propose jusqu'à trois questions de départage. Les commentaires ne changent pas le score : ils figurent dans votre récapitulatif. Sous ${MIN_COMMON} sujets en commun, le résultat est signalé comme peu fiable.</li>
       <li><b>Groupe.</b> Partager son profil est facultatif. Un groupe est désigné par un code aléatoire contenu dans son lien. Un profil partagé (prénom, réponses, commentaires, priorités) est visible par toutes les personnes qui ont ce lien ; chacun peut retirer le sien à tout moment, depuis l'appareil où il l'a créé. Les scores du groupe sont recalculés avec les positions à jour des candidats.</li>
       <li><b>Limites.</b> Quinze questions ne résument pas un programme, et placer une position sur cinq niveaux reste une interprétation ; les sources permettent de vérifier. Certains thèmes (libertés, institutions) sont encore peu couverts par les programmes publiés. La boussole est mise à jour chaque mois.</li>
     </ul><div class="row"><button class="btn ghost" id="b">Retour</button></div></div>`;
   $("b").onclick=()=>{S.view=done()?"results":"intro";render()};
 }
 
-function render(){({intro,q:question,prio,results,method,group})[S.view]();window.scrollTo(0,0)}
+function render(){S.keys=null;(({intro,q:question,prio,results,method,group,edit,refine})[S.view]||intro)();window.scrollTo(0,0)}
 render();
 
 // Groupe : chargement au démarrage, puis toutes les 20 secondes tant que la page est visible.
