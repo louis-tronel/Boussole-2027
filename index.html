@@ -578,7 +578,7 @@ async function api(method,body){
 async function loadGroup(){
   if(!G.code) return;
   try{ const j=await api("GET"); G.members=j.members||[]; G.error=""; }
-  catch(e){ G.error="Le groupe n'est pas joignable pour le moment."; }
+  catch(e){ G.error="Le groupe n'est pas joignable pour le moment"+(e.message&&e.message!=="erreur"?" : "+e.message:"."); }
   G.loaded=true;
   const mine=G.members.find(m=>m.id===G.uid); G.mine=mine?{label:mine.label}:null;
   if(mine&&!S.hist.length&&Array.isArray(mine.hist)){S.hist=mine.hist.filter(h=>QBY[h.qid]).map(h=>({qid:h.qid,picks:h.picks||[],note:h.note||""}));S.prio=mine.prio||null;save()}
@@ -594,7 +594,7 @@ async function saveProfile(label){
     const i=G.members.findIndex(m=>m.id===G.uid); const row={id:G.uid,...profile}; if(i<0)G.members.push(row); else G.members[i]=row; }
   catch(e){ G.saveMsg = e.status===409?"Le groupe est complet (30 profils au maximum)."
       : e.status===403?"Ce profil a été créé depuis un autre appareil : il ne peut être modifié que depuis celui-ci."
-      : "L'enregistrement a échoué. Réessayez dans un instant."; }
+      : "L'enregistrement a échoué"+(e.message&&e.message!=="erreur"?" : "+e.message:". Réessayez dans un instant."); }
   refreshShareBox();
 }
 async function removeProfile(){
