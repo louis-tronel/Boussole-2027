@@ -349,6 +349,11 @@ const G = {ready:true, code:null, uid:null, secret:null, members:[], loaded:fals
 const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>"abcdefghijklmnopqrstuvwxyz0123456789"[b%36]).join("");
 try{const me=JSON.parse(localStorage.getItem("boussole2027me")||"null"); if(me&&me.id&&me.secret){G.uid=me.id;G.secret=me.secret}}catch(e){}
 if(!G.uid){G.uid=rnd(16);G.secret=rnd(32);try{localStorage.setItem("boussole2027me",JSON.stringify({id:G.uid,secret:G.secret}))}catch(e){}}
+// Lien d'import personnel (#import-<données>) : recharge un profil dans ce navigateur, puis efface le lien de la barre d'adresse.
+(()=>{const m=/^#import-([A-Za-z0-9_-]+)$/.exec(location.hash); if(!m) return;
+  try{const b=atob(m[1].replace(/-/g,"+").replace(/_/g,"/"));const d=JSON.parse(decodeURIComponent(escape(b)));
+    if(Array.isArray(d.hist)&&Array.isArray(d.prio)){S.hist=d.hist.filter(h=>QBY[h.qid]);S.prio=d.prio;save();S.view="results";G.pendingLabel=d.label||""}}catch(e){}
+  history.replaceState(null,"",location.pathname);})();
 const readCode=()=>{const m=/^#(g-[a-z0-9]{6,24})$/.exec(location.hash);return m?m[1]:null};
 G.code=readCode();
 const groupUrl=()=>location.origin+location.pathname+"#"+G.code;
@@ -511,7 +516,7 @@ function shareBox(){
     <div class="row"><button class="btn" id="grp2">Voir le groupe</button><button class="linkbtn" id="unshare">Retirer mon profil du groupe</button></div>${msg}`;
   return `<p class="small">Partagez votre profil avec le groupe. Les personnes qui ont le lien verront vos réponses, vos commentaires et vos résultats.</p>
     <label class="stack" style="gap:6px"><span class="small">Prénom affiché dans le groupe</span>
-      <input id="label" maxlength="40" autocomplete="given-name"></label>
+      <input id="label" maxlength="40" autocomplete="given-name" value="${esc(G.pendingLabel||"")}"></label>
     <div class="row"><button class="btn accent" id="share">Partager avec le groupe</button><button class="linkbtn" id="grp2">Voir le groupe sans partager</button></div>${msg}`;
 }
 
