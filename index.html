@@ -704,8 +704,9 @@ function results(){
   const mo=$("more"); if(mo) mo.onclick=()=>{S.shown=null;S.view="q";render()};
   const rf=$("refine"); if(rf) rf.onclick=()=>{S.rq=RQ;S.rqTotal=RQ.length;S.shown=null;S.view="refine";render()};
   $("shareres").onclick=async()=>{
-    const url=location.origin+location.pathname;
-    const text=`Sur la Boussole 2027, le candidat le plus proche de mes réponses est ${W.c.name} (${W.pct} %). Et vous ?`;
+    // Dans un groupe, on partage le lien du groupe, pour que les proches le rejoignent au lieu d'en créer un autre.
+    const url=G.code?groupUrl():location.origin+location.pathname;
+    const text=`Sur la Boussole 2027, le candidat le plus proche de mes réponses est ${W.c.name} (${W.pct} %).`+(G.code?" Faites le questionnaire avec ce lien pour comparer vos résultats avec les miens dans notre groupe :":" Et vous ?");
     try{ if(navigator.share){await navigator.share({title:"Boussole 2027",text,url});return} }catch(e){ if(e&&e.name==="AbortError")return }
     try{await navigator.clipboard.writeText(text+" "+url);$("shmsg").textContent="Texte copié, à coller où vous voulez."}catch(e){$("shmsg").textContent=text+" "+url}
   };
