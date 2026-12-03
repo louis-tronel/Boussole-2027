@@ -48,6 +48,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visibl
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .notice{border-left:3px solid var(--accent);padding:2px 0 2px 14px;color:var(--muted)}
+.tip{display:flex;flex-direction:column;gap:6px;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:12px 14px}
 /* Accueil */
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
 .hero p.lead{font-size:1.08rem;max-width:52ch}
@@ -576,6 +577,9 @@ function askView(q,o){
     <span><span class="pill">${esc(q.theme.name)}</span></span>
     <p class="qtext" id="qt">${esc(q.text)}</p>
     <p class="why">${esc(o.why)}</p>
+    ${o.step===0?`<div class="tip small"><b>Deux astuces avant de commencer</b>
+      <span>• Votre avis est entre deux réponses ? Cochez <b>jusqu'à deux options</b> : la boussole retiendra une position intermédiaire.</span>
+      <span>• Pas tout à fait d'accord avec une option, ou envie de préciser ? Touchez <b>« Ajouter une nuance »</b>, sous les réponses. Votre nuance figure dans votre récapitulatif et, si vous partagez votre profil, dans la vue du groupe.</span></div>`:""}
     <div class="opts" role="group" aria-labelledby="qt">${q.o.map((t,k)=>`<button class="opt" data-k="${k}" aria-pressed="${S.sel.includes(k)}"><span class="k">${LET[k]}</span><span>${esc(t)}</span></button>`).join("")}</div>
     <p class="small muted">Hésitant ? Cochez deux options pour une réponse intermédiaire.<span class="kbd-hint"> Clavier : A à E, puis Entrée.</span></p>
     <details class="nuance" ${S.note?"open":""}><summary>Ajouter une nuance</summary>
