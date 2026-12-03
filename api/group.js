@@ -57,7 +57,7 @@ function cleanProfile(p) {
     if (picks.length > 2 || !picks.every((i) => Number.isInteger(i) && i >= 0 && i <= 4)) return null;
     hist.push({ qid: h.qid, picks, note: typeof h.note === "string" ? h.note.slice(0, 500) : "" });
   }
-  if (!Array.isArray(p.prio) || p.prio.length > 3 || !p.prio.every((t) => typeof t === "string" && RE_QID.test(t))) return null;
+  if (!Array.isArray(p.prio) || p.prio.length > 4 || !p.prio.every((t) => typeof t === "string" && RE_QID.test(t))) return null;
   return { label, hist, prio: p.prio };
 }
 

@@ -427,7 +427,7 @@ const T = [
 ];
 const CORE = 19, NQ = CORE + 1, MAX_REFINE = 5; // 19 questions + les priorités, puis jusqu'à 5 questions de départage
 const VALS = [2,1,0,-1,-2], LET = ["A","B","C","D","E"];
-const MIN_COMMON = 4, PRIO_W = 3, PRIOR_K = 2; // PRIOR_K : poids d'un avis « neutre » (50 %) ajouté à chaque score
+const MIN_COMMON = 4, PRIO_W = 2, NPRIO = 4, PRIOR_K = 2; // NPRIO : nombre de thèmes prioritaires (les profils plus anciens en ont 3, toujours acceptés) ; // PRIOR_K : poids d'un avis « neutre » (50 %) ajouté à chaque score
 const confidence=n=>n>=10?"élevée":n>=6?"moyenne":"faible";
 const QBY = {}; T.forEach(t=>t.qs.forEach(q=>{QBY[q.id]={...q,theme:t}}));
 
@@ -456,7 +456,8 @@ const app=document.getElementById("app");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const val=h=>h.picks&&h.picks.length?h.picks.reduce((a,i)=>a+VALS[i],0)/h.picks.length:null;
-const done=()=>S.hist.length>0&&S.prio&&S.prio.length===3;
+const prioOk=()=>S.prio&&S.prio.length>=3; // 3 : profils enregistrés avant le passage à 4 priorités
+const done=()=>S.hist.length>0&&prioOk();
 
 function scoresFor(hist,prio){
   return C.map(c=>{
@@ -518,7 +519,7 @@ function intro(){
     <div class="facts">
       <div class="fact"><b>${NQ}</b><span class="small muted">questions, environ 7 minutes</span></div>
       <div class="fact"><b>${C.length}</b><span class="small muted">candidats en tête des sondages</span></div>
-      <div class="fact"><b>×3</b><span class="small muted">pour vos trois sujets prioritaires</span></div></div>
+      <div class="fact"><b>×2</b><span class="small muted">pour vos quatre sujets prioritaires</span></div></div>
     <div class="themes">${T.map(t=>`<span>${esc(t.name)}</span>`).join("")}</div>
     <p class="notice small">Chaque position de candidat est liée à sa source. Vos réponses restent privées tant que vous ne choisissez pas de les partager avec le groupe, à la fin. Le résultat indique une proximité d'idées, pas une consigne de vote.</p>
     <div class="row"><button class="linkbtn" id="m">Méthode et sources</button></div></div>`;
@@ -531,7 +532,7 @@ function bindGrp(){const b=$("grp"); if(b) b.onclick=()=>{S.view="group";render(
 
 function question(){
   const i=S.hist.length;
-  if(i>=CORE){ if(S.prio&&S.prio.length===3){S.view="results";render();if(G.mine)saveProfile(G.mine.label);return} S.view="prio";return render()}
+  if(i>=CORE){ if(prioOk()){S.view="results";render();if(G.mine)saveProfile(G.mine.label);return} S.view="prio";return render()}
   const q=nextQuestion();
   const why = i===0?"Première question : celle qui sépare le plus nettement les candidats."
     : i<3?"Choisie parmi les sujets restants pour situer vos grandes orientations."
@@ -618,18 +619,18 @@ function prio(){
       <div class="seg" aria-hidden="true">${Array.from({length:NQ},(_,k)=>`<i class="${k<NQ-1?"done":"now"}"></i>`).join("")}</div></div>
     <div class="card stack fade" style="gap:18px">
     <span><span class="pill">Vos priorités</span></span>
-    <p class="qtext">Quels sont vos trois sujets les plus importants pour voter ?</p>
-    <p class="why">Ces trois thèmes compteront triple dans le calcul de proximité.</p>
+    <p class="qtext">Quels sont vos quatre sujets les plus importants pour voter ?</p>
+    <p class="why">Ces quatre thèmes compteront double dans le calcul de proximité.</p>
     <div class="chips">${T.map(t=>`<button data-t="${t.id}" aria-pressed="${sel.includes(t.id)}">${esc(t.name)}</button>`).join("")}</div>
-    <p class="small muted">${sel.length} / 3 sélectionnés</p>
-    <div class="nav qnav"><button class="linkbtn" id="back">← ${S.prioBack==="results"?"Annuler":"Précédente"}</button><button class="btn accent" id="ok" ${sel.length===3?"":"disabled"}>Voir mes résultats</button></div></div></div>`;
+    <p class="small muted">${sel.length} / ${NPRIO} sélectionnés</p>
+    <div class="nav qnav"><button class="linkbtn" id="back">← ${S.prioBack==="results"?"Annuler":"Précédente"}</button><button class="btn accent" id="ok" ${sel.length===NPRIO?"":"disabled"}>Voir mes résultats</button></div></div></div>`;
   app.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{
     let s=S.prio||[]; const id=b.dataset.t;
-    s=s.includes(id)?s.filter(x=>x!==id):(s.length>=3?s:[...s,id]);
+    s=s.includes(id)?s.filter(x=>x!==id):(s.length>=NPRIO?s:[...s,id]);
     S.prio=s; save(); prio();
   });
   $("ok").onclick=()=>{S.prioBack=null;S.view="results";render(); if(G.mine) saveProfile(G.mine.label)};
-  $("back").onclick=()=>{ if(S.prioBack==="results"&&S.prio&&S.prio.length===3){S.prioBack=null;S.view="results";return render()}
+  $("back").onclick=()=>{ if(S.prioBack==="results"&&prioOk()){S.prioBack=null;S.view="results";return render()}
     S.prioBack=null; const h=S.hist.pop();S.sel=h.picks;S.note=h.note||"";S.prio=null;save();S.view="q";render()};
 }
 
@@ -672,7 +673,7 @@ function results(){
     ${S.hist.length<CORE?`<div class="card refine"><div class="stack" style="gap:4px"><b>Nouvelles questions disponibles</b><span class="small muted">${CORE-S.hist.length} question${CORE-S.hist.length>1?"s":""} de plus sur des sujets ajoutés depuis (salaires, héritage, logement, santé…).</span></div><button class="btn accent" id="more">Compléter</button></div>`:""}
     ${RQ.length&&S.hist.length>=CORE?`<div class="card refine"><div class="stack" style="gap:4px"><b>Résultat serré entre ${esc(R[0].c.name)} et ${esc(R[1].c.name)}</b><span class="small muted">${RQ.length} question${RQ.length>1?"s":""} de plus, choisie${RQ.length>1?"s":""} pour les départager.</span></div><button class="btn accent" id="refine">Affiner</button></div>`:""}
     <div class="row"><button class="btn ghost" id="shareres">Partager mon résultat</button><span class="small muted" id="shmsg"></span></div>
-    <p class="small muted">Vos priorités, comptées triple : ${esc(prioNames.join(", "))}. Touchez un nom pour voir le détail question par question, avec les sources.</p>
+    <p class="small muted">Vos priorités, comptées double : ${esc(prioNames.join(", "))}. Touchez un nom pour voir le détail question par question, avec les sources.</p>
     <div class="card" style="padding-block:10px">${R.map(r=>{const low=r.n<MIN_COMMON; return `<details class="result ${low?"low":""}">
       <summary><span class="mono">${esc(mono(r.c))}</span><span><span class="rname">${esc(r.c.name)}</span> <span class="rparty">${esc(r.c.party)}</span></span>
         <span class="rscore">${r.pct==null?"–":r.pct+" %"}</span>
@@ -803,8 +804,8 @@ function method(){
     <ul>
       <li><b>Candidats.</b> Les huit candidats déclarés les mieux placés dans la moyenne des sondages de <a href="https://votons-2027.fr/sondages" target="_blank" rel="noopener">Votons</a> (2 décembre 2026) et dont le programme est documenté. Éric Zemmour (3,1 %) et Teddy Riner (2,9 %) ne sont pas inclus : Poligraph ne recense encore aucune mesure de leur part, la page de Votons consacrée à Éric Zemmour reprend son programme des européennes de 2024, et Teddy Riner n'a fait que des déclarations générales. Karim Bouamrane (PS), qui ne figurait pas dans la liste, a retiré sa candidature le 3 décembre 2026 au profit de Raphaël Glucksmann. La liste officielle sera arrêtée par le Conseil constitutionnel après les parrainages.</li>
       <li><b>Positions.</b> En priorité les mesures recensées par <a href="https://poligraph.fr/elections/presidentielle-2027/candidats" target="_blank" rel="noopener">Poligraph</a> et <a href="https://votons-2027.fr/themes/securite" target="_blank" rel="noopener">Votons</a>, qui renvoient aux programmes et sites de campagne. À défaut, articles de presse. Chaque position est liée à sa source.</li>
-      <li><b>Parcours adaptatif.</b> ${CORE} questions puis vos trois priorités. Le parcours aborde d'abord chacun des ${T.length} thèmes une fois (économie et travail, fiscalité, dette, services publics, compétitivité, immigration, logement, santé, Europe, défense, politique étrangère, énergie, environnement, justice et sécurité, libertés, institutions), puis complète avec d'autres questions. À chaque étape, il choisit la question où les candidats les plus proches de vos réponses divergent le plus. Tous les candidats ne se sont pas prononcés sur tout : une question sans position documentée pour un candidat est simplement ignorée dans son score.</li>
-      <li><b>Score.</b> Accord de 100 % pour une réponse identique à la position du candidat, 0 % pour l'extrême opposé. Deux options cochées donnent une réponse intermédiaire. Vos trois priorités comptent triple. Pour éviter qu'un candidat peu documenté soit surclassé, chaque score est légèrement ramené vers 50 % (comme si deux réponses neutres s'y ajoutaient) ; l'indice de fiabilité dépend du nombre de sujets comparés. Si les deux premiers sont à 8 points ou moins, la boussole propose jusqu'à cinq questions de départage, choisies là où ces deux candidats divergent. Les commentaires ne changent pas le score : ils figurent dans votre récapitulatif. Sous ${MIN_COMMON} sujets en commun, le résultat est signalé comme peu fiable.</li>
+      <li><b>Parcours adaptatif.</b> ${CORE} questions puis vos quatre priorités. Le parcours aborde d'abord chacun des ${T.length} thèmes une fois (économie et travail, fiscalité, dette, services publics, compétitivité, immigration, logement, santé, Europe, défense, politique étrangère, énergie, environnement, justice et sécurité, libertés, institutions), puis complète avec d'autres questions. À chaque étape, il choisit la question où les candidats les plus proches de vos réponses divergent le plus. Tous les candidats ne se sont pas prononcés sur tout : une question sans position documentée pour un candidat est simplement ignorée dans son score.</li>
+      <li><b>Score.</b> Accord de 100 % pour une réponse identique à la position du candidat, 0 % pour l'extrême opposé. Deux options cochées donnent une réponse intermédiaire. Vos quatre priorités comptent double. Pour éviter qu'un candidat peu documenté soit surclassé, chaque score est légèrement ramené vers 50 % (comme si deux réponses neutres s'y ajoutaient) ; l'indice de fiabilité dépend du nombre de sujets comparés. Si les deux premiers sont à 8 points ou moins, la boussole propose jusqu'à cinq questions de départage, choisies là où ces deux candidats divergent. Les commentaires ne changent pas le score : ils figurent dans votre récapitulatif. Sous ${MIN_COMMON} sujets en commun, le résultat est signalé comme peu fiable.</li>
       <li><b>Groupe.</b> Partager son profil est facultatif. Un groupe est désigné par un code aléatoire contenu dans son lien. Un profil partagé (prénom, réponses, commentaires, priorités) est visible par toutes les personnes qui ont ce lien ; chacun peut retirer le sien à tout moment, depuis l'appareil où il l'a créé. Les scores du groupe sont recalculés avec les positions à jour des candidats.</li>
       <li><b>Limites.</b> ${CORE} questions ne résument pas un programme, et placer une position sur cinq niveaux reste une interprétation ; les sources permettent de vérifier. Certains thèmes (libertés, institutions) sont encore peu couverts par les programmes publiés. La boussole est mise à jour chaque mois.</li>
     </ul><div class="row"><button class="btn ghost" id="b">Retour</button></div></div>`;
