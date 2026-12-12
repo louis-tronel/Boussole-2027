@@ -144,6 +144,16 @@ img,svg{max-width:100%}
 select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;max-width:100%}
 .chg{margin:0;padding-left:18px}
 .chg li{margin-bottom:4px}
+.backtop{align-self:flex-start;background:none;border:0;padding:4px 0;color:var(--muted);font-size:.9rem}
+.backtop:hover{color:var(--ink)}
+.gcand{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;border-top:1px solid var(--line);padding-block:12px}
+.gcand:first-child{border-top:0}
+.gcand .mono{width:36px;height:36px;font-size:.8rem;grid-row:span 2;align-self:start}
+.gavg{font-family:var(--display);font-weight:700;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.gpills{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px}
+.gpills span{font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--surface);font-variant-numeric:tabular-nums}
+.gpills span.top{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.gpills span.lowc{color:var(--muted)}
 .linkbox code{font-size:.85rem;word-break:break-all;flex:1 1 200px;min-width:0}
 </style>
 </head>
@@ -687,6 +697,8 @@ const themeName=id=>(T.find(t=>t.id===id)||{}).name||"";
 const posLet=p=>p?LET[VALS.indexOf(p[0])]:"–";
 const posText=(q,p)=>p?posLet(p)+". "+q.o[VALS.indexOf(p[0])]:"";
 const back=()=>{S.view=done()?"results":"intro";render()};
+const topBack=()=>`<button class="backtop" id="tb">← ${done()?"Mes résultats":"Accueil"}</button>`;
+const bindTopBack=()=>{const b=$("tb"); if(b) b.onclick=back};
 // Thèmes jamais abordés (par exemple ajoutés après votre passage) : proposés en « questions disponibles ».
 const untouched=()=>{const seen=new Set(S.hist.map(h=>QBY[h.qid].theme.id));return T.filter(t=>!seen.has(t.id)&&t.qs.some(q=>C.some(c=>q.p[c.id])))};
 const moreCount=()=>Math.max(CORE-S.hist.length,untouched().length);
@@ -877,6 +889,7 @@ function group(){
   const top=order.filter(o=>o.avg>0).slice(0,2);
 
   app.innerHTML=`<div class="stack fade" style="gap:28px">
+    ${topBack()}
     <div class="stack"><span class="eyebrow">Le groupe · ${M.length} profil${M.length>1?"s":""}</span>
       <h2>Profils partagés</h2>
       ${G.code?`<p class="small muted">Lien du groupe, à envoyer à vos proches :</p>${linkBox()}`:'<p class="muted">Vous n\'êtes dans aucun groupe. Terminez le questionnaire puis choisissez « Créer un groupe », ou ouvrez le lien qu\'un proche vous a envoyé.</p>'}
@@ -886,11 +899,10 @@ function group(){
     ${M.length?`
     <div class="card stack"><h2>Proximité avec chaque candidat</h2>
       ${M.length>1&&top.length?`<p>Ensemble, le groupe est le plus proche de <b>${esc(top[0].c.name)}</b> (${Math.round(top[0].avg)} % en moyenne)${top[1]?`, puis de ${esc(top[1].c.name)} (${Math.round(top[1].avg)} %)`:""}.</p>`:""}
-      <div style="overflow-x:auto"><table class="gtable">
-        <thead><tr><th>Candidat</th>${M.map(m=>`<th>${esc(nm(m))}${m.id===G.uid?' <span class="muted">(vous)</span>':""}</th>`).join("")}</tr></thead>
-        <tbody>${order.map(({c})=>`<tr><td><span class="row" style="gap:10px;flex-wrap:nowrap"><span class="mono" style="width:30px;height:30px;font-size:.72rem">${esc(mono(c))}</span><span class="rname">${esc(c.name)}</span></span></td>${M.map(m=>{const r=sc[m.id].find(x=>x.c.id===c.id);const top=ranked(m.hist,m.prio)[0].c.id===c.id;
-          return `<td class="${top?"top":""}${r.n<MIN_COMMON?" lowc":""}">${r.pct==null?"–":r.pct+" %"}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>
-      <p class="small muted">Surligné : le candidat le plus proche de chaque personne. En gris : moins de ${MIN_COMMON} sujets comparés.</p></div>
+      <p class="small muted">À droite, la moyenne du groupe. En dessous, le score de chacun ; en orange, le candidat le plus proche de chaque personne ; en gris, moins de ${MIN_COMMON} sujets comparés.</p>
+      <div>${order.map(({c,avg})=>`<div class="gcand"><span class="mono">${esc(mono(c))}</span><span class="rname">${esc(c.name)}</span><span class="gavg">${Math.round(avg)} %</span>
+        <div class="gpills">${M.map(m=>{const r=sc[m.id].find(x=>x.c.id===c.id);const top=ranked(m.hist,m.prio)[0].c.id===c.id;
+          return `<span class="${top?"top":""}${r.n<MIN_COMMON?" lowc":""}">${esc(nm(m))}${m.id===G.uid?" (vous)":""} · ${r.pct==null?"–":r.pct+" %"}</span>`}).join("")}</div></div>`).join("")}</div></div>
     <div class="stack"><h2>Priorités</h2>
       <div class="recap">${M.map(m=>`<div><b>${esc(nm(m))}</b><br><span class="small">${esc((m.prio||[]).map(themeName).join(" · "))}</span></div>`).join("")}</div></div>
     <div class="stack"><h2>Là où vous divergez</h2>
@@ -901,7 +913,8 @@ function group(){
     ${Object.keys(notes).length?`<div class="stack"><h2>Autres nuances</h2>${Object.entries(notes).map(([qid,a])=>{const q=QBY[qid];return `<div class="drow"><span class="muted small">${esc(q.theme.name)}</span><span class="pos">${esc(q.text)}</span>
       ${a.map(x=>`<span class="small"><b>${esc(nm(x.m))}</b> : ${esc(ansText(x.h,q))}<br><span class="note">« ${esc(x.h.note)} »</span></span>`).join("")}</div>`}).join("")}</div>`:""}`:""}
     <div class="row"><button class="btn ghost" id="b">${done()?"Mes résultats":"Retour"}</button></div></div>`;
-  $("b").onclick=()=>{S.view=done()?"results":"intro";render()};
+  $("b").onclick=back;
+  bindTopBack();
   bindLinkBox();
 }
 
@@ -910,7 +923,7 @@ function cand(){
   const c=C.find(x=>x.id===S.cand)||C[0]; S.cand=c.id;
   const mine={}; S.hist.forEach(h=>mine[h.qid]=h);
   const all=Object.values(QBY), n=all.filter(q=>q.p[c.id]).length;
-  app.innerHTML=`<div class="stack fade" style="gap:22px">
+  app.innerHTML=`<div class="stack fade" style="gap:22px">${topBack()}
     <div class="stack" style="gap:10px"><span class="eyebrow">Fiche candidat · données au ${UPDATED}</span>
       <select id="csel" aria-label="Candidat">${C.map(x=>`<option value="${x.id}" ${x.id===c.id?"selected":""}>${esc(x.name)} (${esc(x.party)})</option>`).join("")}</select>
       <p class="small muted">Position documentée sur ${n} des ${all.length} questions. Chaque position renvoie à sa source.</p></div>
@@ -920,7 +933,7 @@ function cand(){
         ${h?`<span class="small muted">Vous : ${esc(ansText(h))}</span>`:""}</div>`}).join("")}</div>`).join("")}
     <div class="row"><button class="btn ghost" id="b">Retour</button><button class="linkbtn" id="tocmp">Comparer avec un autre candidat</button></div></div>`;
   $("csel").onchange=e=>{S.cand=e.target.value;render()};
-  $("b").onclick=back;
+  $("b").onclick=back; bindTopBack();
   $("tocmp").onclick=()=>{S.cmpA=c.id;S.view="cmp";render()};
 }
 // Deux candidats côte à côte, question par question.
@@ -934,6 +947,7 @@ function cmp(){
   const sel=(id,v)=>`<select id="${id}" aria-label="Candidat">${C.map(x=>`<option value="${x.id}" ${x.id===v?"selected":""}>${esc(x.name)}</option>`).join("")}</select>`;
   const line=(c,q,p)=>`<span><b>${esc(c.name)}</b> : ${p?`<span class="pos">${esc(posText(q,p))}</span><br><span class="small">${esc(p[1])} <a href="${esc(p[2])}" target="_blank" rel="noopener">Source</a></span>`:'<span class="muted">pas de position documentée</span>'}</span>`;
   app.innerHTML=`<div class="stack fade" style="gap:20px">
+    ${topBack()}
     <div class="stack" style="gap:10px"><span class="eyebrow">Comparer deux candidats</span>
       <div class="row">${sel("ca",a.id)}<span class="muted">et</span>${sel("cb",b.id)}</div>
       <p class="small">Ils divergent sur <b>${nd}</b> des ${nb} questions où tous deux ont une position documentée.</p>
@@ -946,11 +960,11 @@ function cmp(){
   $("ca").onchange=e=>{S.cmpA=e.target.value;if(S.cmpB===S.cmpA)S.cmpB=null;render()};
   $("cb").onchange=e=>{S.cmpB=e.target.value;if(S.cmpB===S.cmpA)S.cmpA=null;render()};
   $("only").onchange=e=>{S.cmpOnly=e.target.checked;render()};
-  $("b").onclick=back;
+  $("b").onclick=back; bindTopBack();
 }
 
 function method(){
-  app.innerHTML=`<div class="card stack method fade" style="gap:20px"><span class="eyebrow">Données au ${UPDATED}</span><h2>Méthode et sources</h2>
+  app.innerHTML=`<div class="stack" style="gap:16px">${topBack()}<div class="card stack method fade" style="gap:20px"><span class="eyebrow">Données au ${UPDATED}</span><h2>Méthode et sources</h2>
     <ul>
       <li><b>Candidats.</b> Les huit candidats déclarés les mieux placés dans la moyenne des sondages de <a href="https://votons-2027.fr/sondages" target="_blank" rel="noopener">Votons</a> (2 décembre 2026) et dont le programme est documenté. Éric Zemmour (3,1 %) et Teddy Riner (2,9 %) ne sont pas inclus : Poligraph ne recense encore aucune mesure de leur part, la page de Votons consacrée à Éric Zemmour reprend son programme des européennes de 2024, et Teddy Riner n'a fait que des déclarations générales. Karim Bouamrane (PS), qui ne figurait pas dans la liste, a retiré sa candidature le 3 décembre 2026 au profit de Raphaël Glucksmann. La liste officielle sera arrêtée par le Conseil constitutionnel après les parrainages.</li>
       <li><b>Positions.</b> En priorité les mesures recensées par <a href="https://poligraph.fr/elections/presidentielle-2027/candidats" target="_blank" rel="noopener">Poligraph</a> et <a href="https://votons-2027.fr/themes/securite" target="_blank" rel="noopener">Votons</a>, qui renvoient aux programmes et sites de campagne. À défaut, articles de presse. Chaque position est liée à sa source. Les thèmes Éducation et Innovation, recherche et IA ont été ajoutés le 12 décembre 2026.</li>
@@ -960,7 +974,8 @@ function method(){
       <li><b>Groupe.</b> Partager son profil est facultatif. Un groupe est désigné par un code aléatoire contenu dans son lien. Un profil partagé (prénom, réponses, commentaires, priorités) est visible par toutes les personnes qui ont ce lien ; chacun peut retirer le sien à tout moment, depuis l'appareil où il l'a créé. Les scores du groupe sont recalculés avec les positions à jour des candidats.</li>
       <li><b>Limites.</b> ${CORE} questions ne résument pas un programme, et placer une position sur cinq niveaux reste une interprétation ; les sources permettent de vérifier. Certains thèmes (libertés, institutions, recherche) sont encore peu couverts par les programmes publiés. La boussole est mise à jour chaque mois.</li>
     </ul><div class="row"><button class="btn ghost" id="b">Retour</button></div></div>
-    <div style="margin-top:20px">${voteInfo()}</div>`;
+    <div style="margin-top:4px">${voteInfo()}</div></div>`;
+  bindTopBack();
   $("b").onclick=back;
 }
 
