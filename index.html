@@ -6,26 +6,30 @@
 <title>Boussole 2027</title>
 <meta name="description" content="Questionnaire adaptatif pour savoir de quels candidats à la présidentielle 2027 vous êtes le plus proche, seul ou entre proches.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
-/* Layout : une colonne, une question par écran, posée sur un « bulletin » en papier pointillé. La boussole du titre est le seul ornement. */
+/* Une boussole d'arpenteur posée sur une carte : papier gris-vert quadrillé, encre, vert-de-gris pour les actions,
+   laiton réservé à la boussole et aux priorités. Aucune couleur de parti : les candidats sont tous traités à l'identique. */
 :root{
-  --bg:#f4f2ec; --paper:#fbfaf6; --surface:#ffffff; --ink:#17181c; --muted:#62656f; --line:#e0ddd4; --dot:#d8d4c8;
-  --accent:#c2611a; --accent-ink:#ffffff; --accent-soft:#f6e7d8; --agree:#2c6e5b; --disagree:#9a3d3d;
-  --shadow:0 1px 2px rgba(23,24,28,.05),0 8px 28px rgba(23,24,28,.07);
+  --bg:#eaeeeb; --paper:#f8faf8; --surface:#ffffff; --ink:#18211f; --muted:#59665f; --line:#d3dbd6; --grid:rgba(24,33,31,.045);
+  --accent:#0e6a62; --accent-ink:#ffffff; --accent-soft:#dcebe6; --brass:#8f6b27; --brass-soft:#f1e9d6;
+  --agree:#0e6a62; --disagree:#a3412f;
+  --shadow:0 1px 2px rgba(24,33,31,.06),0 10px 30px rgba(24,33,31,.07);
   --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
-  --body:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#121317; --paper:#17191e; --surface:#1d2026; --ink:#efeee9; --muted:#a2a6b0; --line:#2e3139; --dot:#262930;
-  --accent:#ec9a52; --accent-ink:#1a1209; --accent-soft:#33261a; --agree:#72c4ab; --disagree:#e69090;
+  --bg:#0f1514; --paper:#151d1b; --surface:#1b2422; --ink:#e7eeeb; --muted:#9caaa4; --line:#2a3532; --grid:rgba(231,238,235,.035);
+  --accent:#55b6a8; --accent-ink:#06201d; --accent-soft:#163029; --brass:#d1a95c; --brass-soft:#2e2717;
+  --agree:#55b6a8; --disagree:#e88f7c;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#121317; --paper:#17191e; --surface:#1d2026; --ink:#efeee9; --muted:#a2a6b0; --line:#2e3139; --dot:#262930;
-  --accent:#ec9a52; --accent-ink:#1a1209; --accent-soft:#33261a; --agree:#72c4ab; --disagree:#e69090;
+  --bg:#0f1514; --paper:#151d1b; --surface:#1b2422; --ink:#e7eeeb; --muted:#9caaa4; --line:#2a3532; --grid:rgba(231,238,235,.035);
+  --accent:#55b6a8; --accent-ink:#06201d; --accent-soft:#163029; --brass:#d1a95c; --brass-soft:#2e2717;
+  --agree:#55b6a8; --disagree:#e88f7c;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35); color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--bg) radial-gradient(var(--dot) 1px,transparent 1.2px) 0 0/22px 22px;color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;
+body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px;color:var(--ink);font-family:var(--body);font-size:16.5px;line-height:1.55;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 main{max-width:720px;margin:0 auto;padding-block:28px 72px}
 h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.05;margin:0}
@@ -33,14 +37,14 @@ h1{font-size:clamp(2.6rem,9vw,4.4rem);font-weight:800;letter-spacing:-.035em}
 h2{font-size:clamp(1.4rem,4vw,1.8rem);font-weight:700;letter-spacing:-.02em}
 p{margin:0}
 a{color:var(--accent);text-underline-offset:2px}
-.eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.eyebrow{font-size:.92rem;color:var(--muted);font-weight:700}
 .stack{display:flex;flex-direction:column;gap:16px}
 .muted{color:var(--muted)}
 .small{font-size:.875rem}
 button,textarea,input{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:clamp(20px,5vw,36px)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,5vw,32px)}
 .btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:13px 22px;border-radius:999px;font-weight:600;transition:transform .15s,box-shadow .15s}
 .btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.15)}
 .btn.accent{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -48,7 +52,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visibl
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .notice{border-left:3px solid var(--accent);padding:2px 0 2px 14px;color:var(--muted)}
-.tip{display:flex;flex-direction:column;gap:6px;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:12px 14px}
+.tip{display:flex;flex-direction:column;gap:4px;background:var(--brass-soft);border-radius:12px;padding:10px 14px}
 /* Accueil */
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
 .hero p.lead{font-size:1.08rem;max-width:52ch}
@@ -66,7 +70,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visibl
 .seg{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px}
 .seg i{height:5px;border-radius:3px;background:var(--line);transition:background .3s}
 .seg i.done{background:var(--ink)} .seg i.now{background:var(--accent)}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:4px 12px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:3px 12px}
 .qtext{font-family:var(--display);font-size:clamp(1.5rem,5vw,2.1rem);font-weight:700;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
 .why{font-size:.82rem;color:var(--muted)}
 .opts{display:flex;flex-direction:column;gap:10px}
@@ -157,6 +161,39 @@ select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--
 .topnav{display:flex;flex-wrap:wrap;gap:8px}
 .topnav button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:500}
 .topnav button:hover{border-color:var(--ink)}
+/* Progression : une seule barre continue */
+.prog{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+/* Étapes de l'accueil (une vraie séquence, d'où la numérotation) */
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:st}
+.steps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 14px;counter-increment:st}
+.steps li::before{content:counter(st);grid-row:span 2;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--brass);color:var(--brass);display:grid;place-items:center;font-family:var(--display);font-weight:700}
+.steps b{font-family:var(--display);font-size:1.08rem}
+.steps span{color:var(--muted)}
+/* Carte du candidat le plus proche : le seul moment appuyé de la page */
+.winner{box-shadow:var(--shadow);border:1.5px solid var(--accent)}
+.wcomp{width:64px;height:64px;color:var(--ink);flex:none}
+.wcomp .needle{transform-origin:100px 100px;transform:rotate(18deg)}
+.reveal .wcomp .needle{animation:point 1.6s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes point{0%{transform:rotate(-200deg)}60%{transform:rotate(34deg)}100%{transform:rotate(18deg)}}
+.whead{display:flex;gap:14px;align-items:center;min-width:0}
+/* Lignes de résultat : dépliables, avec une flèche qui l'indique */
+.result summary .rscore{display:flex;align-items:center;gap:10px}
+.chev{width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.result[open] .chev{transform:rotate(225deg) translate(-2px,-2px)}
+@media (hover:hover){.result summary:hover .rname{text-decoration:underline;text-underline-offset:3px}}
+.settled .bar i{animation:none}
+/* Ajuster ses priorités depuis les résultats */
+.adjust{border:1px dashed var(--brass);border-radius:14px;padding:12px 14px;background:var(--paper)}
+.adjust summary{cursor:pointer;list-style:none}
+.adjust summary::-webkit-details-marker{display:none}
+.adjust summary .lk{color:var(--accent);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.adjust .chips{margin-top:12px;gap:6px}
+.adjust .chips button{padding:5px 11px;font-size:.88rem}
+.adjust .chips button[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:var(--paper)}
+.settled.fade,.settled .fade{animation:none}
+.adjust .hint{min-height:1.2em}
+.refine{border-color:var(--brass)}
 .linkbox code{font-size:.85rem;word-break:break-all;flex:1 1 200px;min-width:0}
 </style>
 </head>
@@ -558,11 +595,11 @@ function groupLink(){
 function intro(){
   const started=S.hist.length>0;
   app.innerHTML=`<div class="stack fade" style="gap:28px">
-    <div class="hero"><div class="stack"><span class="eyebrow">Présidentielle 2027 · données au ${UPDATED}</span>
+    <div class="hero"><div class="stack"><span class="eyebrow">Présidentielle 2027, données au ${UPDATED}</span>
       <h1>Boussole<br>2027</h1>
-      <p class="lead">${NQ} questions pour savoir de quels candidats vous êtes le plus proche. Le parcours s'adapte à vos réponses, et vous pouvez comparer votre profil avec celui de vos proches.</p></div>
+      <p class="lead">${CORE} questions et vos priorités, pour savoir de quels candidats vous êtes le plus proche. Le parcours s'adapte à vos réponses, et vous pouvez comparer votre profil avec celui de vos proches.</p></div>
       <svg class="compass" viewBox="0 0 200 200" aria-hidden="true">
-  <circle cx="100" cy="100" r="92" fill="var(--paper)" stroke="currentColor" stroke-width="3"/>
+  <circle cx="100" cy="100" r="92" fill="var(--paper)" stroke="var(--brass)" stroke-width="5"/>
   <circle cx="100" cy="100" r="78" fill="none" stroke="var(--line)" stroke-width="1.5"/>
   <g stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
     <line x1="100" y1="14" x2="100" y2="28"/><line x1="100" y1="172" x2="100" y2="186"/>
@@ -573,10 +610,10 @@ function intro(){
     <div class="row"><button class="btn accent" id="go">${started?(done()?"Voir mes résultats":"Reprendre"):"Commencer le questionnaire"}</button>
       ${started?'<button class="btn ghost" id="reset">Recommencer à zéro</button>':""}
       <span id="grpslot">${groupLink()}</span></div>
-    <div class="facts">
-      <div class="fact"><b>${NQ}</b><span class="small muted">questions, environ 8 minutes</span></div>
-      <div class="fact"><b>${C.length}</b><span class="small muted">candidats en tête des sondages</span></div>
-      <div class="fact"><b>×2</b><span class="small muted">pour vos quatre sujets prioritaires</span></div></div>
+    <ol class="steps">
+      <li><b>Répondez</b><span>${CORE} questions, environ 8 minutes. Le parcours s'adapte à vos réponses.</span></li>
+      <li><b>Choisissez vos priorités</b><span>Quatre thèmes, qui comptent double.</span></li>
+      <li><b>Comparez</b><span>Avec les ${C.length} candidats en tête des sondages, puis avec vos proches.</span></li></ol>
     <div class="themes">${T.map(t=>`<span>${esc(t.name)}</span>`).join("")}</div>
     <p class="notice small">Chaque position de candidat est liée à sa source. Vos réponses restent privées tant que vous ne choisissez pas de les partager avec le groupe, à la fin. Le résultat indique une proximité d'idées, pas une consigne de vote.</p>
     <div class="row"><button class="linkbtn" id="fiches">Positions des candidats</button><button class="linkbtn" id="m">Méthode et sources</button></div></div>`;
@@ -629,7 +666,7 @@ function refineCandidates(R){
 function askView(q,o){
   const fresh=S.shown!==q.id;
   setTimeout(()=>{S.shown=q.id},0);
-  const seg=o.step==null?"":`<div class="seg" aria-hidden="true">${Array.from({length:NQ},(_,k)=>`<i class="${k<o.step?"done":k===o.step?"now":""}"></i>`).join("")}</div>`;
+  const seg=o.step==null?"":`<div class="prog" aria-hidden="true"><i style="width:${Math.round(100*o.step/NQ)}%"></i></div>`;
   app.innerHTML=`<div class="stack" style="gap:18px">
     <div class="stack" style="gap:10px">
       <div class="row" style="justify-content:space-between"><span class="eyebrow">Boussole 2027</span><span class="small muted" style="font-variant-numeric:tabular-nums">${esc(o.counter)}</span></div>
@@ -638,11 +675,10 @@ function askView(q,o){
     <span><span class="pill">${esc(q.theme.name)}</span></span>
     <p class="qtext" id="qt">${esc(q.text)}</p>
     <p class="why">${esc(o.why)}</p>
-    ${o.step===0?`<div class="tip small"><b>Deux astuces avant de commencer</b>
-      <span>• Votre avis est entre deux réponses ? Cochez <b>jusqu'à deux options</b> : la boussole retiendra une position intermédiaire.</span>
-      <span>• Pas tout à fait d'accord avec une option, ou envie de préciser ? Touchez <b>« Ajouter une nuance »</b>, sous les réponses. Votre nuance figure dans votre récapitulatif et, si vous partagez votre profil, dans la vue du groupe.</span></div>`:""}
+    ${o.step===0?`<div class="tip small"><span><b>Entre deux avis ?</b> Cochez deux options : la boussole retient la position intermédiaire.</span>
+      <span><b>Envie de préciser ?</b> Touchez « Ajouter une nuance », sous les réponses. Elle apparaîtra dans votre récapitulatif et dans le groupe.</span></div>`:""}
     <div class="opts" role="group" aria-labelledby="qt">${q.o.map((t,k)=>`<button class="opt" data-k="${k}" aria-pressed="${S.sel.includes(k)}"><span class="k">${LET[k]}</span><span>${esc(t)}</span></button>`).join("")}</div>
-    <p class="small muted">Hésitant ? Cochez deux options pour une réponse intermédiaire.<span class="kbd-hint"> Clavier : A à E, puis Entrée.</span></p>
+    <p class="small muted">${o.step===0?"":"Hésitant ? Cochez deux options pour une réponse intermédiaire."}<span class="kbd-hint"> Clavier : A à E, puis Entrée.</span></p>
     <details class="nuance" ${S.note?"open":""}><summary>Ajouter une nuance</summary>
       <textarea id="note" placeholder="Ex. : d'accord, mais seulement pour les métiers pénibles">${esc(S.note)}</textarea></details>
     <div class="nav qnav">
@@ -676,7 +712,7 @@ function prio(){
   app.innerHTML=`<div class="stack" style="gap:18px">
     <div class="stack" style="gap:10px">
       <div class="row" style="justify-content:space-between"><span class="eyebrow">Boussole 2027</span><span class="small muted">Dernière question</span></div>
-      <div class="seg" aria-hidden="true">${Array.from({length:NQ},(_,k)=>`<i class="${k<NQ-1?"done":"now"}"></i>`).join("")}</div></div>
+      <div class="prog" aria-hidden="true"><i style="width:${Math.round(100*(NQ-1)/NQ)}%"></i></div></div>
     <div class="card stack fade" style="gap:18px">
     <span><span class="pill">Vos priorités</span></span>
     <p class="qtext">Quels sont vos quatre sujets les plus importants pour voter ?</p>
@@ -708,7 +744,7 @@ const bindTopBack=()=>{const b=$("tb"); if(b) b.onclick=back};
 const untouched=()=>{const seen=new Set(S.hist.map(h=>QBY[h.qid].theme.id));return T.filter(t=>!seen.has(t.id)&&t.qs.some(q=>C.some(c=>q.p[c.id])))};
 const moreCount=()=>Math.max(CORE-S.hist.length,untouched().length);
 const answeredN=()=>S.hist.filter(h=>val(h)!=null).length;
-const cover=r=>{const A=answeredN(),miss=A-r.n;return `comparé sur ${r.n} de vos ${A} réponses${miss>0?` · pas de position connue sur ${miss}`:""}`};
+const cover=r=>{const A=answeredN(),miss=A-r.n;return `Comparé sur ${r.n} de vos ${A} réponses${miss>0?` (${miss} sans position connue)`:""}`};
 // Les sujets où vous êtes le plus d'accord et le plus en désaccord avec un candidat.
 function whySum(c){
   const rows=[];S.hist.forEach(h=>{const q=QBY[h.qid],u=val(h),p=q.p[c.id];if(u==null||!p)return;rows.push({q,d:Math.abs(u-p[0]),w:S.prio&&S.prio.includes(q.theme.id)?PRIO_W:1})});
@@ -716,7 +752,7 @@ function whySum(c){
   const dis=rows.filter(r=>r.d>=2).sort((a,b)=>b.d-a.d||b.w-a.w).slice(0,3);
   const lab=a=>a.map(r=>esc(r.q.s||r.q.text)).join(", ");
   if(!ag.length&&!dis.length) return `<span class="rwhy muted">Ni accord net ni désaccord net sur vos réponses.</span>`;
-  return `<span class="rwhy">${ag.length?`<span class="ok">D'accord</span> : ${lab(ag)}`:""}${ag.length&&dis.length?" · ":""}${dis.length?`<span class="ko">En désaccord</span> : ${lab(dis)}`:""}</span>`;
+  return `<span class="rwhy">${ag.length?`<span class="ok">D'accord</span> : ${lab(ag)}`:""}${ag.length&&dis.length?"<br>":""}${dis.length?`<span class="ko">En désaccord</span> : ${lab(dis)}`:""}</span>`;
 }
 // Suivi des changements : on garde, pour les questions auxquelles vous avez répondu, les positions vues lors de votre dernière visite.
 const SEEN_KEY="boussole2027seen";
@@ -778,9 +814,12 @@ function results(){
         <button id="nav-recap">Récapitulatif</button>
         <button id="nav-vote">Voter</button></nav>
       <h2>Le candidat le plus proche de vos réponses</h2></div>
-    <div class="card winner">
-      <div class="stack" style="gap:4px"><span class="wname">${esc(W.c.name)}</span><span class="rparty">${esc(W.c.party)} · ${cover(W)} · fiabilité ${confidence(W.n)}</span></div>
-      <span class="big">${W.pct==null?"–":W.pct+"%"}</span>${whySum(W.c)}</div>
+    <div class="card winner ${S.revealed?"":"reveal"}">
+      <div class="whead"><svg class="wcomp" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="90" fill="var(--paper)" stroke="var(--brass)" stroke-width="10"/>
+        <g class="needle"><path d="M100 26 L114 100 L100 110 L86 100 Z" fill="var(--accent)"/><path d="M100 174 L114 100 L100 90 L86 100 Z" fill="currentColor" opacity=".8"/></g><circle cx="100" cy="100" r="9" fill="var(--paper)" stroke="currentColor" stroke-width="5"/></svg>
+        <div class="stack" style="gap:2px;min-width:0"><span class="wname">${esc(W.c.name)}</span><span class="rparty">${esc(W.c.party)}</span></div></div>
+      <span class="big" id="bigpct" data-v="${W.pct??""}">${W.pct==null?"–":(S.revealed?W.pct:0)+"%"}</span>
+      <span class="rmeta" style="grid-column:1/-1">${cover(W)}. Fiabilité ${confidence(W.n)}.</span>${whySum(W.c)}</div>
     ${CH&&CH.length?`<div class="card stack" style="gap:10px;border-color:var(--accent)"><b>Ce qui a changé depuis votre dernière visite</b>
       <span class="small muted">Positions mises à jour (données au ${UPDATED}) sur les questions auxquelles vous avez répondu. Vos scores en tiennent déjà compte.</span>
       <ul class="chg small">${CH.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${CH.length>10?`<span class="small muted">… et ${CH.length-10} autre${CH.length-10>1?"s":""} changement${CH.length-10>1?"s":""}.</span>`:""}
@@ -788,12 +827,16 @@ function results(){
     ${MORE>0?`<div class="card refine"><div class="stack" style="gap:4px"><b>Nouvelles questions disponibles</b><span class="small muted">${MORE} question${MORE>1?"s":""} de plus${UT.length?` sur des thèmes ajoutés depuis votre passage : ${esc(UT.map(t=>t.name).join(", "))}`:""}.</span></div><button class="btn accent" id="more">Compléter</button></div>`:""}
     ${RQ.length&&!MORE?`<div class="card refine"><div class="stack" style="gap:4px"><b>Résultat serré entre ${esc(R[0].c.name)} et ${esc(R[1].c.name)}</b><span class="small muted">${RQ.length} question${RQ.length>1?"s":""} de plus, choisie${RQ.length>1?"s":""} pour les départager.</span></div><button class="btn accent" id="refine">Affiner</button></div>`:""}
     <div class="row"><button class="btn ghost" id="shareres">Partager mon résultat</button><span class="small muted" id="shmsg"></span></div>
-    <p class="small muted">Vos priorités, comptées double : ${esc(prioNames.join(", "))}. Touchez un nom pour voir le détail question par question, avec les sources.</p>
-    <div class="card" style="padding-block:10px">${R.map(r=>{const low=r.n<MIN_COMMON; return `<details class="result ${low?"low":""}">
+    <details class="adjust" id="adj" ${S.adjOpen?"open":""}><summary><span class="small"><b>Vos priorités</b> (comptées double) : ${esc(prioNames.join(", "))}. <span class="lk">Ajuster</span></span></summary>
+      <p class="small muted" style="margin-top:8px">Touchez un thème pour l'ajouter ou le retirer, entre 3 et ${NPRIO}. Le classement se met à jour aussitôt.</p>
+      <div class="chips">${T.map(t=>`<button data-p="${t.id}" aria-pressed="${(S.prio||[]).includes(t.id)}">${esc(t.name)}</button>`).join("")}</div>
+      <p class="small muted hint" id="adjmsg"></p></details>
+    <p class="small muted">Touchez un candidat pour voir le détail question par question, avec les sources.</p>
+    <div class="card" style="padding-block:10px">${R.map(r=>{const low=r.n<MIN_COMMON; return `<details class="result ${low?"low":""}" data-id="${r.c.id}" ${(S.openRows||[]).includes(r.c.id)?"open":""}>
       <summary><span><span class="rname">${esc(r.c.name)}</span><br><span class="rparty">${esc(r.c.party)}</span></span>
-        <span class="rscore">${r.pct==null?"–":r.pct+" %"}</span>
+        <span class="rscore">${r.pct==null?"–":r.pct+" %"}<span class="chev" aria-hidden="true"></span></span>
         <span class="bar"><i style="width:${r.pct||0}%"></i></span>
-        <span class="rmeta">${cover(r)} · fiabilité ${low?"insuffisante":confidence(r.n)}</span>${whySum(r.c)}</summary>
+        <span class="rmeta">${cover(r)}. Fiabilité ${low?"insuffisante":confidence(r.n)}.</span>${whySum(r.c)}</summary>
       <div class="detail"><div><button class="linkbtn" data-cand="${r.c.id}">Toutes les positions de ${esc(r.c.name)}</button></div>${S.hist.map(h=>{const q=QBY[h.qid],p=q.p[r.c.id],u=val(h); let chip="";
         if(u!=null&&p){const d=Math.abs(u-p[0]);chip=d<=.5?'<span class="chip ok">même avis</span>':d<=1.5?'<span class="chip ok">proche</span>':d>=3?'<span class="chip ko">opposé</span>':'<span class="chip mid">écart</span>'}
         return `<div class="drow"><span class="muted small">${esc(q.theme.name)} · ${esc(q.text)}</span>
@@ -840,6 +883,26 @@ function results(){
     try{await navigator.clipboard.writeText(text+" "+url);$("shmsg").textContent="Texte copié, à coller où vous voulez."}catch(e){$("shmsg").textContent=text+" "+url}
   };
   bindShare();
+  // Le moment de révélation (aiguille et score) ne se joue qu'une fois ; ensuite la page reste calme.
+  const big=$("bigpct"), target=+big.dataset.v;
+  if(!S.revealed&&big.dataset.v!==""){
+    S.revealed=true;
+    const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(still) big.textContent=target+"%";
+    else{const t0=performance.now(),D=1100;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);big.textContent=Math.round(target*e)+"%";if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+  } else app.firstElementChild.classList.add("settled");
+  // Ajuster les priorités : le classement se réordonne en glissant.
+  const adj=$("adj"); adj.ontoggle=()=>{S.adjOpen=adj.open};
+  app.querySelectorAll("details.result").forEach(d=>d.ontoggle=()=>{const id=d.dataset.id;S.openRows=(S.openRows||[]).filter(x=>x!==id);if(d.open)S.openRows.push(id)});
+  app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.p; let pr=[...(S.prio||[])];
+    if(pr.includes(id)){ if(pr.length<=3){$("adjmsg").textContent="Gardez au moins 3 priorités : ajoutez-en une avant d'en retirer une.";return} pr=pr.filter(x=>x!==id) }
+    else { if(pr.length>=NPRIO){$("adjmsg").textContent=`${NPRIO} priorités au maximum : retirez-en une d'abord.`;return} pr.push(id) }
+    const before={}; app.querySelectorAll("details.result").forEach(d=>before[d.dataset.id]=d.getBoundingClientRect().top);
+    S.prio=pr; save(); const y=scrollY; results(); scrollTo(0,y);
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches) app.querySelectorAll("details.result").forEach(d=>{const b0=before[d.dataset.id]; if(b0==null)return; const dy=b0-d.getBoundingClientRect().top; if(Math.abs(dy)>1) d.animate([{transform:`translateY(${dy}px)`},{transform:"none"}],{duration:500,easing:"cubic-bezier(.2,.8,.2,1)"})});
+    clearTimeout(S.prioT); if(G.mine) S.prioT=setTimeout(()=>saveProfile(G.mine.label),900);
+  });
 }
 function refreshShareBox(){const b=$("sharebox"); if(b&&S.view==="results"){b.innerHTML=shareBox();bindShare()}}
 function bindShare(){
@@ -907,7 +970,7 @@ function group(){
 
   app.innerHTML=`<div class="stack fade" style="gap:28px">
     ${topBack()}
-    <div class="stack"><span class="eyebrow">Le groupe · ${M.length} profil${M.length>1?"s":""}</span>
+    <div class="stack"><span class="eyebrow">Le groupe, ${M.length} profil${M.length>1?"s":""}</span>
       <h2>Profils partagés</h2>
       ${G.code?`<p class="small muted">Lien du groupe, à envoyer à vos proches :</p>${linkBox()}`:'<p class="muted">Vous n\'êtes dans aucun groupe. Terminez le questionnaire puis choisissez « Créer un groupe », ou ouvrez le lien qu\'un proche vous a envoyé.</p>'}
       ${G.code&&!G.loaded?'<p class="small muted">Chargement du groupe…</p>':""}
@@ -941,7 +1004,7 @@ function cand(){
   const mine={}; S.hist.forEach(h=>mine[h.qid]=h);
   const all=Object.values(QBY), n=all.filter(q=>q.p[c.id]).length;
   app.innerHTML=`<div class="stack fade" style="gap:22px">${topBack()}
-    <div class="stack" style="gap:10px"><span class="eyebrow">Fiche candidat · données au ${UPDATED}</span>
+    <div class="stack" style="gap:10px"><span class="eyebrow">Fiche candidat, données au ${UPDATED}</span>
       <select id="csel" aria-label="Candidat">${C.map(x=>`<option value="${x.id}" ${x.id===c.id?"selected":""}>${esc(x.name)} (${esc(x.party)})</option>`).join("")}</select>
       <p class="small muted">Position documentée sur ${n} des ${all.length} questions. Chaque position renvoie à sa source.</p></div>
     ${T.map(t=>`<div class="stack" style="gap:8px"><span><span class="pill">${esc(t.name)}</span></span>${t.qs.map(q0=>{const q=QBY[q0.id],p=q.p[c.id],h=mine[q.id];
