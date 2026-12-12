@@ -790,7 +790,7 @@ function results(){
         return `<div class="drow"><span class="muted small">${esc(q.theme.name)} · ${esc(q.text)}</span>
           <span><span class="pos">${p?LET[VALS.indexOf(p[0])]+". "+esc(q.o[VALS.indexOf(p[0])]):"Pas de position documentée"}</span>${chip}</span>
           ${p?`<span>${esc(p[1])} <a href="${esc(p[2])}" target="_blank" rel="noopener">Source</a></span>`:""}
-          <span class="small muted">Vous : ${esc(ansText(h))}</span></div>`}).join("")}</div></details>`}).join("")}</div>
+          <span class="small muted">Vous : ${esc(ansText(h))}</span>${h.note?`<span class="small note">Votre nuance : « ${esc(h.note)} »</span>`:""}</div>`}).join("")}</div></details>`}).join("")}</div>
     <div class="card stack" style="gap:12px"><h2>Explorer les positions</h2><p class="small muted">Toutes les positions d'un candidat, ou deux candidats côte à côte, avec vos propres réponses.</p>
       <div class="row"><button class="btn ghost" id="fiches">Fiches des candidats</button><button class="btn ghost" id="cmpbtn">Comparer deux candidats</button></div></div>
     <div class="card stack"><h2>Comparer avec vos proches</h2><div class="stack" id="sharebox" style="gap:12px">${shareBox()}</div></div>
@@ -932,7 +932,7 @@ function cand(){
     ${T.map(t=>`<div class="stack" style="gap:8px"><span><span class="pill">${esc(t.name)}</span></span>${t.qs.map(q0=>{const q=QBY[q0.id],p=q.p[c.id],h=mine[q.id];
       return `<div class="drow"><span class="muted small">${esc(q.text)}</span><span class="pos">${p?esc(posText(q,p)):"Pas de position documentée"}</span>
         ${p?`<span>${esc(p[1])} <a href="${esc(p[2])}" target="_blank" rel="noopener">Source</a></span>`:""}
-        ${h?`<span class="small muted">Vous : ${esc(ansText(h))}</span>`:""}</div>`}).join("")}</div>`).join("")}
+        ${h?`<span class="small muted">Vous : ${esc(ansText(h))}</span>`:""}${h&&h.note?`<span class="small note">Votre nuance : « ${esc(h.note)} »</span>`:""}</div>`}).join("")}</div>`).join("")}
     <div class="row"><button class="btn ghost" id="b">Retour</button><button class="linkbtn" id="tocmp">Comparer avec un autre candidat</button></div></div>`;
   $("csel").onchange=e=>{S.cand=e.target.value;render()};
   $("b").onclick=back; bindTopBack();
@@ -957,7 +957,7 @@ function cmp(){
     <div class="stack" style="gap:10px">${shown.map(r=>`<div class="drow ${r.diff||!r.both?"":"same"}">
       <span class="muted small">${esc(r.q.theme.name)} · ${esc(r.q.text)}${r.diff?' <span class="chip ko">divergent</span>':""}</span>
       ${line(a,r.q,r.pa)}${line(b,r.q,r.pb)}
-      ${mine[r.q.id]?`<span class="small muted">Vous : ${esc(ansText(mine[r.q.id]))}</span>`:""}</div>`).join("")}</div>
+      ${mine[r.q.id]?`<span class="small muted">Vous : ${esc(ansText(mine[r.q.id]))}</span>`:""}${mine[r.q.id]&&mine[r.q.id].note?`<span class="small note">Votre nuance : « ${esc(mine[r.q.id].note)} »</span>`:""}</div>`).join("")}</div>
     <div class="row"><button class="btn ghost" id="b">Retour</button></div></div>`;
   $("ca").onchange=e=>{S.cmpA=e.target.value;if(S.cmpB===S.cmpA)S.cmpB=null;render()};
   $("cb").onchange=e=>{S.cmpB=e.target.value;if(S.cmpB===S.cmpA)S.cmpA=null;render()};
