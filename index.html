@@ -84,25 +84,25 @@ textarea{min-height:60px;resize:vertical}
 .chips button:hover{border-color:var(--ink)}
 .chips button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:600}
 /* Résultats */
-.winner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center}
+.winner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
 .winner .big{font-family:var(--display);font-size:clamp(3rem,12vw,5rem);font-weight:800;letter-spacing:-.04em;line-height:.9;color:var(--accent);font-variant-numeric:tabular-nums}
 .winner .wname{font-family:var(--display);font-size:clamp(1.4rem,4.5vw,1.9rem);font-weight:700;letter-spacing:-.02em;line-height:1.1}
-@media (max-width:520px){.winner{grid-template-columns:auto minmax(0,1fr)}.winner .big{grid-column:1/-1}}
+@media (max-width:520px){.winner{grid-template-columns:minmax(0,1fr)}}
 .mono{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:.95rem;background:var(--surface);border:1.5px solid var(--line);flex:none}
 .winner .mono{width:64px;height:64px;font-size:1.3rem;background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .result{border-top:1px solid var(--line);padding-block:14px}
 .result:first-child{border-top:0}
-.result summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+.result summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}
 .result summary::-webkit-details-marker{display:none}
 .result summary .mono{grid-row:span 3;width:40px;height:40px;font-size:.85rem}
 .rname{font-weight:600}
 .rparty{color:var(--muted);font-size:.85rem}
 .rscore{font-family:var(--display);font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
-.bar{grid-column:2/-1;height:10px;background:var(--line);border-radius:10px;overflow:hidden}
+.bar{grid-column:1/-1;height:10px;background:var(--line);border-radius:10px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ink);border-radius:10px;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
 .result:first-child .bar i{background:var(--accent)}
 @keyframes grow{from{width:0!important}}
-.rmeta{grid-column:2/-1;font-size:.8rem;color:var(--muted)}
+.rmeta{grid-column:1/-1;font-size:.8rem;color:var(--muted)}
 .low .bar i{background:var(--muted)!important}
 .detail{margin-top:14px;display:flex;flex-direction:column;gap:10px}
 .drow{display:flex;flex-direction:column;gap:3px;font-size:.88rem;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;min-width:0}
@@ -136,7 +136,7 @@ body{margin:0}
 img,svg{max-width:100%}
 [hidden]{display:none!important}
 .linkbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
-.rwhy{grid-column:2/-1;font-size:.82rem;line-height:1.45}
+.rwhy{grid-column:1/-1;font-size:.82rem;line-height:1.45}
 .rwhy .ok{color:var(--agree);font-weight:600} .rwhy .ko{color:var(--disagree);font-weight:600}
 .winner .rwhy{grid-column:1/-1}
 .note{font-style:italic;color:var(--ink)}
@@ -146,11 +146,11 @@ select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--
 .chg li{margin-bottom:4px}
 .backtop{align-self:flex-start;background:none;border:0;padding:4px 0;color:var(--muted);font-size:.9rem}
 .backtop:hover{color:var(--ink)}
-.gcand{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;border-top:1px solid var(--line);padding-block:12px}
+.gcand{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;border-top:1px solid var(--line);padding-block:12px}
 .gcand:first-child{border-top:0}
 .gcand .mono{width:36px;height:36px;font-size:.8rem;grid-row:span 2;align-self:start}
 .gavg{font-family:var(--display);font-weight:700;font-size:1.25rem;font-variant-numeric:tabular-nums}
-.gpills{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px}
+.gpills{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
 .gpills span{font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--surface);font-variant-numeric:tabular-nums}
 .gpills span.top{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .gpills span.lowc{color:var(--muted)}
@@ -694,6 +694,8 @@ function prio(){
 const ansText=(h,q=QBY[h.qid])=>h.picks&&h.picks.length?h.picks.map(i=>LET[i]+". "+q.o[i]).join(" + "):"Je ne sais pas";
 const mono=c=>c.name.split(" ").filter(w=>/^[A-ZÉ]/.test(w)).slice(-2).map(w=>w[0]).join("");
 const themeName=id=>(T.find(t=>t.id===id)||{}).name||"";
+// Nom de famille, pour les listes compactes (« Le Pen », « Mélenchon »).
+const lastName=c=>c.name.split(" ").slice(1).join(" ");
 const posLet=p=>p?LET[VALS.indexOf(p[0])]:"–";
 const posText=(q,p)=>p?posLet(p)+". "+q.o[VALS.indexOf(p[0])]:"";
 const back=()=>{S.view=done()?"results":"intro";render()};
@@ -767,7 +769,7 @@ function results(){
   app.innerHTML=`<div class="stack fade" style="gap:28px">
     <div class="stack" style="gap:10px"><span class="eyebrow">Vos résultats</span>
       <h2>Le candidat le plus proche de vos réponses</h2></div>
-    <div class="card winner"><span class="mono">${esc(mono(W.c))}</span>
+    <div class="card winner">
       <div class="stack" style="gap:4px"><span class="wname">${esc(W.c.name)}</span><span class="rparty">${esc(W.c.party)} · ${cover(W)} · fiabilité ${confidence(W.n)}</span></div>
       <span class="big">${W.pct==null?"–":W.pct+"%"}</span>${whySum(W.c)}</div>
     ${CH&&CH.length?`<div class="card stack" style="gap:10px;border-color:var(--accent)"><b>Ce qui a changé depuis votre dernière visite</b>
@@ -779,7 +781,7 @@ function results(){
     <div class="row"><button class="btn ghost" id="shareres">Partager mon résultat</button><span class="small muted" id="shmsg"></span></div>
     <p class="small muted">Vos priorités, comptées double : ${esc(prioNames.join(", "))}. Touchez un nom pour voir le détail question par question, avec les sources.</p>
     <div class="card" style="padding-block:10px">${R.map(r=>{const low=r.n<MIN_COMMON; return `<details class="result ${low?"low":""}">
-      <summary><span class="mono">${esc(mono(r.c))}</span><span><span class="rname">${esc(r.c.name)}</span> <span class="rparty">${esc(r.c.party)}</span></span>
+      <summary><span><span class="rname">${esc(r.c.name)}</span><br><span class="rparty">${esc(r.c.party)}</span></span>
         <span class="rscore">${r.pct==null?"–":r.pct+" %"}</span>
         <span class="bar"><i style="width:${r.pct||0}%"></i></span>
         <span class="rmeta">${cover(r)} · fiabilité ${low?"insuffisante":confidence(r.n)}</span>${whySum(r.c)}</summary>
@@ -900,7 +902,7 @@ function group(){
     <div class="card stack"><h2>Proximité avec chaque candidat</h2>
       ${M.length>1&&top.length?`<p>Ensemble, le groupe est le plus proche de <b>${esc(top[0].c.name)}</b> (${Math.round(top[0].avg)} % en moyenne)${top[1]?`, puis de ${esc(top[1].c.name)} (${Math.round(top[1].avg)} %)`:""}.</p>`:""}
       <p class="small muted">À droite, la moyenne du groupe. En dessous, le score de chacun ; en orange, le candidat le plus proche de chaque personne ; en gris, moins de ${MIN_COMMON} sujets comparés.</p>
-      <div>${order.map(({c,avg})=>`<div class="gcand"><span class="mono">${esc(mono(c))}</span><span class="rname">${esc(c.name)}</span><span class="gavg">${Math.round(avg)} %</span>
+      <div>${order.map(({c,avg})=>`<div class="gcand"><span class="rname">${esc(lastName(c))}</span><span class="gavg">${Math.round(avg)} %</span>
         <div class="gpills">${M.map(m=>{const r=sc[m.id].find(x=>x.c.id===c.id);const top=ranked(m.hist,m.prio)[0].c.id===c.id;
           return `<span class="${top?"top":""}${r.n<MIN_COMMON?" lowc":""}">${esc(nm(m))}${m.id===G.uid?" (vous)":""} · ${r.pct==null?"–":r.pct+" %"}</span>`}).join("")}</div></div>`).join("")}</div></div>
     <div class="stack"><h2>Priorités</h2>
