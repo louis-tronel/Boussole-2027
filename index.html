@@ -154,6 +154,9 @@ select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--
 .gpills span{font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--surface);font-variant-numeric:tabular-nums}
 .gpills span.top{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .gpills span.lowc{color:var(--muted)}
+.topnav{display:flex;flex-wrap:wrap;gap:8px}
+.topnav button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:500}
+.topnav button:hover{border-color:var(--ink)}
 .linkbox code{font-size:.85rem;word-break:break-all;flex:1 1 200px;min-width:0}
 </style>
 </head>
@@ -730,7 +733,7 @@ function changes(){
       out.push(a===undefined?`${c.name} · ${q.s} : nouvelle position (${L(b)})`:b===undefined?`${c.name} · ${q.s} : position retirée`:`${c.name} · ${q.s} : ${L(a)} → ${L(b)}`)})});
   return out;
 }
-const voteInfo=()=>`<div class="card stack" style="gap:12px"><h2>Voter en 2027</h2>
+const voteInfo=()=>`<div class="card stack" id="vote" style="gap:12px"><h2>Voter en 2027</h2>
   <p class="small muted">Les démarches, sur les sites officiels :</p>
   <ul class="chg small">
     <li><a href="https://www.service-public.fr/particuliers/vosdroits/services-en-ligne-et-formulaires/ISE" target="_blank" rel="noopener">Vérifier votre inscription et votre bureau de vote</a></li>
@@ -767,7 +770,13 @@ function results(){
   const W=R[0], RQ=refineCandidates(R), MORE=moreCount(), UT=untouched();
   const CH=changes(); if(!CH||!CH.length) saveSeen();
   app.innerHTML=`<div class="stack fade" style="gap:28px">
-    <div class="stack" style="gap:10px"><span class="eyebrow">Vos résultats</span>
+    <div class="stack" style="gap:14px"><span class="eyebrow">Vos résultats</span>
+      <nav class="topnav" aria-label="Raccourcis">
+        <button id="nav-grp">${G.code?"Le groupe":"Mes proches"}</button>
+        <button id="nav-fiches">Fiches candidats</button>
+        <button id="nav-cmp">Comparer</button>
+        <button id="nav-recap">Récapitulatif</button>
+        <button id="nav-vote">Voter</button></nav>
       <h2>Le candidat le plus proche de vos réponses</h2></div>
     <div class="card winner">
       <div class="stack" style="gap:4px"><span class="wname">${esc(W.c.name)}</span><span class="rparty">${esc(W.c.party)} · ${cover(W)} · fiabilité ${confidence(W.n)}</span></div>
@@ -793,8 +802,8 @@ function results(){
           <span class="small muted">Vous : ${esc(ansText(h))}</span>${h.note?`<span class="small note">Votre nuance : « ${esc(h.note)} »</span>`:""}</div>`}).join("")}</div></details>`}).join("")}</div>
     <div class="card stack" style="gap:12px"><h2>Explorer les positions</h2><p class="small muted">Toutes les positions d'un candidat, ou deux candidats côte à côte, avec vos propres réponses.</p>
       <div class="row"><button class="btn ghost" id="fiches">Fiches des candidats</button><button class="btn ghost" id="cmpbtn">Comparer deux candidats</button></div></div>
-    <div class="card stack"><h2>Comparer avec vos proches</h2><div class="stack" id="sharebox" style="gap:12px">${shareBox()}</div></div>
-    <div class="stack"><h2>Votre récapitulatif</h2>
+    <div class="card stack" id="proches"><h2>Comparer avec vos proches</h2><div class="stack" id="sharebox" style="gap:12px">${shareBox()}</div></div>
+    <div class="stack" id="recap"><h2>Votre récapitulatif</h2>
       <p class="small muted">Touchez « Modifier » pour changer une réponse : le résultat est recalculé aussitôt.</p>
       <div class="recap">${S.hist.map(h=>{const q=QBY[h.qid];return `<div class="recap-row"><div style="min-width:0"><span class="muted small">${esc(q.theme.name)} · ${esc(q.text)}</span><br>${esc(ansText(h))}${h.note?`<br><span class="muted">« ${esc(h.note)} »</span>`:""}</div><button class="linkbtn" data-edit="${esc(h.qid)}">Modifier</button></div>`}).join("")}
         <div class="recap-row"><div><span class="muted small">Vos priorités</span><br>${esc(prioNames.join(", "))}</div><button class="linkbtn" id="editprio">Modifier</button></div></div>
@@ -804,6 +813,12 @@ function results(){
     <div class="row"><button class="btn ghost" id="redo">Recommencer</button><button class="linkbtn" id="m">Méthode et sources</button></div></div>`;
   const ack=$("ackchg"); if(ack) ack.onclick=()=>{saveSeen();render()};
   $("fiches").onclick=()=>{S.view="cand";render()};
+  const go=id=>{const el=$(id); if(el) el.scrollIntoView({behavior:"smooth",block:"start"})};
+  $("nav-grp").onclick=()=>{ if(G.code){S.view="group";render()} else go("proches") };
+  $("nav-fiches").onclick=()=>{S.view="cand";render()};
+  $("nav-cmp").onclick=()=>$("cmpbtn").click();
+  $("nav-recap").onclick=()=>go("recap");
+  $("nav-vote").onclick=()=>go("vote");
   $("cmpbtn").onclick=()=>{S.cmpA=W.c.id;S.cmpB=(R[1]||R[0]).c.id;S.view="cmp";render()};
   app.querySelectorAll("[data-cand]").forEach(b=>b.onclick=()=>{S.cand=b.dataset.cand;S.view="cand";render()});
   const txt="Boussole 2027 — mon récapitulatif\nPriorités : "+prioNames.join(", ")+"\n\n"+
