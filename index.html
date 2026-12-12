@@ -136,6 +136,14 @@ body{margin:0}
 img,svg{max-width:100%}
 [hidden]{display:none!important}
 .linkbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
+.rwhy{grid-column:2/-1;font-size:.82rem;line-height:1.45}
+.rwhy .ok{color:var(--agree);font-weight:600} .rwhy .ko{color:var(--disagree);font-weight:600}
+.winner .rwhy{grid-column:1/-1}
+.note{font-style:italic;color:var(--ink)}
+.drow.same{opacity:.6}
+select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;max-width:100%}
+.chg{margin:0;padding-left:18px}
+.chg li{margin-bottom:4px}
 .linkbox code{font-size:.85rem;word-break:break-all;flex:1 1 200px;min-width:0}
 </style>
 </head>
@@ -177,7 +185,7 @@ const C = [
 // Options A à E, chacune avec une valeur de +2 à -2. Positions : [valeur, résumé, source]. Absente = pas de position documentée.
 const T = [
  {id:"eco", name:"Économie et travail", qs:[
-  {id:"age", text:"À quel âge devrait-on pouvoir partir à la retraite ?",
+  {id:"age", s:"âge de la retraite", text:"À quel âge devrait-on pouvoir partir à la retraite ?",
    o:["60 ans à taux plein","62 ans, en revenant sur la réforme de 2023","Pas d'âge fixe : la pension dépend de la durée cotisée","Autour de 63-64 ans","65 ans ou plus"],
    p:{melenchon:[2,"Abroger la réforme de 2023 et revenir à 60 ans à taux plein après 40 annuités.",PG+"jean-luc-melenchon-abroger-la-reforme-portant-l-age-de-depart-a-64-ans-et-retablir-le-droit-a-la-retraite-a-60-ans-a-taux-plein-pour"],
       tondelier:[1,"Abroger les 64 ans et revenir à 62 ans.","https://www.elyseescope.com/candidat/marine-tondelier/retraites-q10-"],
@@ -187,7 +195,7 @@ const T = [
       retailleau:[-1,"Départ possible dès 63 ans, taux plein garanti à 65 ans.",PG+"bruno-retailleau-ouvrir-le-droit-de-partir-a-la-retraite-des-63-ans-avec-un-montant-de-pension-connu-a-l-avance-selon-l-age-choisi-et"],
       philippe:[-2,"65 ans et 45 ans de cotisation en moins de dix ans.",PG+"edouard-philippe-travailler-plus-pour-garantir-l-equilibre-du-systeme-de-retraites-en-prenant-en-compte-la-diversite-des-carrieres"],
       lisnard:[-2,"Porter l'âge légal à 65 ans.",PG+"david-lisnard-porter-l-age-legal-de-la-retraite-a-65-ans-comme-prealable-a-toute-reforme-fondamentale-combinant-repartition-et"]}},
-  {id:"capi", text:"Faut-il financer une partie des retraites par capitalisation (épargne placée) ?",
+  {id:"capi", s:"retraite par capitalisation", text:"Faut-il financer une partie des retraites par capitalisation (épargne placée) ?",
    o:["Oui, une part importante et obligatoire","Oui, en complément de la répartition","Sans avis tranché","Plutôt non, priorité à la répartition","Non, il faut même supprimer ses avantages fiscaux"],
    p:{lepen:[2,"Pilier de capitalisation obligatoire et universel pour les moins de 52 ans.",PG+"marine-le-pen-creer-un-pilier-de-capitalisation-obligatoire-et-universel-en-complement-de-la-retraite-par-repartition-pour-les-salaries-et"],
       philippe:[2,"Généraliser la capitalisation collective, un plan d'épargne retraite pour chacun.",PG+"edouard-philippe-creer-un-pilier-de-capitalisation-a-10-15-des-pensions-d-ici-quinze-ans-pour-garantir-l-equilibre-du-systeme-de-retraites"],
@@ -195,7 +203,7 @@ const T = [
       retailleau:[2,"Capitalisation pour les nouveaux entrants (25 à 30 % de la pension).","https://lessentieldeleco.fr/9412-david-lisnard-un-programme-de-rupture-pour-la-droite/"],
       attal:[1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 53 : un pilier de capitalisation, compte ouvert à la naissance et abondé de 1 000 € par l'État.",ATP],
       melenchon:[-2,"Supprimer les avantages fiscaux de la capitalisation.",PG+"jean-luc-melenchon-supprimer-les-avantages-fiscaux-de-la-retraite-par-capitalisation-pour-financer-le-systeme-de-retraite-par-repartition"]}},
-  {id:"smic", text:"Pour augmenter les salaires, la priorité devrait être de…",
+  {id:"smic", s:"salaires et Smic", text:"Pour augmenter les salaires, la priorité devrait être de…",
    o:["Augmenter fortement le Smic (vers 1 700 € net)","Augmenter le Smic, en aidant les petites entreprises","Supprimer des cotisations ou la CSG pour augmenter le net","Exonérer les heures supplémentaires pour travailler plus","Ne pas augmenter le Smic, alléger les charges sur les hausses de salaire"],
    p:{melenchon:[2,"Smic à 1 700 € net dès l'élection, indexation des salaires sur l'inflation.",PS],
       glucksmann:[2,"Smic à 1 700 € net, CSG rendue progressive.",PS],
@@ -206,14 +214,14 @@ const T = [
       lepen:[-2,"Pas de hausse du Smic ; exonérer de cotisations les hausses de salaire (proposition du RN, 2023).",PS]}}
  ]},
  {id:"tax", name:"Fiscalité", qs:[
-  {id:"isf", text:"Faut-il taxer davantage les très grandes fortunes ?",
+  {id:"isf", s:"taxation des grandes fortunes", text:"Faut-il taxer davantage les très grandes fortunes ?",
    o:["Oui : rétablir l'ISF et taxer les milliardaires","Oui, par une contribution ciblée (exceptionnelle ou sur la fortune financière)","Sans avis tranché","Plutôt non, la pression fiscale est déjà trop forte","Non, il faut baisser les impôts sur le capital"],
    p:{melenchon:[2,"Taxer davantage les plus riches et les superprofits.",CAND+"jean-luc-melenchon"],
       tondelier:[2,"ISF « climatique », taxe Zucman, tranches supplémentaires sur l'héritage.","https://www.elyseescope.com/candidat/marine-tondelier/fiscalite-q08-"],
       glucksmann:[1,"Contribution exceptionnelle d'un an sur les plus hauts patrimoines (50 Md€).",TH+"economie-budget"],
       lepen:[1,"Remplacer l'impôt sur la fortune immobilière par un impôt sur la fortune financière.",TH+"economie-budget"],
       attal:[-1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 10 et 55 : suppression de la CSG sur les revenus d'activité, aucune hausse d'impôt sur l'héritage.",ATP]}},
-  {id:"succ", text:"Les droits de succession (l'impôt sur l'héritage) devraient…",
+  {id:"succ", s:"droits de succession", text:"Les droits de succession (l'impôt sur l'héritage) devraient…",
    o:["Fortement augmenter sur les gros héritages, avec un plafond","Augmenter seulement sur les très gros héritages","Rester tels quels","Baisser, surtout pour les donations aux enfants et petits-enfants","Baisser nettement pour tous"],
    p:{melenchon:[2,"Taxer davantage les grandes successions, héritage plafonné à 12 M€ par bénéficiaire.",MT],
       tondelier:[1,"Contribution de 10 % au-delà de 4 M€, et de 10 % de plus au-delà de 13 M€.",MT],
@@ -224,7 +232,7 @@ const T = [
       lepen:[-2,"Abattement en ligne directe porté à 100 000 €, 300 000 € de biens immobiliers exonérés.",MT]}}
  ]},
  {id:"debt", name:"Dette publique", qs:[
-  {id:"dep", text:"Pour réduire la dette publique, il faut surtout…",
+  {id:"dep", s:"réduction de la dette", text:"Pour réduire la dette publique, il faut surtout…",
    o:["Réduire massivement la dépense (200 Md€ ou plus) et le nombre de fonctionnaires","Réduire nettement la dépense en épargnant certains secteurs","Combiner économies et nouvelles recettes","Privilégier de nouvelles recettes fiscales","Ne pas en faire la priorité : investir dans les services publics"],
    p:{lisnard:[2,"200 à 300 Md€ de baisse de dépenses ; ne plus remplacer les agents qui partent.","https://acteurspublics.fr/articles/reforme-de-letat-david-lisnard-defend-un-etat-moins-bureaucratique-et-plus-decentralise/"],
       retailleau:[2,"Près de 200 Md€ d'économies sur cinq ans.","https://www.publicsenat.fr/actualites/politique/presidentielle-2027-bruno-retailleau-sengage-sur-un-plan-deconomies-de-pres-de-200-milliards-deuros-sil-est-elu"],
@@ -236,7 +244,7 @@ const T = [
       melenchon:[-2,"Recrutements dans les services publics, gratuités étendues.",CAND+"jean-luc-melenchon"]}},
  ]},
  {id:"pub", name:"Services publics", qs:[
-  {id:"eff", text:"Les effectifs des services publics (école, hôpital, justice…) doivent…",
+  {id:"eff", s:"effectifs des services publics", text:"Les effectifs des services publics (école, hôpital, justice…) doivent…",
    o:["Fortement augmenter, avec des recrutements massifs","Augmenter dans les secteurs en tension","Rester stables, avec une meilleure organisation","Baisser, hors fonctions régaliennes","Baisser nettement : l'État est trop lourd"],
    p:{melenchon:[2,"Plans pluriannuels de recrutement, notamment d'enseignants.",CAND+"jean-luc-melenchon"],
       tondelier:[1,"9 000 magistrats et 10 000 greffiers supplémentaires sur dix ans.",VS],
@@ -247,7 +255,7 @@ const T = [
       lisnard:[-2,"Ne plus remplacer les agents qui quittent la fonction publique.","https://acteurspublics.fr/articles/reforme-de-letat-david-lisnard-defend-un-etat-moins-bureaucratique-et-plus-decentralise/"]}},
  ]},
  {id:"indus", name:"Compétitivité industrielle", qs:[
-  {id:"prod", text:"Pour réindustrialiser la France, il faut d'abord…",
+  {id:"prod", s:"réindustrialisation", text:"Pour réindustrialiser la France, il faut d'abord…",
    o:["Baisser fortement les impôts de production et les charges des entreprises","Baisser les impôts de production en ciblant l'industrie","Sans avis tranché","Conditionner les aides publiques à des engagements sociaux et écologiques","Que l'État pilote : pôles publics, nationalisations"],
    p:{lepen:[2,"Supprimer la CFE et la CVAE, ramener les impôts de production à la moyenne européenne.",TH+"economie-budget"],
       attal:[2,"Impôts de production sous 3 % de la valeur ajoutée ; refus de toute hausse d'impôt sur les entreprises.",TH+"economie-budget"],
@@ -255,8 +263,25 @@ const T = [
       glucksmann:[-1,"Pilotage public de l'industrie, Crédit d'impôt recherche plafonné pour les grands groupes.",TH+"economie-budget"],
       melenchon:[-2,"Pôle public bancaire, aides conditionnées, renationalisation d'Engie.",CAND+"jean-luc-melenchon"]}},
  ]},
+ {id:"innov", name:"Innovation, recherche et IA", qs:[
+  {id:"ia", s:"intelligence artificielle", text:"Face à l'intelligence artificielle, l'État devrait surtout…",
+   o:["Accélérer massivement : investissements publics géants et IA généralisée dans l'administration","Investir dans une IA française et européenne souveraine (calcul, cloud, ingénieurs)","Sans avis tranché","Encadrer d'abord : interdire certains usages, réguler les algorithmes et les centres de données","Freiner nettement le déploiement de l'IA"],
+   p:{attal:[2,"Investir 200 Md€ d'ici 2040 dans l'IA et le quantique, et intégrer l'IA dans les entreprises et les administrations.",PG+"gabriel-attal-investir-200-milliards-d-euros-d-ici-a-2040-dans-l-intelligence-artificielle-et-le-quantique"],
+      retailleau:[2,"Redéployer 125 000 fonctionnaires sur le terrain grâce à l'IA ; doubler le nombre d'ingénieurs spécialisés en IA.","https://acteurspublics.fr/articles/presidentielle-bruno-retailleau-souhaite-redeployer-125-000-fonctionnaires-sur-le-terrain-grace-a-lia/"],
+      philippe:[1,"Infrastructure d'IA européenne souveraine, capacité de calcul doublée en cinq ans, accès préférentiel à l'énergie pour les centres de données.",PG+"edouard-philippe-developper-une-infrastructure-d-intelligence-artificielle-europeenne-souveraine-en-doublant-la-capacite-de-calcul-en-cinq"],
+      glucksmann:[1,"Grande agence publique du numérique et de l'IA ; faire de la France un leader d'une IA fiable et maîtrisable.",PG+"raphael-glucksmann-creer-une-grande-agence-industrielle-du-numerique-et-de-l-intelligence-artificielle-pour-piloter-un-plan-national-d"],
+      melenchon:[-1,"Interdire certains usages de l'IA (identification biométrique, notation des individus…), moratoire sur les centres de données non souverains, cloud public.","https://melenchon2027.fr/?p=26657"],
+      tondelier:[-1,"Encadrer les algorithmes de recommandation et imposer des critères de neutralité aux grands réseaux sociaux.",PG+"marine-tondelier-encadrer-les-algorithmes-de-recommandation-et-les-dispositifs-numeriques-de-captation-de-l-attention"]}},
+  {id:"rech", s:"financement de la recherche", text:"La recherche publique devrait être financée surtout…",
+   o:["Sur projets et priorités stratégiques (IA, quantique…), avec des universités autonomes et pilotées","En orientant davantage vers les priorités et les filières qui mènent à l'emploi","Sans avis tranché","Avec plus de crédits stables pour les laboratoires et moins d'appels à projets","Par des crédits stables : fin des appels à projets, crédit d'impôt recherche supprimé au profit de la recherche publique"],
+   p:{attal:[1,"Maintenir la trajectoire de la loi de programmation de la recherche ; universités dirigées par un président aux pouvoirs renforcés.",PG+"gabriel-attal-maintenir-la-trajectoire-de-reinvestissement-public-dans-la-recherche-actee-par-la-loi-de-programmation-de-la-recherche-pour"],
+      philippe:[1,"Revoir les filières aux moins bons taux d'insertion, renforcer les sciences ; passer de 40 000 à 100 000 ingénieurs par an.",PG+"edouard-philippe-reformer-l-enseignement-superieur-pour-revoir-les-filieres-qui-ont-les-moins-bons-taux-d-insertion-et-revaloriser-les"],
+      retailleau:[1,"Doubler le nombre d'ingénieurs en IA, informatique et robotique ; créer une réserve nationale des sciences.",PG+"bruno-retailleau-doubler-le-nombre-d-ingenieurs-specialises-en-intelligence-artificielle-informatique-robotique-mathematiques-appliquees-et"],
+      glucksmann:[-1,"Mieux rémunérer les personnels de la recherche publique et en finir avec les appels à projets court-termistes.",PG+"raphael-glucksmann-garantir-une-recherche-libre-mieux-remunerer-les-chercheurs-ingenieurs-et-techniciens-de-la-recherche-publique-mettre"],
+      melenchon:[-2,"Supprimer le crédit d'impôt recherche au profit des universités et des organismes de recherche, sortir du financement par appels à projets.","https://melenchon2027.fr/?p=17838"]}}
+ ]},
  {id:"log", name:"Logement", qs:[
-  {id:"loyers", text:"L'encadrement des loyers devrait…",
+  {id:"loyers", s:"encadrement des loyers", text:"L'encadrement des loyers devrait…",
    o:["Être généralisé à toute la France","Être renforcé dans les zones tendues","Être maintenu là où il existe","Être allégé","Être supprimé"],
    p:{melenchon:[2,"Encadrer les loyers sur l'ensemble du territoire.",SPL],
       tondelier:[2,"Généraliser l'encadrement des loyers.",SPL],
@@ -266,7 +291,7 @@ const T = [
       retailleau:[-2,"Opposé à l'encadrement des loyers, jugé contre-productif.",SPL]}}
  ]},
  {id:"sante", name:"Santé", qs:[
-  {id:"medecins", text:"Contre les déserts médicaux, l'installation des médecins devrait…",
+  {id:"medecins", s:"installation des médecins", text:"Contre les déserts médicaux, l'installation des médecins devrait…",
    o:["Être imposée dans les zones qui en manquent","Être régulée : en zone bien dotée, seulement pour remplacer un départ","Rester libre, en répartissant davantage de jeunes médecins","Rester libre, avec des incitations financières","Rester totalement libre"],
    p:{melenchon:[2,"Réguler l'installation des médecins par la contrainte (L'Avenir en commun, nov. 2026).","https://repere2027.fr/programmes/sante/"],
       tondelier:[1,"En zone surdotée, s'installer seulement au départ d'un confrère, sinon hors conventionnement.","https://www.egora.fr/actus-pro/politiques/deserts-medicaux-hopital-ame-huit-candidats-la-presidentielle-devoilent-leurs"],
@@ -275,8 +300,27 @@ const T = [
       retailleau:[-1,"Volontariat : frais de déplacement et indemnité pour les médecins qui vont en désert médical.","https://www.egora.fr/actus-pro/politiques/deserts-medicaux-hopital-ame-huit-candidats-la-presidentielle-devoilent-leurs"],
       lisnard:[-1,"Refuse la régulation ; mieux rembourser les actes en zone sous-dotée.","https://repere2027.fr/programmes/sante/"]}}
  ]},
+ {id:"edu", name:"Éducation", qs:[
+  {id:"choixecole", s:"choix de l'école", text:"Pour l'école, il faudrait aller vers…",
+   o:["Le libre choix : fin de la carte scolaire et même financement public pour le public et le privé","Plus d'autonomie des établissements et un assouplissement de la carte scolaire","Sans avis tranché","Le cadre national actuel, carte scolaire comprise","Plus de mixité imposée : carte scolaire renforcée, y compris pour le privé sous contrat"],
+   p:{lisnard:[2,"Supprimer la carte scolaire et instaurer un chèque-éducation finançant à égalité le public et le privé.",PG+"david-lisnard-instaurer-progressivement-un-cheque-education-assurant-un-financement-public-equivalent-que-la-famille-choisisse-un"],
+      retailleau:[1,"Supprimer la carte scolaire et la règle du 80-20 entre public et privé ; 1 000 établissements publics autonomes d'ici 2032.",PG+"bruno-retailleau-supprimer-la-carte-scolaire-mettre-fin-a-la-regle-non-ecrite-du-80-20-entre-enseignement-public-et-enseignement-libre-et"],
+      philippe:[1,"Nouveau statut d'école publique autonome : chefs d'établissement libres d'adapter méthodes et horaires, associés au recrutement.",PG+"edouard-philippe-faire-des-chefs-d-etablissement-les-patrons-de-l-ecole-liberte-d-adapter-les-methodes-et-les-horaires-d-imposer-l-uniforme"],
+      melenchon:[-2,"Nouvelle carte scolaire contre la ségrégation scolaire, école publique laïque de proximité dans chaque commune.",PG+"jean-luc-melenchon-instaurer-une-nouvelle-carte-scolaire-mettant-fin-a-la-segregation-scolaire"],
+      glucksmann:[-2,"Intégrer les établissements privés sous contrat à la carte scolaire pour une répartition plus équitable des élèves.",PG+"raphael-glucksmann-integrer-les-etablissements-prives-sous-contrat-a-la-carte-scolaire-pour-garantir-une-repartition-equitable-des-eleves"]}},
+  {id:"niveau", s:"niveau des élèves", text:"Pour améliorer le niveau des élèves, la priorité devrait être…",
+   o:["Plus d'exigence et d'autorité : examens d'entrée, groupes de niveau, sanctions","Plus d'exigence d'abord, avec quelques moyens ciblés","Les deux à égalité : exigence et classes moins chargées","D'abord des moyens : classes moins chargées, enseignants mieux payés","Des moyens et moins de sélection : classes réduites partout, ni examen couperet ni groupes de niveau"],
+   p:{retailleau:[2,"Examen d'entrée en sixième déterminant des groupes de niveau, brevet conditionnant l'entrée au lycée, internats disciplinaires.",PG+"bruno-retailleau-instaurer-un-examen-d-entree-en-sixieme-qui-determinera-l-affectation-du-collegien-dans-des-groupes-de-niveau-revus"],
+      lisnard:[2,"Certificat de fin de primaire conditionnant l'entrée au collège ; chefs d'établissement pouvant refuser les élèves qui nuisent au collectif.",PG+"david-lisnard-instaurer-un-certificat-de-fin-de-primaire-dont-la-validation-conditionnera-l-entree-au-college-avec-un-accompagnement"],
+      lepen:[1,"Faire du brevet un examen d'orientation après la troisième ; exclure les élèves de plus de 16 ans auteurs de dégradations.",PG+"marine-le-pen-transformer-le-brevet-en-examen-d-orientation-apres-la-troisieme"],
+      attal:[0,"Certificat d'études pour entrer au collège, échelle nationale des sanctions dès le primaire, et viser moins de 20 élèves par classe.","https://attalpresident.fr/programme/education"],
+      philippe:[0,"Uniforme et discipline fixés par l'établissement, devoirs sur table ; petits effectifs en maternelle, CP et CE1, salaires des enseignants +20 %.",PG+"edouard-philippe-revaloriser-massivement-le-metier-de-professeur-en-augmentant-les-remunerations-et-en-revisant-le-recrutement-la-formation"],
+      glucksmann:[-1,"Réduire le nombre d'élèves par enseignant en primaire et revaloriser le salaire de tous les enseignants sur cinq ans.",PG+"raphael-glucksmann-reduire-le-nombre-d-eleves-par-enseignant-en-primaire-et-experimenter-cette-mesure-dans-le-second-degre-tout-en"],
+      tondelier:[-1,"Classes de primaire ramenées à 19 élèves en 2032 (12 en éducation prioritaire), plus de personnels et de meilleurs salaires.",PG+"marine-tondelier-reduire-la-taille-des-classes-de-l-ecole-primaire-a-19-eleves-en-2032-et-a-12-eleves-dans-les-etablissements-en-reseau-d"],
+      melenchon:[-2,"Réduire partout les effectifs par classe, refuser de conditionner l'entrée au lycée au brevet, fin des groupes de niveau.",PG+"jean-luc-melenchon-reduire-partout-les-effectifs-par-classe-pour-faire-mieux-que-la-moyenne-en-europe-qui-est-actuellement-a-19-eleves-par"]}}
+ ]},
  {id:"immi", name:"Immigration", qs:[
-  {id:"flux", text:"L'immigration légale en France devrait…",
+  {id:"flux", s:"immigration légale", text:"L'immigration légale en France devrait…",
    o:["Être divisée par deux ou plus","Baisser, avec des quotas fixés par la loi","Être mieux choisie selon les besoins, sans objectif de baisse","S'ouvrir davantage via des voies légales de travail","Être largement ouverte, avec un accueil facilité"],
    p:{lepen:[2,"Restreindre le regroupement familial, renvoyer les étrangers sans emploi depuis un an.",TH+"immigration"],
       lisnard:[2,"Diviser par huit la délivrance de titres de séjour.",PG+"david-lisnard-diviser-par-huit-la-delivrance-de-titres-de-sejour"],
@@ -286,7 +330,7 @@ const T = [
       glucksmann:[-1,"Voies légales d'immigration de travail ; abrogation de la loi immigration 2024.",PG+"raphael-glucksmann-creer-des-voies-legales-et-securisees-d-immigration-de-travail-et-passer-des-accords-bilateraux-avec-les-pays-d-origine"],
       melenchon:[-2,"Abroger les dernières lois asile et immigration, faciliter l'accès aux visas.",PG+"jean-luc-melenchon-abroger-les-dernieres-lois-asile-et-immigration"],
       tondelier:[-2,"Accueil digne et large régularisation.","https://votons-2027.fr/candidats/tondelier/programme/immigration"]}},
-  {id:"regul", text:"Les travailleurs sans papiers déjà présents en France…",
+  {id:"regul", s:"régularisation des sans-papiers", text:"Les travailleurs sans papiers déjà présents en France…",
    o:["Doivent pouvoir être largement régularisés","Doivent être régularisés plus facilement, au cas par cas","Statu quo","Ne doivent être régularisés qu'exceptionnellement","Ne doivent jamais être régularisés"],
    p:{melenchon:[2,"Régulariser ceux qui travaillent, étudient ou ont des enfants scolarisés.",PG+"jean-luc-melenchon-instituer-la-carte-de-sejour-de-dix-ans-comme-titre-de-sejour-de-reference-et-regulariser-les-travailleurs-etudiants-et"],
       tondelier:[2,"Large régularisation des sans-papiers.","https://votons-2027.fr/candidats/tondelier/programme/immigration"],
@@ -294,7 +338,7 @@ const T = [
       philippe:[-1,"Pas de régularisation massive sans accord européen.",PG+"edouard-philippe-instaurer-un-verrou-schengen-aucun-etat-europeen-ne-pourrait-engager-seul-une-regularisation-massive-de-sans-papiers-au"],
       lepen:[-2,"Suspendre toutes les régularisations par les préfets.",PG+"marine-le-pen-suspendre-toutes-les-regularisations-de-personnes-en-situation-irreguliere-par-les-prefets"],
       lisnard:[-2,"Aucune régularisation pour les personnes entrées clandestinement.",PG+"david-lisnard-supprimer-toute-possibilite-de-regularisation-pour-les-etrangers-entres-clandestinement-sur-le-territoire"]}},
-  {id:"sol", text:"Le droit du sol (nationalité pour les enfants nés en France de parents étrangers) devrait…",
+  {id:"sol", s:"droit du sol", text:"Le droit du sol (nationalité pour les enfants nés en France de parents étrangers) devrait…",
    o:["Être supprimé","Ne plus être automatique","Sans avis tranché","Être maintenu tel quel","Être étendu, avec une naturalisation facilitée"],
    p:{lepen:[2,"Supprimer le droit du sol.",PG+"marine-le-pen-supprimer-le-droit-du-sol"],
       retailleau:[2,"Supprimer le droit du sol sous toutes ses formes.",PG+"bruno-retailleau-supprimer-le-droit-du-sol-sous-toutes-ses-formes-en-preservant-le-droit-du-sang-et-mettre-fin-aux-declarations-de-plein"],
@@ -304,7 +348,7 @@ const T = [
       melenchon:[-2,"Droit du sol intégral, accès facilité à la nationalité.",PG+"jean-luc-melenchon-garantir-le-droit-du-sol-integral-a-tous-les-enfants-nes-en-france-le-retablir-sur-l-ensemble-du-territoire-national-et"]}},
  ]},
  {id:"eu", name:"Intégration européenne", qs:[
-  {id:"ue", text:"Le rôle de l'Union européenne devrait…",
+  {id:"ue", s:"rôle de l'Union européenne", text:"Le rôle de l'Union européenne devrait…",
    o:["Fortement reculer : une Europe des nations","Être recentré, avec primauté du droit national dans certains domaines","Rester tel qu'il est","Se renforcer dans des domaines ciblés (industrie, énergie)","Aller vers plus de fédéralisme et un budget européen bien plus important"],
    p:{lepen:[2,"Remplacer la Commission par un secrétariat général ; Europe des nations.",TH+"affaires-etrangeres-defense"],
       lisnard:[1,"Redéfinir les compétences de l'UE ; référendum en cas de blocage supranational.",TH+"affaires-etrangeres-defense"],
@@ -315,7 +359,7 @@ const T = [
       tondelier:[-2,"Ligne fédéraliste européenne.","https://www.boursedirect.fr/fr/actualites/categorie/politique/2027-les-ecologistes-veulent-instaurer-la-premiere-republique-ecologique-et-citoyenne-afp-6617310d2f76eda524db16c918906b3f66d18d3d"]}},
  ]},
  {id:"def", name:"Défense", qs:[
-  {id:"defeu", text:"La défense française devrait…",
+  {id:"defeu", s:"défense européenne", text:"La défense française devrait…",
    o:["Devenir le pilier d'une défense européenne intégrée, financée en commun","Privilégier l'achat d'armements européens et la coopération","Sans avis tranché","Rester strictement nationale, sans transfert à l'UE","Sortir de l'OTAN et des structures intégrées"],
    p:{glucksmann:[2,"Défense européenne intégrée, fonds de 500 Md€ par emprunt commun.",TH+"affaires-etrangeres-defense"],
       tondelier:[2,"Haut conseil militaire intégré rattaché au Conseil européen.","https://www.boursedirect.fr/fr/actualites/categorie/politique/2027-les-ecologistes-veulent-instaurer-la-premiere-republique-ecologique-et-citoyenne-afp-6617310d2f76eda524db16c918906b3f66d18d3d"],
@@ -325,7 +369,7 @@ const T = [
       melenchon:[-2,"Sortir du commandement intégré de l'OTAN puis de l'organisation.",TH+"affaires-etrangeres-defense"]}},
  ]},
  {id:"intl", name:"Politique étrangère", qs:[
-  {id:"ukr", text:"Face à la guerre en Ukraine, la France devrait…",
+  {id:"ukr", s:"aide à l'Ukraine", text:"Face à la guerre en Ukraine, la France devrait…",
    o:["Augmenter fortement son aide militaire","Maintenir un soutien fort","Aider l'Ukraine à négocier en position de force","Ne pas aller au-delà des engagements actuels, priorité à la diplomatie","Arrêter l'aide militaire"],
    p:{glucksmann:[2,"Augmenter drastiquement l'aide militaire.",TH+"affaires-etrangeres-defense"],
       philippe:[2,"Soutien plein, l'Ukraine a vocation à intégrer l'OTAN.",TH+"affaires-etrangeres-defense"],
@@ -335,7 +379,7 @@ const T = [
       melenchon:[-1,"Priorité à un cadre diplomatique : cessez-le-feu, retrait russe, négociations.",TH+"affaires-etrangeres-defense"]}},
  ]},
  {id:"nuc", name:"Nucléaire et énergie", qs:[
-  {id:"epr", text:"Pour le nucléaire, la France devrait…",
+  {id:"epr", s:"nucléaire", text:"Pour le nucléaire, la France devrait…",
    o:["Construire au moins 14 nouveaux réacteurs","Construire de nouveaux réacteurs en complément des renouvelables","Prolonger les centrales existantes sans en construire","Réduire progressivement sa part","En sortir"],
    p:{lepen:[2,"20 EPR2 d'ici 2045, plus des petits réacteurs.",TH+"environnement-energie"],
       philippe:[2,"14 réacteurs au total.","https://www.publicsenat.fr/actualites/politique/capitalisation-suppression-de-250-000-postes-de-fonctionnaires-autonomie-des-ecoles-fin-des-35-heures-aides-pour-les-familles-edouard-philippe-presente-son-projet-massif-et"],
@@ -345,7 +389,7 @@ const T = [
       glucksmann:[1,"Construire à temps de nouvelles unités, doubler les renouvelables.",TH+"environnement-energie"],
       melenchon:[-2,"Arrêter le programme EPR2, fermer progressivement les centrales.",TH+"environnement-energie"],
       tondelier:[-2,"Arrêt des EPR2 et SMR, sortie en une vingtaine d'années.","https://www.elyseescope.com/candidat/marine-tondelier/energie-q16-"]}},
-  {id:"elec", text:"Pour le prix de l'électricité, la France devrait…",
+  {id:"elec", s:"prix de l'électricité", text:"Pour le prix de l'électricité, la France devrait…",
    o:["Sortir des règles du marché européen : un prix fixé sur nos coûts de production","Rester dans le marché européen, avec des tarifs fortement régulés","Sans avis tranché","Rester dans le marché européen et miser sur une production moins chère","Laisser jouer davantage la concurrence"],
    p:{melenchon:[2,"Annuler la libéralisation du marché, tarifs réglementés calculés sur les coûts de production.",SEL],
       lepen:[2,"Fonder le prix de l'électricité sur les coûts de production français ; TVA à 5,5 %.",SEL],
@@ -354,7 +398,7 @@ const T = [
       retailleau:[-1,"Sortir du marché européen est « une fausse piste » ; viser une baisse de 10 % du prix.",SEL]}}
  ]},
  {id:"env", name:"Environnement", qs:[
-  {id:"enr", text:"L'éolien et le solaire devraient…",
+  {id:"enr", s:"éolien et solaire", text:"L'éolien et le solaire devraient…",
    o:["Être accélérés massivement, vers 100 % renouvelable","Se développer fortement aux côtés du nucléaire","Continuer au rythme actuel","Perdre leurs tarifs garantis, priorité au nucléaire","Être stoppés pour l'éolien"],
    p:{melenchon:[2,"100 % renouvelable au plus tard en 2060.",TH+"environnement-energie"],
       tondelier:[2,"Accélérer solaire et éolien en remplacement du nucléaire.","https://www.elyseescope.com/candidat/marine-tondelier/energie-q16-"],
@@ -365,7 +409,7 @@ const T = [
       lepen:[-2,"Abandonner l'éolien, limiter le solaire.",TH+"environnement-energie"]}},
  ]},
  {id:"sec", name:"Justice et sécurité", qs:[
-  {id:"penal", text:"Face à la délinquance, la priorité devrait être…",
+  {id:"penal", s:"réponse à la délinquance", text:"Face à la délinquance, la priorité devrait être…",
    o:["Durcir fortement : peines planchers, majorité pénale abaissée","Rétablir des peines minimales pour les crimes et délits graves","Plus de moyens pour la justice et des peines plus lourdes pour les crimes les plus graves","Prévention, police de proximité, moyens de la justice","Revoir les méthodes policières, police de proximité désarmée"],
    p:{lisnard:[2,"Peines planchers, majorité pénale à 16 ans, excuse de minorité inversée dès 13 ans.",VS],
       lepen:[2,"Peines planchers et perpétuité réelle.",VS],
@@ -377,14 +421,14 @@ const T = [
       melenchon:[-2,"Police de proximité, démanteler la BAC, interdire LBD et tasers au quotidien.",VS]}},
  ]},
  {id:"lib", name:"Libertés individuelles", qs:[
-  {id:"surv", text:"Reconnaissance faciale et vidéosurveillance par IA dans l'espace public…",
+  {id:"surv", s:"vidéosurveillance par IA", text:"Reconnaissance faciale et vidéosurveillance par IA dans l'espace public…",
    o:["À généraliser","À autoriser de façon ciblée et encadrée","Sans avis tranché","À limiter strictement","À interdire"],
    p:{philippe:[1,"Reconnaissance faciale ciblée dans un « état d'urgence narco » ; vidéoprotection avec IA pour identifier casseurs et criminels.",TH+"securite-justice"],
       retailleau:[1,"Autoriser dans un cadre légal et contrôlé l'analyse vidéo par ordinateur, en interdisant la reconnaissance faciale en temps réel de masse.",TH+"securite-justice"],
       lisnard:[1,"Vidéoprotection et intelligence artificielle pour les forces de l'ordre.",CAND+"david-lisnard"],
       melenchon:[-1,"Garanties renforcées sur les libertés publiques, police désarmée au quotidien.",VS],
       attal:[1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 24 : pérenniser la vidéoprotection algorithmique expérimentée pendant les JO.",ATP]}},
-  {id:"cannabis", text:"Le cannabis devrait…",
+  {id:"cannabis", s:"cannabis", text:"Le cannabis devrait…",
    o:["Être légalisé et encadré par l'État","Être dépénalisé pour l'usage personnel","Sans avis tranché","Rester interdit avec des amendes","Être réprimé plus durement"],
    p:{tondelier:[2,"Légaliser et encadrer le cannabis.",VS],
       melenchon:[2,"Légaliser le cannabis pour éliminer le trafic et ses violences.","https://www.elyseescope.com/candidat/jean-luc-melenchon/securite"],
@@ -393,7 +437,7 @@ const T = [
       lepen:[-1,"Opposée à la légalisation comme à la dépénalisation.",SS],
       philippe:[-2,"Refus de toute dépénalisation ou légalisation ; amende proportionnelle aux revenus pour les consommateurs.",TH+"securite-justice"],
       retailleau:[-2,"Opposé à la légalisation et à la dépénalisation ; fermeté accrue contre trafiquants et consommateurs.",SS]}},
-  {id:"findevie", text:"L'aide à mourir, légalisée en 2026, devrait…",
+  {id:"findevie", s:"aide à mourir", text:"L'aide à mourir, légalisée en 2026, devrait…",
    o:["Devenir un droit inscrit dans la Constitution","Être maintenue telle qu'elle a été votée","Être maintenue, en surveillant les dérives","Être réévaluée, voire soumise à référendum","Être abrogée"],
    p:{melenchon:[2,"Inscrire dans la Constitution le droit de mourir dans la dignité (L'Avenir en commun, nov. 2026).",KO],
       attal:[1,"A voté la loi et salué « la consécration d'un droit nouveau ».",KO],
@@ -402,19 +446,19 @@ const T = [
       retailleau:[-1,"Faire un bilan au bout d'un an, puis éventuellement un référendum.",FI]}}
  ]},
  {id:"inst", name:"Réforme des institutions", qs:[
-  {id:"ric", text:"Les citoyens devraient-ils pouvoir déclencher eux-mêmes un référendum ?",
+  {id:"ric", s:"référendum d'initiative citoyenne", text:"Les citoyens devraient-ils pouvoir déclencher eux-mêmes un référendum ?",
    o:["Oui, un vrai référendum d'initiative citoyenne","Oui, en abaissant fortement le seuil du référendum d'initiative partagée","Sans avis tranché","Avec prudence, la démocratie représentative suffit","Non"],
    p:{glucksmann:[2,"Droit d'initiative citoyenne pour déclencher un référendum.",CAND+"raphael-glucksmann"],
       lisnard:[1,"Rendre effectif le référendum d'initiative populaire.","https://lessentieldeleco.fr/9412-david-lisnard-un-programme-de-rupture-pour-la-droite/"],
       retailleau:[1,"Abaisser le seuil du RIP d'environ 5 à 2,5 millions de signatures.","https://www.publicsenat.fr/actualites/politique/presidentielle-2027-bruno-retailleau-veut-renverser-la-table-avec-une-profonde-reforme-constitutionnelle"],
       lepen:[2,"Inscrire dans la Constitution un référendum d'initiative citoyenne législatif.",TH+"institutions"],
       melenchon:[2,"Référendums d'initiative citoyenne pour proposer ou abroger des lois et révoquer des élus.","https://www.elyseescope.com/le-radar/jean-luc-melenchon-consultation-populaire"]}},
-  {id:"cc", text:"Après la censure d'une loi par le Conseil constitutionnel, le peuple devrait pouvoir trancher par référendum.",
+  {id:"cc", s:"référendum après une censure du Conseil constitutionnel", text:"Après la censure d'une loi par le Conseil constitutionnel, le peuple devrait pouvoir trancher par référendum.",
    o:["Tout à fait d'accord","Plutôt d'accord","Sans avis tranché","Plutôt pas d'accord","Pas du tout d'accord"],
    p:{retailleau:[2,"Permettre au peuple de « censurer la censure » par référendum.","https://www.publicsenat.fr/actualites/politique/presidentielle-2027-bruno-retailleau-veut-renverser-la-table-avec-une-profonde-reforme-constitutionnelle"],
       lisnard:[2,"Recours au référendum contre les censures du Conseil constitutionnel.","https://lessentieldeleco.fr/9412-david-lisnard-un-programme-de-rupture-pour-la-droite/"],
       attal:[1,"Après la censure de l'interdiction des réseaux sociaux aux moins de 15 ans, demande que le nouveau texte soit soumis au référendum.","https://www.lagazettefrance.fr/article/reseaux-sociaux-attal-alimente-le-debat-sur-le-referendum"]}},
-  {id:"propor", text:"Les députés devraient être élus…",
+  {id:"propor", s:"proportionnelle", text:"Les députés devraient être élus…",
    o:["À la proportionnelle intégrale","Largement à la proportionnelle (par exemple par région)","Avec une petite dose de proportionnelle","Plutôt au scrutin majoritaire actuel","Au scrutin majoritaire : la proportionnelle bloquerait le pays"],
    p:{melenchon:[2,"Introduire la proportionnelle intégrale.",SPI],
       tondelier:[2,"Proportionnelle intégrale sans prime majoritaire aux législatives.",VI],
@@ -425,7 +469,7 @@ const T = [
       retailleau:[-2,"Opposé à la proportionnelle, qu'il juge susceptible de paralyser le pays.",SPI]}}
  ]},
 ];
-const CORE = 19, NQ = CORE + 1, MAX_REFINE = 5; // 19 questions + les priorités, puis jusqu'à 5 questions de départage
+const CORE = 21, NQ = CORE + 1, MAX_REFINE = 5; // 21 questions (18 thèmes + 3) + les priorités, puis jusqu'à 5 questions de départage
 const VALS = [2,1,0,-1,-2], LET = ["A","B","C","D","E"];
 const MIN_COMMON = 4, PRIO_W = 2, NPRIO = 4, PRIOR_K = 2; // NPRIO : nombre de thèmes prioritaires (les profils plus anciens en ont 3, toujours acceptés) ; // PRIOR_K : poids d'un avis « neutre » (50 %) ajouté à chaque score
 const confidence=n=>n>=10?"élevée":n>=6?"moyenne":"faible";
@@ -517,12 +561,13 @@ function intro(){
       ${started?'<button class="btn ghost" id="reset">Recommencer à zéro</button>':""}
       <span id="grpslot">${groupLink()}</span></div>
     <div class="facts">
-      <div class="fact"><b>${NQ}</b><span class="small muted">questions, environ 7 minutes</span></div>
+      <div class="fact"><b>${NQ}</b><span class="small muted">questions, environ 8 minutes</span></div>
       <div class="fact"><b>${C.length}</b><span class="small muted">candidats en tête des sondages</span></div>
       <div class="fact"><b>×2</b><span class="small muted">pour vos quatre sujets prioritaires</span></div></div>
     <div class="themes">${T.map(t=>`<span>${esc(t.name)}</span>`).join("")}</div>
     <p class="notice small">Chaque position de candidat est liée à sa source. Vos réponses restent privées tant que vous ne choisissez pas de les partager avec le groupe, à la fin. Le résultat indique une proximité d'idées, pas une consigne de vote.</p>
-    <div class="row"><button class="linkbtn" id="m">Méthode et sources</button></div></div>`;
+    <div class="row"><button class="linkbtn" id="fiches">Positions des candidats</button><button class="linkbtn" id="m">Méthode et sources</button></div></div>`;
+  $("fiches").onclick=()=>{S.view="cand";render()};
   $("go").onclick=()=>{S.view=done()?"results":"q";render()};
   if(started) $("reset").onclick=()=>{S.hist=[];S.prio=null;save();S.view="q";render()};
   $("m").onclick=()=>{S.view="method";render()};
@@ -531,15 +576,17 @@ function intro(){
 function bindGrp(){const b=$("grp"); if(b) b.onclick=()=>{S.view="group";render()}}
 
 function question(){
-  const i=S.hist.length;
-  if(i>=CORE){ if(prioOk()){S.view="results";render();if(G.mine)saveProfile(G.mine.label);return} S.view="prio";return render()}
+  const i=S.hist.length, extra=i>=CORE;
+  if(extra&&!untouched().length){ if(prioOk()){S.view="results";render();if(G.mine)saveProfile(G.mine.label);return} S.view="prio";return render()}
   const q=nextQuestion();
-  const why = i===0?"Première question : celle qui sépare le plus nettement les candidats."
+  const why = extra?"Question sur un thème ajouté depuis votre passage."
+    : i===0?"Première question : celle qui sépare le plus nettement les candidats."
     : i<3?"Choisie parmi les sujets restants pour situer vos grandes orientations."
     : "Choisie pour départager les candidats les plus proches de vos réponses jusqu'ici.";
-  askView(q,{counter:`Question ${i+1} sur ${NQ}`,step:i,why,backLabel:i===0?"Accueil":"Précédente",
+  askView(q,{counter:extra?"Nouvelle question":`Question ${i+1} sur ${NQ}`,step:extra?null:i,why,backLabel:extra?"Mes résultats":(i===0?"Accueil":"Précédente"),
     onCommit:(picks,note)=>{S.hist.push({qid:q.id,picks,note});save();render()},
-    onBack:()=>{ if(i===0){S.view="intro";S.sel=[];S.note="";return render()}
+    onBack:()=>{ if(extra){S.sel=[];S.note="";S.view="results";return render()}
+      if(i===0){S.view="intro";S.sel=[];S.note="";return render()}
       const h=S.hist.pop(); S.sel=h.picks; S.note=h.note||""; save(); render(); }});
 }
 // Modifier une réponse depuis les résultats.
@@ -637,6 +684,46 @@ function prio(){
 const ansText=(h,q=QBY[h.qid])=>h.picks&&h.picks.length?h.picks.map(i=>LET[i]+". "+q.o[i]).join(" + "):"Je ne sais pas";
 const mono=c=>c.name.split(" ").filter(w=>/^[A-ZÉ]/.test(w)).slice(-2).map(w=>w[0]).join("");
 const themeName=id=>(T.find(t=>t.id===id)||{}).name||"";
+const posLet=p=>p?LET[VALS.indexOf(p[0])]:"–";
+const posText=(q,p)=>p?posLet(p)+". "+q.o[VALS.indexOf(p[0])]:"";
+const back=()=>{S.view=done()?"results":"intro";render()};
+// Thèmes jamais abordés (par exemple ajoutés après votre passage) : proposés en « questions disponibles ».
+const untouched=()=>{const seen=new Set(S.hist.map(h=>QBY[h.qid].theme.id));return T.filter(t=>!seen.has(t.id)&&t.qs.some(q=>C.some(c=>q.p[c.id])))};
+const moreCount=()=>Math.max(CORE-S.hist.length,untouched().length);
+const answeredN=()=>S.hist.filter(h=>val(h)!=null).length;
+const cover=r=>{const A=answeredN(),miss=A-r.n;return `comparé sur ${r.n} de vos ${A} réponses${miss>0?` · pas de position connue sur ${miss}`:""}`};
+// Les sujets où vous êtes le plus d'accord et le plus en désaccord avec un candidat.
+function whySum(c){
+  const rows=[];S.hist.forEach(h=>{const q=QBY[h.qid],u=val(h),p=q.p[c.id];if(u==null||!p)return;rows.push({q,d:Math.abs(u-p[0]),w:S.prio&&S.prio.includes(q.theme.id)?PRIO_W:1})});
+  const ag=rows.filter(r=>r.d<=.5).sort((a,b)=>b.w-a.w||a.d-b.d).slice(0,3);
+  const dis=rows.filter(r=>r.d>=2).sort((a,b)=>b.d-a.d||b.w-a.w).slice(0,3);
+  const lab=a=>a.map(r=>esc(r.q.s||r.q.text)).join(", ");
+  if(!ag.length&&!dis.length) return `<span class="rwhy muted">Ni accord net ni désaccord net sur vos réponses.</span>`;
+  return `<span class="rwhy">${ag.length?`<span class="ok">D'accord</span> : ${lab(ag)}`:""}${ag.length&&dis.length?" · ":""}${dis.length?`<span class="ko">En désaccord</span> : ${lab(dis)}`:""}</span>`;
+}
+// Suivi des changements : on garde, pour les questions auxquelles vous avez répondu, les positions vues lors de votre dernière visite.
+const SEEN_KEY="boussole2027seen";
+function snapshot(){const p={};S.hist.forEach(h=>{const q=QBY[h.qid];p[h.qid]={};C.forEach(c=>{if(q.p[c.id])p[h.qid][c.id]=q.p[c.id][0]})});return {c:C.map(c=>({id:c.id,name:c.name})),p}}
+const saveSeen=()=>{try{localStorage.setItem(SEEN_KEY,JSON.stringify(snapshot()))}catch(e){}};
+function changes(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(SEEN_KEY)||"null")}catch(e){}
+  if(!s||!s.p||!Array.isArray(s.c)) return null;
+  const out=[],now=new Set(C.map(c=>c.id)),before=new Set(s.c.map(o=>o.id)),L=v=>LET[VALS.indexOf(v)];
+  s.c.forEach(o=>{if(!now.has(o.id))out.push(`${o.name} ne figure plus dans la boussole (retrait ou sortie de la liste).`)});
+  C.forEach(c=>{if(!before.has(c.id))out.push(`${c.name} fait désormais partie de la boussole.`)});
+  Object.entries(s.p).forEach(([qid,pos])=>{const q=QBY[qid]; if(!q)return;
+    C.forEach(c=>{if(!before.has(c.id))return; const a=pos[c.id],b=q.p[c.id]?q.p[c.id][0]:undefined; if(a===b)return;
+      out.push(a===undefined?`${c.name} · ${q.s} : nouvelle position (${L(b)})`:b===undefined?`${c.name} · ${q.s} : position retirée`:`${c.name} · ${q.s} : ${L(a)} → ${L(b)}`)})});
+  return out;
+}
+const voteInfo=()=>`<div class="card stack" style="gap:12px"><h2>Voter en 2027</h2>
+  <p class="small muted">Les démarches, sur les sites officiels :</p>
+  <ul class="chg small">
+    <li><a href="https://www.service-public.fr/particuliers/vosdroits/services-en-ligne-et-formulaires/ISE" target="_blank" rel="noopener">Vérifier votre inscription et votre bureau de vote</a></li>
+    <li><a href="https://www.elections.interieur.gouv.fr/comment-s-inscrire" target="_blank" rel="noopener">S'inscrire sur les listes électorales</a></li>
+    <li><a href="https://www.maprocuration.gouv.fr" target="_blank" rel="noopener">Donner procuration</a>. À partir d'avril 2027, la demande doit être faite au plus tard le vendredi précédant le scrutin, à minuit (<a href="https://www.service-public.gouv.fr/particuliers/actualites/A19184" target="_blank" rel="noopener">détails</a>).</li>
+    <li><a href="https://www.elections.interieur.gouv.fr" target="_blank" rel="noopener">Calendrier et informations officielles sur les élections</a></li>
+  </ul></div>`;
 
 function linkBox(){
   return `<div class="linkbox"><code id="glink">${esc(groupUrl())}</code><button class="btn ghost" id="gcopy" style="padding:8px 14px">Copier le lien</button></div>`;
@@ -663,28 +750,35 @@ function shareBox(){
 function results(){
   const R=ranked(S.hist,S.prio);
   const prioNames=(S.prio||[]).map(themeName);
-  const W=R[0], RQ=refineCandidates(R);
+  const W=R[0], RQ=refineCandidates(R), MORE=moreCount(), UT=untouched();
+  const CH=changes(); if(!CH||!CH.length) saveSeen();
   app.innerHTML=`<div class="stack fade" style="gap:28px">
     <div class="stack" style="gap:10px"><span class="eyebrow">Vos résultats</span>
       <h2>Le candidat le plus proche de vos réponses</h2></div>
     <div class="card winner"><span class="mono">${esc(mono(W.c))}</span>
-      <div class="stack" style="gap:4px"><span class="wname">${esc(W.c.name)}</span><span class="rparty">${esc(W.c.party)} · ${W.n} sujets comparés · fiabilité ${confidence(W.n)}</span></div>
-      <span class="big">${W.pct==null?"–":W.pct+"%"}</span></div>
-    ${S.hist.length<CORE?`<div class="card refine"><div class="stack" style="gap:4px"><b>Nouvelles questions disponibles</b><span class="small muted">${CORE-S.hist.length} question${CORE-S.hist.length>1?"s":""} de plus sur des sujets ajoutés depuis (salaires, héritage, logement, santé…).</span></div><button class="btn accent" id="more">Compléter</button></div>`:""}
-    ${RQ.length&&S.hist.length>=CORE?`<div class="card refine"><div class="stack" style="gap:4px"><b>Résultat serré entre ${esc(R[0].c.name)} et ${esc(R[1].c.name)}</b><span class="small muted">${RQ.length} question${RQ.length>1?"s":""} de plus, choisie${RQ.length>1?"s":""} pour les départager.</span></div><button class="btn accent" id="refine">Affiner</button></div>`:""}
+      <div class="stack" style="gap:4px"><span class="wname">${esc(W.c.name)}</span><span class="rparty">${esc(W.c.party)} · ${cover(W)} · fiabilité ${confidence(W.n)}</span></div>
+      <span class="big">${W.pct==null?"–":W.pct+"%"}</span>${whySum(W.c)}</div>
+    ${CH&&CH.length?`<div class="card stack" style="gap:10px;border-color:var(--accent)"><b>Ce qui a changé depuis votre dernière visite</b>
+      <span class="small muted">Positions mises à jour (données au ${UPDATED}) sur les questions auxquelles vous avez répondu. Vos scores en tiennent déjà compte.</span>
+      <ul class="chg small">${CH.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${CH.length>10?`<span class="small muted">… et ${CH.length-10} autre${CH.length-10>1?"s":""} changement${CH.length-10>1?"s":""}.</span>`:""}
+      <div><button class="btn ghost" id="ackchg">Compris</button></div></div>`:""}
+    ${MORE>0?`<div class="card refine"><div class="stack" style="gap:4px"><b>Nouvelles questions disponibles</b><span class="small muted">${MORE} question${MORE>1?"s":""} de plus${UT.length?` sur des thèmes ajoutés depuis votre passage : ${esc(UT.map(t=>t.name).join(", "))}`:""}.</span></div><button class="btn accent" id="more">Compléter</button></div>`:""}
+    ${RQ.length&&!MORE?`<div class="card refine"><div class="stack" style="gap:4px"><b>Résultat serré entre ${esc(R[0].c.name)} et ${esc(R[1].c.name)}</b><span class="small muted">${RQ.length} question${RQ.length>1?"s":""} de plus, choisie${RQ.length>1?"s":""} pour les départager.</span></div><button class="btn accent" id="refine">Affiner</button></div>`:""}
     <div class="row"><button class="btn ghost" id="shareres">Partager mon résultat</button><span class="small muted" id="shmsg"></span></div>
     <p class="small muted">Vos priorités, comptées double : ${esc(prioNames.join(", "))}. Touchez un nom pour voir le détail question par question, avec les sources.</p>
     <div class="card" style="padding-block:10px">${R.map(r=>{const low=r.n<MIN_COMMON; return `<details class="result ${low?"low":""}">
       <summary><span class="mono">${esc(mono(r.c))}</span><span><span class="rname">${esc(r.c.name)}</span> <span class="rparty">${esc(r.c.party)}</span></span>
         <span class="rscore">${r.pct==null?"–":r.pct+" %"}</span>
         <span class="bar"><i style="width:${r.pct||0}%"></i></span>
-        <span class="rmeta">${r.n} sujet${r.n>1?"s":""} comparé${r.n>1?"s":""} · fiabilité ${low?"insuffisante":confidence(r.n)}</span></summary>
-      <div class="detail">${S.hist.map(h=>{const q=QBY[h.qid],p=q.p[r.c.id],u=val(h); let chip="";
+        <span class="rmeta">${cover(r)} · fiabilité ${low?"insuffisante":confidence(r.n)}</span>${whySum(r.c)}</summary>
+      <div class="detail"><div><button class="linkbtn" data-cand="${r.c.id}">Toutes les positions de ${esc(r.c.name)}</button></div>${S.hist.map(h=>{const q=QBY[h.qid],p=q.p[r.c.id],u=val(h); let chip="";
         if(u!=null&&p){const d=Math.abs(u-p[0]);chip=d<=.5?'<span class="chip ok">même avis</span>':d<=1.5?'<span class="chip ok">proche</span>':d>=3?'<span class="chip ko">opposé</span>':'<span class="chip mid">écart</span>'}
         return `<div class="drow"><span class="muted small">${esc(q.theme.name)} · ${esc(q.text)}</span>
           <span><span class="pos">${p?LET[VALS.indexOf(p[0])]+". "+esc(q.o[VALS.indexOf(p[0])]):"Pas de position documentée"}</span>${chip}</span>
           ${p?`<span>${esc(p[1])} <a href="${esc(p[2])}" target="_blank" rel="noopener">Source</a></span>`:""}
           <span class="small muted">Vous : ${esc(ansText(h))}</span></div>`}).join("")}</div></details>`}).join("")}</div>
+    <div class="card stack" style="gap:12px"><h2>Explorer les positions</h2><p class="small muted">Toutes les positions d'un candidat, ou deux candidats côte à côte, avec vos propres réponses.</p>
+      <div class="row"><button class="btn ghost" id="fiches">Fiches des candidats</button><button class="btn ghost" id="cmpbtn">Comparer deux candidats</button></div></div>
     <div class="card stack"><h2>Comparer avec vos proches</h2><div class="stack" id="sharebox" style="gap:12px">${shareBox()}</div></div>
     <div class="stack"><h2>Votre récapitulatif</h2>
       <p class="small muted">Touchez « Modifier » pour changer une réponse : le résultat est recalculé aussitôt.</p>
@@ -692,7 +786,12 @@ function results(){
         <div class="recap-row"><div><span class="muted small">Vos priorités</span><br>${esc(prioNames.join(", "))}</div><button class="linkbtn" id="editprio">Modifier</button></div></div>
       <div class="row"><button class="btn ghost" id="copy">Copier mon récapitulatif</button><span class="small muted" id="cmsg"></span></div>
       <textarea id="recaptxt" readonly hidden></textarea></div>
+    ${voteInfo()}
     <div class="row"><button class="btn ghost" id="redo">Recommencer</button><button class="linkbtn" id="m">Méthode et sources</button></div></div>`;
+  const ack=$("ackchg"); if(ack) ack.onclick=()=>{saveSeen();render()};
+  $("fiches").onclick=()=>{S.view="cand";render()};
+  $("cmpbtn").onclick=()=>{S.cmpA=W.c.id;S.cmpB=(R[1]||R[0]).c.id;S.view="cmp";render()};
+  app.querySelectorAll("[data-cand]").forEach(b=>b.onclick=()=>{S.cand=b.dataset.cand;S.view="cand";render()});
   const txt="Boussole 2027 — mon récapitulatif\nPriorités : "+prioNames.join(", ")+"\n\n"+
     S.hist.map(h=>{const q=QBY[h.qid];return "• "+q.theme.name+" — "+q.text+"\n  "+ansText(h)+(h.note?"\n  Nuance : "+h.note:"")}).join("\n")+
     "\n\nProximité : "+R.filter(r=>r.n>=MIN_COMMON).map(r=>r.c.name+" "+r.pct+" %").join(", ");
@@ -771,7 +870,11 @@ function group(){
   const agree=shared.filter(s=>s.spread<=1).sort((a,b)=>a.spread-b.spread||b.a.length-a.a.length);
   const disagree=shared.filter(s=>s.spread>=2).sort((a,b)=>b.spread-a.spread);
   const qRow=s=>`<div class="drow"><span class="muted small">${esc(s.q.theme.name)}</span><span class="pos">${esc(s.q.text)}</span>
-     ${s.a.map(x=>`<span class="small"><b>${esc(nm(x.m))}</b> : ${esc(ansText(x.h,s.q))}${x.h.note?` <span class="muted">« ${esc(x.h.note)} »</span>`:""}</span>`).join("")}</div>`;
+     ${s.a.map(x=>`<span class="small"><b>${esc(nm(x.m))}</b> : ${esc(ansText(x.h,s.q))}${x.h.note?`<br><span class="note">« ${esc(x.h.note)} »</span>`:""}</span>`).join("")}</div>`;
+  // Nuances écrites sur des questions qui n'apparaissent pas déjà ci-dessus.
+  const listed=new Set([...agree,...disagree].map(s=>s.q.id)), notes={};
+  M.forEach(m=>m.hist.forEach(h=>{if(h.note&&QBY[h.qid]&&!listed.has(h.qid))(notes[h.qid]=notes[h.qid]||[]).push({m,h})}));
+  const top=order.filter(o=>o.avg>0).slice(0,2);
 
   app.innerHTML=`<div class="stack fade" style="gap:28px">
     <div class="stack"><span class="eyebrow">Le groupe · ${M.length} profil${M.length>1?"s":""}</span>
@@ -782,6 +885,7 @@ function group(){
       ${G.code&&G.loaded&&!M.length?'<p class="muted">Personne n\'a encore partagé son profil dans ce groupe. Terminez le questionnaire puis choisissez « Partager avec le groupe ».</p>':""}</div>
     ${M.length?`
     <div class="card stack"><h2>Proximité avec chaque candidat</h2>
+      ${M.length>1&&top.length?`<p>Ensemble, le groupe est le plus proche de <b>${esc(top[0].c.name)}</b> (${Math.round(top[0].avg)} % en moyenne)${top[1]?`, puis de ${esc(top[1].c.name)} (${Math.round(top[1].avg)} %)`:""}.</p>`:""}
       <div style="overflow-x:auto"><table class="gtable">
         <thead><tr><th>Candidat</th>${M.map(m=>`<th>${esc(nm(m))}${m.id===G.uid?' <span class="muted">(vous)</span>':""}</th>`).join("")}</tr></thead>
         <tbody>${order.map(({c})=>`<tr><td><span class="row" style="gap:10px;flex-wrap:nowrap"><span class="mono" style="width:30px;height:30px;font-size:.72rem">${esc(mono(c))}</span><span class="rname">${esc(c.name)}</span></span></td>${M.map(m=>{const r=sc[m.id].find(x=>x.c.id===c.id);const top=ranked(m.hist,m.prio)[0].c.id===c.id;
@@ -793,26 +897,74 @@ function group(){
       ${disagree.length?disagree.map(qRow).join(""):'<p class="small muted">Aucun désaccord net sur les questions posées à plusieurs d\'entre vous.</p>'}</div>
     <div class="stack"><h2>Là où vous êtes d'accord</h2>
       ${agree.length?agree.map(qRow).join(""):'<p class="small muted">Pas encore de question commune avec des réponses proches.</p>'}
-      <p class="small muted">Le parcours étant adaptatif, chacun n'a pas reçu exactement les mêmes questions : seules celles posées à au moins deux personnes sont comparées.</p></div>`:""}
+      <p class="small muted">Le parcours étant adaptatif, chacun n'a pas reçu exactement les mêmes questions : seules celles posées à au moins deux personnes sont comparées.</p></div>
+    ${Object.keys(notes).length?`<div class="stack"><h2>Autres nuances</h2>${Object.entries(notes).map(([qid,a])=>{const q=QBY[qid];return `<div class="drow"><span class="muted small">${esc(q.theme.name)}</span><span class="pos">${esc(q.text)}</span>
+      ${a.map(x=>`<span class="small"><b>${esc(nm(x.m))}</b> : ${esc(ansText(x.h,q))}<br><span class="note">« ${esc(x.h.note)} »</span></span>`).join("")}</div>`}).join("")}</div>`:""}`:""}
     <div class="row"><button class="btn ghost" id="b">${done()?"Mes résultats":"Retour"}</button></div></div>`;
   $("b").onclick=()=>{S.view=done()?"results":"intro";render()};
   bindLinkBox();
+}
+
+// Fiche d'un candidat : toutes ses positions, thème par thème, avec vos réponses.
+function cand(){
+  const c=C.find(x=>x.id===S.cand)||C[0]; S.cand=c.id;
+  const mine={}; S.hist.forEach(h=>mine[h.qid]=h);
+  const all=Object.values(QBY), n=all.filter(q=>q.p[c.id]).length;
+  app.innerHTML=`<div class="stack fade" style="gap:22px">
+    <div class="stack" style="gap:10px"><span class="eyebrow">Fiche candidat · données au ${UPDATED}</span>
+      <select id="csel" aria-label="Candidat">${C.map(x=>`<option value="${x.id}" ${x.id===c.id?"selected":""}>${esc(x.name)} (${esc(x.party)})</option>`).join("")}</select>
+      <p class="small muted">Position documentée sur ${n} des ${all.length} questions. Chaque position renvoie à sa source.</p></div>
+    ${T.map(t=>`<div class="stack" style="gap:8px"><span><span class="pill">${esc(t.name)}</span></span>${t.qs.map(q0=>{const q=QBY[q0.id],p=q.p[c.id],h=mine[q.id];
+      return `<div class="drow"><span class="muted small">${esc(q.text)}</span><span class="pos">${p?esc(posText(q,p)):"Pas de position documentée"}</span>
+        ${p?`<span>${esc(p[1])} <a href="${esc(p[2])}" target="_blank" rel="noopener">Source</a></span>`:""}
+        ${h?`<span class="small muted">Vous : ${esc(ansText(h))}</span>`:""}</div>`}).join("")}</div>`).join("")}
+    <div class="row"><button class="btn ghost" id="b">Retour</button><button class="linkbtn" id="tocmp">Comparer avec un autre candidat</button></div></div>`;
+  $("csel").onchange=e=>{S.cand=e.target.value;render()};
+  $("b").onclick=back;
+  $("tocmp").onclick=()=>{S.cmpA=c.id;S.view="cmp";render()};
+}
+// Deux candidats côte à côte, question par question.
+function cmp(){
+  const a=C.find(x=>x.id===S.cmpA)||C[0], b=C.find(x=>x.id===S.cmpB&&x.id!==a.id)||C.find(x=>x.id!==a.id);
+  S.cmpA=a.id; S.cmpB=b.id;
+  const mine={}; S.hist.forEach(h=>mine[h.qid]=h);
+  const rows=Object.values(QBY).map(q=>{const pa=q.p[a.id],pb=q.p[b.id];return {q,pa,pb,both:!!(pa&&pb),diff:!!(pa&&pb&&pa[0]!==pb[0])}});
+  const nb=rows.filter(r=>r.both).length, nd=rows.filter(r=>r.diff).length;
+  const shown=S.cmpOnly?rows.filter(r=>r.diff):rows;
+  const sel=(id,v)=>`<select id="${id}" aria-label="Candidat">${C.map(x=>`<option value="${x.id}" ${x.id===v?"selected":""}>${esc(x.name)}</option>`).join("")}</select>`;
+  const line=(c,q,p)=>`<span><b>${esc(c.name)}</b> : ${p?`<span class="pos">${esc(posText(q,p))}</span><br><span class="small">${esc(p[1])} <a href="${esc(p[2])}" target="_blank" rel="noopener">Source</a></span>`:'<span class="muted">pas de position documentée</span>'}</span>`;
+  app.innerHTML=`<div class="stack fade" style="gap:20px">
+    <div class="stack" style="gap:10px"><span class="eyebrow">Comparer deux candidats</span>
+      <div class="row">${sel("ca",a.id)}<span class="muted">et</span>${sel("cb",b.id)}</div>
+      <p class="small">Ils divergent sur <b>${nd}</b> des ${nb} questions où tous deux ont une position documentée.</p>
+      <label class="row small" style="gap:8px"><input type="checkbox" id="only" ${S.cmpOnly?"checked":""}> Afficher seulement les différences</label></div>
+    <div class="stack" style="gap:10px">${shown.map(r=>`<div class="drow ${r.diff||!r.both?"":"same"}">
+      <span class="muted small">${esc(r.q.theme.name)} · ${esc(r.q.text)}${r.diff?' <span class="chip ko">divergent</span>':""}</span>
+      ${line(a,r.q,r.pa)}${line(b,r.q,r.pb)}
+      ${mine[r.q.id]?`<span class="small muted">Vous : ${esc(ansText(mine[r.q.id]))}</span>`:""}</div>`).join("")}</div>
+    <div class="row"><button class="btn ghost" id="b">Retour</button></div></div>`;
+  $("ca").onchange=e=>{S.cmpA=e.target.value;if(S.cmpB===S.cmpA)S.cmpB=null;render()};
+  $("cb").onchange=e=>{S.cmpB=e.target.value;if(S.cmpB===S.cmpA)S.cmpA=null;render()};
+  $("only").onchange=e=>{S.cmpOnly=e.target.checked;render()};
+  $("b").onclick=back;
 }
 
 function method(){
   app.innerHTML=`<div class="card stack method fade" style="gap:20px"><span class="eyebrow">Données au ${UPDATED}</span><h2>Méthode et sources</h2>
     <ul>
       <li><b>Candidats.</b> Les huit candidats déclarés les mieux placés dans la moyenne des sondages de <a href="https://votons-2027.fr/sondages" target="_blank" rel="noopener">Votons</a> (2 décembre 2026) et dont le programme est documenté. Éric Zemmour (3,1 %) et Teddy Riner (2,9 %) ne sont pas inclus : Poligraph ne recense encore aucune mesure de leur part, la page de Votons consacrée à Éric Zemmour reprend son programme des européennes de 2024, et Teddy Riner n'a fait que des déclarations générales. Karim Bouamrane (PS), qui ne figurait pas dans la liste, a retiré sa candidature le 3 décembre 2026 au profit de Raphaël Glucksmann. La liste officielle sera arrêtée par le Conseil constitutionnel après les parrainages.</li>
-      <li><b>Positions.</b> En priorité les mesures recensées par <a href="https://poligraph.fr/elections/presidentielle-2027/candidats" target="_blank" rel="noopener">Poligraph</a> et <a href="https://votons-2027.fr/themes/securite" target="_blank" rel="noopener">Votons</a>, qui renvoient aux programmes et sites de campagne. À défaut, articles de presse. Chaque position est liée à sa source.</li>
-      <li><b>Parcours adaptatif.</b> ${CORE} questions puis vos quatre priorités. Le parcours aborde d'abord chacun des ${T.length} thèmes une fois (économie et travail, fiscalité, dette, services publics, compétitivité, immigration, logement, santé, Europe, défense, politique étrangère, énergie, environnement, justice et sécurité, libertés, institutions), puis complète avec d'autres questions. À chaque étape, il choisit la question où les candidats les plus proches de vos réponses divergent le plus. Tous les candidats ne se sont pas prononcés sur tout : une question sans position documentée pour un candidat est simplement ignorée dans son score.</li>
-      <li><b>Score.</b> Accord de 100 % pour une réponse identique à la position du candidat, 0 % pour l'extrême opposé. Deux options cochées donnent une réponse intermédiaire. Vos quatre priorités comptent double. Pour éviter qu'un candidat peu documenté soit surclassé, chaque score est légèrement ramené vers 50 % (comme si deux réponses neutres s'y ajoutaient) ; l'indice de fiabilité dépend du nombre de sujets comparés. Si les deux premiers sont à 8 points ou moins, la boussole propose jusqu'à cinq questions de départage, choisies là où ces deux candidats divergent. Les commentaires ne changent pas le score : ils figurent dans votre récapitulatif. Sous ${MIN_COMMON} sujets en commun, le résultat est signalé comme peu fiable.</li>
+      <li><b>Positions.</b> En priorité les mesures recensées par <a href="https://poligraph.fr/elections/presidentielle-2027/candidats" target="_blank" rel="noopener">Poligraph</a> et <a href="https://votons-2027.fr/themes/securite" target="_blank" rel="noopener">Votons</a>, qui renvoient aux programmes et sites de campagne. À défaut, articles de presse. Chaque position est liée à sa source. Les thèmes Éducation et Innovation, recherche et IA ont été ajoutés le 12 décembre 2026.</li>
+      <li><b>Parcours adaptatif.</b> ${CORE} questions puis vos quatre priorités. Le parcours aborde d'abord chacun des ${T.length} thèmes une fois (${esc(T.map(t=>t.name.toLowerCase()).join(", "))}), puis complète avec d'autres questions. Si des thèmes sont ajoutés après votre passage, la boussole vous propose leurs questions sur la page de résultats. À chaque étape, il choisit la question où les candidats les plus proches de vos réponses divergent le plus. Tous les candidats ne se sont pas prononcés sur tout : une question sans position documentée pour un candidat est simplement ignorée dans son score.</li>
+      <li><b>Score.</b> Accord de 100 % pour une réponse identique à la position du candidat, 0 % pour l'extrême opposé. Deux options cochées donnent une réponse intermédiaire. Vos quatre priorités comptent double. Pour éviter qu'un candidat peu documenté soit surclassé, chaque score est légèrement ramené vers 50 % (comme si deux réponses neutres s'y ajoutaient) ; l'indice de fiabilité dépend du nombre de sujets comparés. Si les deux premiers sont à 8 points ou moins, la boussole propose jusqu'à cinq questions de départage, choisies là où ces deux candidats divergent. Les commentaires ne changent pas le score : ils figurent dans votre récapitulatif. Sous ${MIN_COMMON} sujets en commun, le résultat est signalé comme peu fiable. Pour chaque candidat, la boussole indique sur combien de vos réponses il a pu être comparé, ainsi que les sujets où vous êtes le plus d'accord et le plus en désaccord.</li>
+      <li><b>Mises à jour.</b> Les positions sont revérifiées chaque mois. À votre retour, la boussole signale les positions qui ont changé sur les questions auxquelles vous avez répondu, ainsi que les candidats retirés ou ajoutés.</li>
       <li><b>Groupe.</b> Partager son profil est facultatif. Un groupe est désigné par un code aléatoire contenu dans son lien. Un profil partagé (prénom, réponses, commentaires, priorités) est visible par toutes les personnes qui ont ce lien ; chacun peut retirer le sien à tout moment, depuis l'appareil où il l'a créé. Les scores du groupe sont recalculés avec les positions à jour des candidats.</li>
-      <li><b>Limites.</b> ${CORE} questions ne résument pas un programme, et placer une position sur cinq niveaux reste une interprétation ; les sources permettent de vérifier. Certains thèmes (libertés, institutions) sont encore peu couverts par les programmes publiés. La boussole est mise à jour chaque mois.</li>
-    </ul><div class="row"><button class="btn ghost" id="b">Retour</button></div></div>`;
-  $("b").onclick=()=>{S.view=done()?"results":"intro";render()};
+      <li><b>Limites.</b> ${CORE} questions ne résument pas un programme, et placer une position sur cinq niveaux reste une interprétation ; les sources permettent de vérifier. Certains thèmes (libertés, institutions, recherche) sont encore peu couverts par les programmes publiés. La boussole est mise à jour chaque mois.</li>
+    </ul><div class="row"><button class="btn ghost" id="b">Retour</button></div></div>
+    <div style="margin-top:20px">${voteInfo()}</div>`;
+  $("b").onclick=back;
 }
 
-function render(){S.keys=null;(({intro,q:question,prio,results,method,group,edit,refine})[S.view]||intro)();window.scrollTo(0,0)}
+function render(){S.keys=null;(({intro,q:question,prio,results,method,group,edit,refine,cand,cmp})[S.view]||intro)();window.scrollTo(0,0)}
 render();
 
 // Groupe : chargement au démarrage, puis toutes les 20 secondes tant que la page est visible.
