@@ -55,7 +55,7 @@ function cleanProfile(p) {
     if (!h || typeof h.qid !== "string" || !RE_QID.test(h.qid)) return null;
     const picks = Array.isArray(h.picks) ? h.picks : [];
     if (picks.length > 2 || !picks.every((i) => Number.isInteger(i) && i >= 0 && i <= 4)) return null;
-    hist.push({ qid: h.qid, picks, note: typeof h.note === "string" ? h.note.slice(0, 500) : "" });
+    hist.push({ qid: h.qid, picks: h.none === true ? [] : picks, note: typeof h.note === "string" ? h.note.slice(0, 500) : "", ...(h.none === true ? { none: true } : {}) });
   }
   if (!Array.isArray(p.prio) || p.prio.length > 5 || !p.prio.every((t) => typeof t === "string" && RE_QID.test(t))) return null;
   return { label, hist, prio: p.prio };

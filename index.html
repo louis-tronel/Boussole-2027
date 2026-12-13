@@ -80,6 +80,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visibl
 .opt:hover{border-color:var(--ink);transform:translateX(3px)}
 .opt .k{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);display:grid;place-items:center;font-family:var(--display);font-weight:700}
 .opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt.none{border-style:dashed;margin-top:4px}
+.opt.none .k{font-size:1.1rem}
 .opt[aria-pressed="true"] .k{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 textarea,input[type=text],#label{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 13px}
 textarea{min-height:60px;resize:vertical}
@@ -637,18 +639,18 @@ function question(){
     : i<3?"Choisie parmi les sujets restants pour situer vos grandes orientations."
     : "Choisie pour départager les candidats les plus proches de vos réponses jusqu'ici.";
   askView(q,{counter:extra?"Nouvelle question":`Question ${i+1} sur ${NQ}`,step:extra?null:i,why,backLabel:extra?"Mes résultats":(i===0?"Accueil":"Précédente"),
-    onCommit:(picks,note)=>{S.hist.push({qid:q.id,picks,note});save();render()},
+    onCommit:(picks,note,none)=>{S.hist.push(none?{qid:q.id,picks,note,none:true}:{qid:q.id,picks,note});save();render()},
     onBack:()=>{ if(extra){S.sel=[];S.note="";S.view="results";return render()}
       if(i===0){S.view="intro";S.sel=[];S.note="";return render()}
-      const h=S.hist.pop(); S.sel=h.picks; S.note=h.note||""; save(); render(); }});
+      const h=S.hist.pop(); S.sel=h.none?[5]:h.picks; S.note=h.note||""; save(); render(); }});
 }
 // Modifier une réponse depuis les résultats.
 function edit(){
   const h=S.hist.find(x=>x.qid===S.editQ); if(!h){S.view="results";return render()}
   const q=QBY[h.qid];
-  if(S.shown!==q.id){S.sel=[...h.picks];S.note=h.note||""}
+  if(S.shown!==q.id){S.sel=h.none?[5]:[...h.picks];S.note=h.note||""}
   askView(q,{counter:"Modifier une réponse",step:null,why:"Votre résultat sera recalculé aussitôt.",backLabel:"Annuler",okLabel:"Enregistrer",
-    onCommit:(picks,note)=>{h.picks=picks;h.note=note;save();S.view="results";render();if(G.mine)saveProfile(G.mine.label)},
+    onCommit:(picks,note,none)=>{h.picks=picks;h.note=note;if(none)h.none=true;else delete h.none;save();S.view="results";render();if(G.mine)saveProfile(G.mine.label)},
     onBack:()=>{S.sel=[];S.note="";S.view="results";render()}});
 }
 // Questions de départage quand le résultat est serré.
@@ -656,7 +658,7 @@ function refine(){
   const qid=S.rq&&S.rq[0]; if(!qid){S.view="results";return render()}
   const q=QBY[qid], k=S.rqTotal-S.rq.length;
   askView(q,{counter:`Départage ${k+1} sur ${S.rqTotal}`,step:null,why:"Question supplémentaire, choisie parce que vos deux candidats les plus proches y répondent différemment.",backLabel:"Arrêter",
-    onCommit:(picks,note)=>{S.hist.push({qid,picks,note});S.rq.shift();save();if(!S.rq.length){S.view="results";render();if(G.mine)saveProfile(G.mine.label)}else render()},
+    onCommit:(picks,note,none)=>{S.hist.push(none?{qid,picks,note,none:true}:{qid,picks,note});S.rq.shift();save();if(!S.rq.length){S.view="results";render();if(G.mine)saveProfile(G.mine.label)}else render()},
     onBack:()=>{S.rq=[];S.sel=[];S.note="";S.view="results";render()}});
 }
 function refineCandidates(R){
@@ -680,8 +682,9 @@ function askView(q,o){
     <p class="why">${esc(o.why)}</p>
     ${o.step===0?`<div class="tip small"><span><b>Entre deux avis ?</b> Cochez deux options : la boussole retient la position intermédiaire.</span>
       <span><b>Envie de préciser ?</b> Touchez « Ajouter une nuance », sous les réponses. Elle apparaîtra dans votre récapitulatif et dans le groupe.</span></div>`:""}
-    <div class="opts" role="group" aria-labelledby="qt">${q.o.map((t,k)=>`<button class="opt" data-k="${k}" aria-pressed="${S.sel.includes(k)}"><span class="k">${LET[k]}</span><span>${esc(t)}</span></button>`).join("")}</div>
-    <p class="small muted">${o.step===0?"":"Hésitant ? Cochez deux options pour une réponse intermédiaire."}<span class="kbd-hint"> Clavier : A à E, puis Entrée.</span></p>
+    <div class="opts" role="group" aria-labelledby="qt">${q.o.map((t,k)=>`<button class="opt" data-k="${k}" aria-pressed="${S.sel.includes(k)}"><span class="k">${LET[k]}</span><span>${esc(t)}</span></button>`).join("")}
+      <button class="opt none" data-k="5" aria-pressed="${S.sel.includes(5)}"><span class="k">–</span><span>Aucune de ces réponses ne me convient</span></button></div>
+    <p class="small muted">${o.step===0?"":"Hésitant ? Cochez deux options pour une réponse intermédiaire."}<span class="kbd-hint"> Clavier : A à E (F pour aucune), puis Entrée.</span></p>
     <details class="nuance" ${S.note?"open":""}><summary>Ajouter une nuance</summary>
       <textarea id="note" placeholder="Ex. : d'accord, mais seulement pour les métiers pénibles">${esc(S.note)}</textarea></details>
     <div class="nav qnav">
@@ -689,15 +692,16 @@ function askView(q,o){
       <div class="row"><button class="linkbtn" id="skip">Je ne sais pas</button><button class="btn accent" id="ok" ${S.sel.length?"":"disabled"}>${esc(o.okLabel||"Valider")}</button></div></div></div></div>`;
   const note=()=>$("note").value.trim();
   const toggle=k=>{
-    if(S.sel.includes(k)) S.sel=S.sel.filter(x=>x!==k);
-    else S.sel=S.sel.length>=2?[S.sel[1],k]:[...S.sel,k];
+    if(k===5){ S.sel=S.sel.includes(5)?[]:[5]; if(S.sel.length){const d=app.querySelector(".nuance"); if(d&&!d.open){d.open=true;$("note").placeholder="Ce que vous pensez, en quelques mots (facultatif)"}} }
+    else if(S.sel.includes(k)) S.sel=S.sel.filter(x=>x!==k);
+    else { const cur=S.sel.filter(x=>x!==5); S.sel=cur.length>=2?[cur[1],k]:[...cur,k]; }
     S.note=$("note").value;
     app.querySelectorAll(".opt").forEach(b=>b.setAttribute("aria-pressed",S.sel.includes(+b.dataset.k)));
     $("ok").disabled=!S.sel.length;
   };
   app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>toggle(+b.dataset.k));
-  const commit=picks=>{const n=note();S.sel=[];S.note="";o.onCommit(picks,n)};
-  $("ok").onclick=()=>commit([...S.sel].sort());
+  const commit=(picks,none=false)=>{const n=note();S.sel=[];S.note="";o.onCommit(picks,n,none)};
+  $("ok").onclick=()=>S.sel.includes(5)?commit([],true):commit([...S.sel].sort());
   $("skip").onclick=()=>commit([]);
   $("back").onclick=o.onBack;
   S.keys={toggle,ok:()=>{if(S.sel.length)$("ok").click()}};
@@ -705,7 +709,7 @@ function askView(q,o){
 addEventListener("keydown",e=>{
   if(!["q","edit","refine"].includes(S.view)||!S.keys) return;
   const t=e.target; if(t&&(t.tagName==="TEXTAREA"||t.tagName==="INPUT")||e.metaKey||e.ctrlKey||e.altKey) return;
-  const k="abcde".indexOf(e.key.toLowerCase()), n="12345".indexOf(e.key);
+  const k="abcdef".indexOf(e.key.toLowerCase()), n="123456".indexOf(e.key);
   if(k>=0||n>=0){e.preventDefault();S.keys.toggle(k>=0?k:n)}
   else if(e.key==="Enter"&&!(t&&t.tagName==="BUTTON")){e.preventDefault();S.keys.ok()}
 });
@@ -730,10 +734,10 @@ function prio(){
   });
   $("ok").onclick=()=>{S.prioBack=null;S.view="results";render(); if(G.mine) saveProfile(G.mine.label)};
   $("back").onclick=()=>{ if(S.prioBack==="results"&&prioOk()){S.prioBack=null;S.view="results";return render()}
-    S.prioBack=null; const h=S.hist.pop();S.sel=h.picks;S.note=h.note||"";S.prio=null;save();S.view="q";render()};
+    S.prioBack=null; const h=S.hist.pop();S.sel=h.none?[5]:h.picks;S.note=h.note||"";S.prio=null;save();S.view="q";render()};
 }
 
-const ansText=(h,q=QBY[h.qid])=>h.picks&&h.picks.length?h.picks.map(i=>LET[i]+". "+q.o[i]).join(" + "):"Je ne sais pas";
+const ansText=(h,q=QBY[h.qid])=>h.none?"Aucune de ces réponses":h.picks&&h.picks.length?h.picks.map(i=>LET[i]+". "+q.o[i]).join(" + "):"Je ne sais pas";
 const mono=c=>c.name.split(" ").filter(w=>/^[A-ZÉ]/.test(w)).slice(-2).map(w=>w[0]).join("");
 const themeName=id=>(T.find(t=>t.id===id)||{}).name||"";
 // Nom de famille, pour les listes compactes (« Le Pen », « Mélenchon »).
@@ -931,7 +935,7 @@ async function loadGroup(){
   catch(e){ G.error="Le groupe n'est pas joignable pour le moment"+(e.message&&e.message!=="erreur"?" : "+e.message:"."); }
   G.loaded=true;
   const mine=G.members.find(m=>m.id===G.uid); G.mine=mine?{label:mine.label}:null;
-  if(mine&&!S.hist.length&&Array.isArray(mine.hist)){S.hist=mine.hist.filter(h=>QBY[h.qid]).map(h=>({qid:h.qid,picks:h.picks||[],note:h.note||""}));S.prio=mine.prio||null;save()}
+  if(mine&&!S.hist.length&&Array.isArray(mine.hist)){S.hist=mine.hist.filter(h=>QBY[h.qid]).map(h=>({qid:h.qid,picks:h.picks||[],note:h.note||"",...(h.none?{none:true}:{})}));S.prio=mine.prio||null;save()}
   if(S.view==="group") group();
   else if(S.view==="intro"){const el=$("grpslot"); if(el){el.innerHTML=groupLink();bindGrp()}}
   else if(S.view==="results") refreshShareBox();
@@ -939,7 +943,7 @@ async function loadGroup(){
 async function saveProfile(label){
   if(!G.code||!done()) return;
   G.saveMsg="Enregistrement…"; refreshShareBox();
-  const profile={label:label.slice(0,40),hist:S.hist.map(h=>({qid:h.qid,picks:h.picks,note:(h.note||"").slice(0,500)})),prio:S.prio};
+  const profile={label:label.slice(0,40),hist:S.hist.map(h=>({qid:h.qid,picks:h.none?[]:h.picks,note:(h.note||"").slice(0,500),...(h.none?{none:true}:{})})),prio:S.prio};
   try{ await api("POST",{g:G.code,id:G.uid,secret:G.secret,profile}); G.mine={label:profile.label}; G.saveMsg="Profil enregistré.";
     const i=G.members.findIndex(m=>m.id===G.uid); const row={id:G.uid,...profile}; if(i<0)G.members.push(row); else G.members[i]=row; }
   catch(e){ G.saveMsg = e.status===409?"Le groupe est complet (30 profils au maximum)."
@@ -1052,7 +1056,7 @@ function method(){
       <li><b>Candidats.</b> Les huit candidats déclarés les mieux placés dans la moyenne des sondages de <a href="https://votons-2027.fr/sondages" target="_blank" rel="noopener">Votons</a> (2 décembre 2026) et dont le programme est documenté. Éric Zemmour (3,1 %) et Teddy Riner (2,9 %) ne sont pas inclus : Poligraph ne recense encore aucune mesure de leur part, la page de Votons consacrée à Éric Zemmour reprend son programme des européennes de 2024, et Teddy Riner n'a fait que des déclarations générales. Karim Bouamrane (PS), qui ne figurait pas dans la liste, a retiré sa candidature le 3 décembre 2026 au profit de Raphaël Glucksmann. La liste officielle sera arrêtée par le Conseil constitutionnel après les parrainages.</li>
       <li><b>Positions.</b> En priorité les mesures recensées par <a href="https://poligraph.fr/elections/presidentielle-2027/candidats" target="_blank" rel="noopener">Poligraph</a> et <a href="https://votons-2027.fr/themes/securite" target="_blank" rel="noopener">Votons</a>, qui renvoient aux programmes et sites de campagne. À défaut, articles de presse. Chaque position est liée à sa source. Les thèmes Éducation et Innovation, recherche et IA ont été ajoutés le 12 décembre 2026.</li>
       <li><b>Parcours adaptatif.</b> ${CORE} questions puis vos cinq priorités. Le parcours aborde d'abord chacun des ${T.length} thèmes une fois (${esc(T.map(t=>t.name.toLowerCase()).join(", "))}), puis complète avec d'autres questions. Si des thèmes sont ajoutés après votre passage, la boussole vous propose leurs questions sur la page de résultats. À chaque étape, il choisit la question où les candidats les plus proches de vos réponses divergent le plus. Tous les candidats ne se sont pas prononcés sur tout : une question sans position documentée pour un candidat est simplement ignorée dans son score.</li>
-      <li><b>Score.</b> Accord de 100 % pour une réponse identique à la position du candidat, 0 % pour l'extrême opposé. Deux options cochées donnent une réponse intermédiaire. Vos cinq priorités comptent double. Pour éviter qu'un candidat peu documenté soit surclassé, chaque score est légèrement ramené vers 50 % (comme si deux réponses neutres s'y ajoutaient) ; l'indice de fiabilité dépend du nombre de sujets comparés. Si les deux premiers sont à 8 points ou moins, la boussole propose jusqu'à cinq questions de départage, choisies là où ces deux candidats divergent. Les commentaires ne changent pas le score : ils figurent dans votre récapitulatif. Sous ${MIN_COMMON} sujets en commun, le résultat est signalé comme peu fiable. Pour chaque candidat, la boussole indique sur combien de vos réponses il a pu être comparé, ainsi que les sujets où vous êtes le plus d'accord et le plus en désaccord.</li>
+      <li><b>Score.</b> Accord de 100 % pour une réponse identique à la position du candidat, 0 % pour l'extrême opposé. Deux options cochées donnent une réponse intermédiaire. « Je ne sais pas » et « Aucune de ces réponses » ne comptent pas dans le score. Vos cinq priorités comptent double. Pour éviter qu'un candidat peu documenté soit surclassé, chaque score est légèrement ramené vers 50 % (comme si deux réponses neutres s'y ajoutaient) ; l'indice de fiabilité dépend du nombre de sujets comparés. Si les deux premiers sont à 8 points ou moins, la boussole propose jusqu'à cinq questions de départage, choisies là où ces deux candidats divergent. Les commentaires ne changent pas le score : ils figurent dans votre récapitulatif. Sous ${MIN_COMMON} sujets en commun, le résultat est signalé comme peu fiable. Pour chaque candidat, la boussole indique sur combien de vos réponses il a pu être comparé, ainsi que les sujets où vous êtes le plus d'accord et le plus en désaccord.</li>
       <li><b>Mises à jour.</b> Les positions sont revérifiées chaque mois. À votre retour, la boussole signale les positions qui ont changé sur les questions auxquelles vous avez répondu, ainsi que les candidats retirés ou ajoutés.</li>
       <li><b>Groupe.</b> Partager son profil est facultatif. Un groupe est désigné par un code aléatoire contenu dans son lien. Un profil partagé (prénom, réponses, commentaires, priorités) est visible par toutes les personnes qui ont ce lien ; chacun peut retirer le sien à tout moment, depuis l'appareil où il l'a créé. Les scores du groupe sont recalculés avec les positions à jour des candidats.</li>
       <li><b>Limites.</b> ${CORE} questions ne résument pas un programme, et placer une position sur cinq niveaux reste une interprétation ; les sources permettent de vérifier. Certains thèmes (libertés, institutions, recherche) sont encore peu couverts par les programmes publiés. La boussole est mise à jour chaque mois.</li>
