@@ -161,7 +161,7 @@ select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--
 .gpills{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
 .gpills span{font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--surface);font-variant-numeric:tabular-nums}
 .gpills span.top{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-.gpills span.lowc{color:var(--muted)}
+.gpills span.lowc{color:var(--muted);border-style:dashed}
 .topnav{display:flex;flex-wrap:wrap;gap:8px}
 .topnav button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:500}
 .topnav button:hover{border-color:var(--ink)}
@@ -241,7 +241,6 @@ const C = [
   {id:"philippe", name:"Édouard Philippe", party:"Horizons"},
   {id:"retailleau", name:"Bruno Retailleau", party:"Les Républicains"},
   {id:"villepin", name:"Dominique de Villepin", party:"La France humaniste"},
-  {id:"zemmour", name:"Éric Zemmour", party:"Reconquête"},
 ];
 
 // 16 thèmes, chacun avec une ou plusieurs questions possibles. Le parcours aborde d'abord chaque thème une fois,
@@ -258,8 +257,7 @@ const T = [
       retailleau:[-1,"Départ possible dès 63 ans, taux plein garanti à 65 ans.",PG+"bruno-retailleau-ouvrir-le-droit-de-partir-a-la-retraite-des-63-ans-avec-un-montant-de-pension-connu-a-l-avance-selon-l-age-choisi-et"],
       philippe:[-2,"65 ans et 45 ans de cotisation en moins de dix ans.",PG+"edouard-philippe-travailler-plus-pour-garantir-l-equilibre-du-systeme-de-retraites-en-prenant-en-compte-la-diversite-des-carrieres"],
       lisnard:[-2,"Porter l'âge légal à 65 ans.",PG+"david-lisnard-porter-l-age-legal-de-la-retraite-a-65-ans-comme-prealable-a-toute-reforme-fondamentale-combinant-repartition-et"],
-      villepin:[0,"Programme « Réussir à nouveau » : retraite fondée sur la durée de cotisation plutôt que sur un âge légal fixe, réforme relancée par la négociation.",VIL],
-      zemmour:[-2,"Relever l'âge de départ à 64 puis 65 ans, puis l'indexer sur l'espérance de vie.",PG+"eric-zemmour-relever-l-age-de-depart-a-la-retraite-a-64-ans-puis-a-65-ans-puis-le-faire-evoluer-avec-l-esperance-de-vie-le-temps-de-la"]}},
+      villepin:[0,"Programme « Réussir à nouveau » : retraite fondée sur la durée de cotisation plutôt que sur un âge légal fixe, réforme relancée par la négociation.",VIL]}},
   {id:"capi", s:"retraite par capitalisation", text:"Faut-il financer une partie des retraites par capitalisation (épargne placée) ?",
    o:["Oui, une part importante et obligatoire","Oui, en complément de la répartition","Sans avis tranché","Plutôt non, priorité à la répartition","Non, il faut même supprimer ses avantages fiscaux"],
    p:{lepen:[2,"Pilier de capitalisation obligatoire et universel pour les moins de 52 ans.",PG+"marine-le-pen-creer-un-pilier-de-capitalisation-obligatoire-et-universel-en-complement-de-la-retraite-par-repartition-pour-les-salaries-et"],
@@ -268,8 +266,7 @@ const T = [
       retailleau:[2,"Capitalisation pour les nouveaux entrants (25 à 30 % de la pension).","https://lessentieldeleco.fr/9412-david-lisnard-un-programme-de-rupture-pour-la-droite/"],
       attal:[1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 53 : un pilier de capitalisation, compte ouvert à la naissance et abondé de 1 000 € par l'État.",ATP],
       melenchon:[-2,"Supprimer les avantages fiscaux de la capitalisation.",PG+"jean-luc-melenchon-supprimer-les-avantages-fiscaux-de-la-retraite-par-capitalisation-pour-financer-le-systeme-de-retraite-par-repartition"],
-      villepin:[1,"Trois étages obligatoires, dont un étage de capitalisation publique à rendement fixe (15 Md€ par an) au sein d'un « Fonds France ».",CAND+"dominique-de-villepin/mesures?theme=retraites"],
-      zemmour:[2,"Faire passer progressivement le système de retraite de la répartition à la capitalisation.",PG+"eric-zemmour-faire-passer-progressivement-le-systeme-de-retraite-de-la-repartition-a-la-capitalisation"]}},
+      villepin:[1,"Trois étages obligatoires, dont un étage de capitalisation publique à rendement fixe (15 Md€ par an) au sein d'un « Fonds France ».",CAND+"dominique-de-villepin/mesures?theme=retraites"]}},
   {id:"smic", s:"salaires et Smic", text:"Pour augmenter les salaires, la priorité devrait être de…",
    o:["Augmenter fortement le Smic (vers 1 700 € net)","Augmenter le Smic, en aidant les petites entreprises","Supprimer des cotisations ou la CSG pour augmenter le net","Exonérer les heures supplémentaires pour travailler plus","Ne pas augmenter le Smic, alléger les charges sur les hausses de salaire"],
    p:{melenchon:[2,"Smic à 1 700 € net dès l'élection, indexation des salaires sur l'inflation.",PS],
@@ -278,8 +275,7 @@ const T = [
       philippe:[-1,"Heures au-delà de 35 h, négociées dans l'entreprise, défiscalisées et sans cotisations.",PS],
       retailleau:[-1,"Heures au-delà de 1 623 h par an exonérées de cotisations et d'impôt sur le revenu.",PS],
       lepen:[-2,"Pas de hausse du Smic ; exonérer de cotisations les hausses de salaire (proposition du RN, 2023).",PS],
-      villepin:[0,"Basculer les cotisations non contributives sur la CSG, pour environ 200 € net de plus par mois en moyenne (plus de 100 € au Smic).",MED],
-      zemmour:[0,"Supprimer la CSG sur les revenus d'activité.",PG+"eric-zemmour-supprimer-la-csg-d-activite"]}}
+      villepin:[0,"Basculer les cotisations non contributives sur la CSG, pour environ 200 € net de plus par mois en moyenne (plus de 100 € au Smic).",MED]}}
  ]},
  {id:"tax", name:"Fiscalité", qs:[
   {id:"isf", s:"taxation des grandes fortunes", text:"Faut-il taxer davantage les très grandes fortunes ?",
@@ -288,8 +284,7 @@ const T = [
       glucksmann:[1,"Contribution exceptionnelle d'un an sur les plus hauts patrimoines (50 Md€).",TH+"economie-budget"],
       lepen:[1,"Remplacer l'impôt sur la fortune immobilière par un impôt sur la fortune financière.",TH+"economie-budget"],
       attal:[-1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 10 et 55 : suppression de la CSG sur les revenus d'activité, aucune hausse d'impôt sur l'héritage.",ATP],
-      villepin:[2,"Rétablir l'impôt sur la fortune, avec un barème proche de 2016, dans un impôt unique sur le patrimoine.",PG+"dominique-de-villepin-retablir-l-impot-sur-la-fortune-suivant-un-bareme-proche-de-celui-de-2016-dans-le-cadre-d-un-impot-unique-sur-le"],
-      zemmour:[-2,"Supprimer l'impôt sur la fortune immobilière.",PG+"eric-zemmour-supprimer-l-ifi"]}},
+      villepin:[2,"Rétablir l'impôt sur la fortune, avec un barème proche de 2016, dans un impôt unique sur le patrimoine.",PG+"dominique-de-villepin-retablir-l-impot-sur-la-fortune-suivant-un-bareme-proche-de-celui-de-2016-dans-le-cadre-d-un-impot-unique-sur-le"]}},
   {id:"succ", s:"droits de succession", text:"Les droits de succession (l'impôt sur l'héritage) devraient…",
    o:["Fortement augmenter sur les gros héritages, avec un plafond","Augmenter seulement sur les très gros héritages","Rester tels quels","Baisser, surtout pour les donations aux enfants et petits-enfants","Baisser nettement pour tous"],
    p:{melenchon:[2,"Taxer davantage les grandes successions, héritage plafonné à 12 M€ par bénéficiaire.",MT],
@@ -298,8 +293,7 @@ const T = [
       philippe:[-1,"Relever fortement les plafonds de donation.",MT],
       retailleau:[-2,"Baisser les droits de succession.",MT],
       lepen:[-2,"Abattement en ligne directe porté à 100 000 €, 300 000 € de biens immobiliers exonérés.",MT],
-      villepin:[1,"Exonérer les successions en ligne directe jusqu'à 1 M€, puis une forte progressivité au-delà (50 à 60 % au-dessus de 1 et 5 M€).",PG+"dominique-de-villepin-reformer-l-heritage-exonerer-les-successions-en-ligne-directe-jusqu-a-un-million-d-euros-puis-assurer-une-forte"],
-      zemmour:[-2,"Supprimer l'impôt sur les successions en ligne directe.",PG+"eric-zemmour-supprimer-l-impot-sur-les-successions-en-ligne-directe-de-parent-a-enfant"]}}
+      villepin:[1,"Exonérer les successions en ligne directe jusqu'à 1 M€, puis une forte progressivité au-delà (50 à 60 % au-dessus de 1 et 5 M€).",PG+"dominique-de-villepin-reformer-l-heritage-exonerer-les-successions-en-ligne-directe-jusqu-a-un-million-d-euros-puis-assurer-une-forte"]}}
  ]},
  {id:"debt", name:"Dette publique", qs:[
   {id:"dep", s:"réduction de la dette", text:"Pour réduire la dette publique, il faut surtout…",
@@ -311,8 +305,7 @@ const T = [
       lepen:[1,"Baisser les prélèvements de 46 à 40 % du PIB par réduction de la dépense.",TH+"economie-budget"],
       glucksmann:[0,"Désendettement « crédible » avec de nouvelles recettes sur les hauts patrimoines.",TH+"economie-budget"],
       melenchon:[-2,"Recrutements dans les services publics, gratuités étendues.",CAND+"jean-luc-melenchon"],
-      villepin:[0,"Supprimer niches fiscales et sociales (environ 35 Md€ par an), rétablir l'impôt sur la fortune, déficit sous 3 % en 2031.",PG+"dominique-de-villepin-dessiner-une-trajectoire-pour-passer-sous-les-3-de-deficit-en-2031-a-2-9-niveau-auquel-le-ratio-de-dette-par-rapport"],
-      zemmour:[2,"Réduire la dépense publique de 280 Md€ par an à terme, 800 000 postes de fonctionnaires en moins.",PG+"eric-zemmour-reduire-la-depense-publique-de-280-milliards-d-euros-par-an-a-terme-140-milliards-pour-compenser-les-baisses-d-impots-et-140"]}},
+      villepin:[0,"Supprimer niches fiscales et sociales (environ 35 Md€ par an), rétablir l'impôt sur la fortune, déficit sous 3 % en 2031.",PG+"dominique-de-villepin-dessiner-une-trajectoire-pour-passer-sous-les-3-de-deficit-en-2031-a-2-9-niveau-auquel-le-ratio-de-dette-par-rapport"]}},
  ]},
  {id:"pub", name:"Services publics", qs:[
   {id:"eff", s:"effectifs des services publics", text:"Les effectifs des services publics (école, hôpital, justice…) doivent…",
@@ -322,8 +315,7 @@ const T = [
       attal:[-1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 12 : suppression de 100 000 postes de fonctionnaires, année blanche hors école et régalien.",ATP],
       retailleau:[-1,"Faire travailler davantage les fonctionnaires, allonger le délai de carence.","https://acteurspublics.fr/articles/bruno-retailleau-veut-faire-travailler-davantage-les-fonctionnaires/"],
       philippe:[-2,"250 000 postes de fonctionnaires supprimés.","https://www.publicsenat.fr/actualites/politique/capitalisation-suppression-de-250-000-postes-de-fonctionnaires-autonomie-des-ecoles-fin-des-35-heures-aides-pour-les-familles-edouard-philippe-presente-son-projet-massif-et"],
-      lisnard:[-2,"Ne plus remplacer les agents qui quittent la fonction publique.","https://acteurspublics.fr/articles/reforme-de-letat-david-lisnard-defend-un-etat-moins-bureaucratique-et-plus-decentralise/"],
-      zemmour:[-2,"Supprimer 800 000 postes de fonctionnaires en cinq ans, sans licenciement.",PG+"eric-zemmour-supprimer-800-000-postes-de-fonctionnaires-sur-5-ans-sans-licenciement-en-ne-renouvelant-pas-une-partie-des-departs"]}},
+      lisnard:[-2,"Ne plus remplacer les agents qui quittent la fonction publique.","https://acteurspublics.fr/articles/reforme-de-letat-david-lisnard-defend-un-etat-moins-bureaucratique-et-plus-decentralise/"]}},
  ]},
  {id:"indus", name:"Compétitivité industrielle", qs:[
   {id:"prod", s:"réindustrialisation", text:"Pour réindustrialiser la France, il faut d'abord…",
@@ -332,8 +324,7 @@ const T = [
       attal:[2,"Impôts de production sous 3 % de la valeur ajoutée ; refus de toute hausse d'impôt sur les entreprises.",TH+"economie-budget"],
       lisnard:[2,"Baisse de 120 Md€ des cotisations, suppression de la C3S, baisse des impôts de production.","https://cryptoast.fr/?p=230808"],
       glucksmann:[-1,"Pilotage public de l'industrie, Crédit d'impôt recherche plafonné pour les grands groupes.",TH+"economie-budget"],
-      melenchon:[-2,"Pôle public bancaire, aides conditionnées, renationalisation d'Engie.",CAND+"jean-luc-melenchon"],
-      zemmour:[2,"Supprimer les impôts de production.",PG+"eric-zemmour-supprimer-les-impots-de-production-pour-les-entreprises"]}},
+      melenchon:[-2,"Pôle public bancaire, aides conditionnées, renationalisation d'Engie.",CAND+"jean-luc-melenchon"]}},
  ]},
  {id:"innov", name:"Innovation, recherche et IA", qs:[
   {id:"ia", s:"intelligence artificielle", text:"Face à l'intelligence artificielle, l'État devrait surtout…",
@@ -378,8 +369,7 @@ const T = [
       philippe:[1,"Nouveau statut d'école publique autonome : chefs d'établissement libres d'adapter méthodes et horaires, associés au recrutement.",PG+"edouard-philippe-faire-des-chefs-d-etablissement-les-patrons-de-l-ecole-liberte-d-adapter-les-methodes-et-les-horaires-d-imposer-l-uniforme"],
       melenchon:[-2,"Nouvelle carte scolaire contre la ségrégation scolaire, école publique laïque de proximité dans chaque commune.",PG+"jean-luc-melenchon-instaurer-une-nouvelle-carte-scolaire-mettant-fin-a-la-segregation-scolaire"],
       glucksmann:[-2,"Intégrer les établissements privés sous contrat à la carte scolaire pour une répartition plus équitable des élèves.",PG+"raphael-glucksmann-integrer-les-etablissements-prives-sous-contrat-a-la-carte-scolaire-pour-garantir-une-repartition-equitable-des-eleves"],
-      villepin:[-2,"Faire prendre à l'enseignement privé, largement financé sur fonds publics, toute sa part de la mixité sociale.",PG+"dominique-de-villepin-faire-prendre-a-l-enseignement-prive-largement-finance-sur-fonds-publics-toute-sa-part-de-la-mixite-sociale-lui"],
-      zemmour:[2,"Rompre les accords Lang-Cloupet et financer les établissements selon le nombre d'élèves qui les choisissent.",PG+"eric-zemmour-rompre-les-accords-lang-cloupet-et-financer-les-etablissements-en-fonction-des-eleves-qui-les-ont-choisis"]}},
+      villepin:[-2,"Faire prendre à l'enseignement privé, largement financé sur fonds publics, toute sa part de la mixité sociale.",PG+"dominique-de-villepin-faire-prendre-a-l-enseignement-prive-largement-finance-sur-fonds-publics-toute-sa-part-de-la-mixite-sociale-lui"]}},
   {id:"niveau", s:"niveau des élèves", text:"Pour améliorer le niveau des élèves, la priorité devrait être…",
    o:["Plus d'exigence et d'autorité : examens d'entrée, groupes de niveau, sanctions","Plus d'exigence d'abord, avec quelques moyens ciblés","Les deux à égalité : exigence et classes moins chargées","D'abord des moyens : classes moins chargées, enseignants mieux payés","Des moyens et moins de sélection : classes réduites partout, ni examen couperet ni groupes de niveau"],
    p:{retailleau:[2,"Examen d'entrée en sixième déterminant des groupes de niveau, brevet conditionnant l'entrée au lycée, internats disciplinaires.",PG+"bruno-retailleau-instaurer-un-examen-d-entree-en-sixieme-qui-determinera-l-affectation-du-collegien-dans-des-groupes-de-niveau-revus"],
@@ -388,8 +378,7 @@ const T = [
       attal:[0,"Certificat d'études pour entrer au collège, échelle nationale des sanctions dès le primaire, et viser moins de 20 élèves par classe.","https://attalpresident.fr/programme/education"],
       philippe:[0,"Uniforme et discipline fixés par l'établissement, devoirs sur table ; petits effectifs en maternelle, CP et CE1, salaires des enseignants +20 %.",PG+"edouard-philippe-revaloriser-massivement-le-metier-de-professeur-en-augmentant-les-remunerations-et-en-revisant-le-recrutement-la-formation"],
       glucksmann:[-1,"Réduire le nombre d'élèves par enseignant en primaire et revaloriser le salaire de tous les enseignants sur cinq ans.",PG+"raphael-glucksmann-reduire-le-nombre-d-eleves-par-enseignant-en-primaire-et-experimenter-cette-mesure-dans-le-second-degre-tout-en"],
-      melenchon:[-2,"Réduire partout les effectifs par classe, refuser de conditionner l'entrée au lycée au brevet, fin des groupes de niveau.",PG+"jean-luc-melenchon-reduire-partout-les-effectifs-par-classe-pour-faire-mieux-que-la-moyenne-en-europe-qui-est-actuellement-a-19-eleves-par"],
-      zemmour:[2,"Examen d'entrée en sixième, brevet et baccalauréat sélectifs, fin du collège unique, discipline rétablie.",PG+"eric-zemmour-instaurer-un-examen-d-entree-en-6e-avec-refus-d-admission-pour-les-eleves-qui-ne-savent-pas-lire-et-ecrire"]}}
+      melenchon:[-2,"Réduire partout les effectifs par classe, refuser de conditionner l'entrée au lycée au brevet, fin des groupes de niveau.",PG+"jean-luc-melenchon-reduire-partout-les-effectifs-par-classe-pour-faire-mieux-que-la-moyenne-en-europe-qui-est-actuellement-a-19-eleves-par"]}}
  ]},
  {id:"immi", name:"Immigration", qs:[
   {id:"flux", s:"immigration légale", text:"L'immigration légale en France devrait…",
@@ -401,8 +390,7 @@ const T = [
       attal:[1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 29-31 : « accueillir moins pour accueillir mieux », quotas votés par le Parlement, système à points.",ATP],
       glucksmann:[-1,"Voies légales d'immigration de travail ; abrogation de la loi immigration 2024.",PG+"raphael-glucksmann-creer-des-voies-legales-et-securisees-d-immigration-de-travail-et-passer-des-accords-bilateraux-avec-les-pays-d-origine"],
       melenchon:[-2,"Abroger les dernières lois asile et immigration, faciliter l'accès aux visas.",PG+"jean-luc-melenchon-abroger-les-dernieres-lois-asile-et-immigration"],
-      villepin:[0,"Loi de programmation pluriannuelle avec des objectifs annuels par catégorie (travail, famille, étudiants), après une conférence de consentement d'un an ; pas d'objectif chiffré de baisse.",PG+"dominique-de-villepin-etablir-un-livre-blanc-de-l-immigration-a-l-issue-d-une-conference-de-consentement-d-un-an-conference-d-experts"],
-      zemmour:[2,"Arrêter quasiment toute immigration, réduire le regroupement familial à quasiment rien.",PG+"eric-zemmour-arreter-quasiment-toute-immigration"]}},
+      villepin:[0,"Loi de programmation pluriannuelle avec des objectifs annuels par catégorie (travail, famille, étudiants), après une conférence de consentement d'un an ; pas d'objectif chiffré de baisse.",PG+"dominique-de-villepin-etablir-un-livre-blanc-de-l-immigration-a-l-issue-d-une-conference-de-consentement-d-un-an-conference-d-experts"]}},
   {id:"regul", s:"régularisation des sans-papiers", text:"Les travailleurs sans papiers déjà présents en France…",
    o:["Doivent pouvoir être largement régularisés","Doivent être régularisés plus facilement, au cas par cas","Statu quo","Ne doivent être régularisés qu'exceptionnellement","Ne doivent jamais être régularisés"],
    p:{melenchon:[2,"Régulariser ceux qui travaillent, étudient ou ont des enfants scolarisés.",PG+"jean-luc-melenchon-instituer-la-carte-de-sejour-de-dix-ans-comme-titre-de-sejour-de-reference-et-regulariser-les-travailleurs-etudiants-et"],
@@ -417,8 +405,7 @@ const T = [
       lisnard:[1,"Mettre fin à l'automaticité du droit du sol.",PG+"david-lisnard-mettre-fin-a-l-automaticite-du-droit-du-sol"],
       philippe:[1,"Nationalité jamais automatique, sans supprimer le droit du sol.",PG+"edouard-philippe-faire-que-l-acquisition-de-la-nationalite-francaise-ne-soit-plus-jamais-automatique-sans-revenir-sur-le-droit-du-sol"],
       attal:[-1,"Maintenir le droit du sol dans l'Hexagone.",PG+"gabriel-attal-maintenir-le-droit-du-sol-sur-le-territoire-hexagonal"],
-      melenchon:[-2,"Droit du sol intégral, accès facilité à la nationalité.",PG+"jean-luc-melenchon-garantir-le-droit-du-sol-integral-a-tous-les-enfants-nes-en-france-le-retablir-sur-l-ensemble-du-territoire-national-et"],
-      zemmour:[2,"Supprimer le droit du sol.",PG+"eric-zemmour-supprimer-le-droit-du-sol"]}},
+      melenchon:[-2,"Droit du sol intégral, accès facilité à la nationalité.",PG+"jean-luc-melenchon-garantir-le-droit-du-sol-integral-a-tous-les-enfants-nes-en-france-le-retablir-sur-l-ensemble-du-territoire-national-et"]}},
  ]},
  {id:"eu", name:"Intégration européenne", qs:[
   {id:"ue", s:"rôle de l'Union européenne", text:"Le rôle de l'Union européenne devrait…",
@@ -429,8 +416,7 @@ const T = [
       melenchon:[1,"Souveraineté budgétaire nationale, suspension de certaines règles européennes.",TH+"affaires-etrangeres-defense"],
       attal:[-2,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 39 : « États-Unis d'Europe », convergence des impôts, droit du travail commun, budget et Trésor européens.",ATP],
       glucksmann:[-2,"Augmenter massivement le budget de l'UE, ressources propres.",TH+"economie-budget"],
-      villepin:[-1,"« Pacte de souveraineté européen » entre États volontaires, « Buy European Act », commande publique européenne de défense.",PG+"dominique-de-villepin-conclure-un-pacte-de-souverainete-europeen-pour-creer-un-conseil-de-securite-europeen-avec-les-etats-membres"],
-      zemmour:[2,"Réformer l'article 55 pour que les traités ne priment plus sur les lois ; diviser par deux le budget de la Commission.",PG+"eric-zemmour-reformer-l-article-55-de-la-constitution-pour-que-les-traites-ne-s-imposent-plus-aux-lois"]}},
+      villepin:[-1,"« Pacte de souveraineté européen » entre États volontaires, « Buy European Act », commande publique européenne de défense.",PG+"dominique-de-villepin-conclure-un-pacte-de-souverainete-europeen-pour-creer-un-conseil-de-securite-europeen-avec-les-etats-membres"]}},
  ]},
  {id:"def", name:"Défense", qs:[
   {id:"defeu", s:"défense européenne", text:"La défense française devrait…",
@@ -451,8 +437,7 @@ const T = [
       lisnard:[0,"Restaurer un rapport de force pour négocier, sans affrontement direct.","https://www.elyseescope.com/candidat/david-lisnard/defense-q21-"],
       lepen:[-1,"Pas d'engagement financier au-delà de ceux déjà pris.",TH+"affaires-etrangeres-defense"],
       melenchon:[-1,"Priorité à un cadre diplomatique : cessez-le-feu, retrait russe, négociations.",TH+"affaires-etrangeres-defense"],
-      villepin:[1,"Pérenniser le soutien financier et militaire à l'Ukraine dans un conseil de sécurité européen ; adhésion progressive à l'UE.",PG+"dominique-de-villepin-prendre-l-initiative-dans-le-cadre-du-conseil-de-securite-europeen-de-perenniser-l-effort-de-soutien-financier-et-de"],
-      zemmour:[-1,"Poursuivre les livraisons d'armes françaises et peser pour arrêter la guerre par une négociation entre Russes et Ukrainiens.",PG+"eric-zemmour-mobiliser-l-influence-de-la-france-pour-arreter-la-guerre-en-ukraine-et-aider-a-la-negociation-entre-russes-et-ukrainiens"]}},
+      villepin:[1,"Pérenniser le soutien financier et militaire à l'Ukraine dans un conseil de sécurité européen ; adhésion progressive à l'UE.",PG+"dominique-de-villepin-prendre-l-initiative-dans-le-cadre-du-conseil-de-securite-europeen-de-perenniser-l-effort-de-soutien-financier-et-de"]}},
  ]},
  {id:"nuc", name:"Nucléaire et énergie", qs:[
   {id:"epr", s:"nucléaire", text:"Pour le nucléaire, la France devrait…",
@@ -482,8 +467,7 @@ const T = [
       attal:[1,"Rehausser l'éolien en mer, grandes centrales solaires.",TH+"environnement-energie"],
       philippe:[1,"Nucléaire et renouvelables, sans moratoire.","https://votons-2027.fr/candidats/philippe/programme"],
       lisnard:[-1,"Fin des prix garantis pour les renouvelables, priorité au nucléaire.",TH+"environnement-energie"],
-      lepen:[-2,"Abandonner l'éolien, limiter le solaire.",TH+"environnement-energie"],
-      zemmour:[-1,"Cesser de subventionner les énergies renouvelables intermittentes.",PG+"eric-zemmour-cesser-de-subventionner-les-energies-renouvelables-intermittentes"]}},
+      lepen:[-2,"Abandonner l'éolien, limiter le solaire.",TH+"environnement-energie"]}},
  ]},
  {id:"sec", name:"Justice et sécurité", qs:[
   {id:"penal", s:"réponse à la délinquance", text:"Face à la délinquance, la priorité devrait être…",
@@ -495,8 +479,7 @@ const T = [
       attal:[1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 19 et 25 : excuse de minorité non automatique, peines avec seuils minimaux, fin des aménagements pour multirécidivistes, 3 000 magistrats et greffiers.",ATP],
       glucksmann:[-1,"Police de proximité centrée sur la prévention, moyens contre le narcotrafic.",VS],
       melenchon:[-2,"Police de proximité, démanteler la BAC, interdire LBD et tasers au quotidien.",VS],
-      villepin:[-1,"Sécurité de proximité (polices municipales), brigades contre le narcotrafic, 15 000 places en structures éducatives fermées pour primo-délinquants.",PG+"dominique-de-villepin-creer-une-politique-de-la-securite-de-proximite-en-renforcant-les-polices-municipales-par-des-contrats-locaux"],
-      zemmour:[2,"Peines planchers pour chaque délit et crime, peines cumulables, prison pour tous les acteurs des trafics, même mineurs.",PG+"eric-zemmour-instaurer-des-peines-planchers-c-est-a-dire-un-minimum-de-peine-fixe-par-delit-et-par-crime"]}},
+      villepin:[-1,"Sécurité de proximité (polices municipales), brigades contre le narcotrafic, 15 000 places en structures éducatives fermées pour primo-délinquants.",PG+"dominique-de-villepin-creer-une-politique-de-la-securite-de-proximite-en-renforcant-les-polices-municipales-par-des-contrats-locaux"]}},
  ]},
  {id:"lib", name:"Libertés individuelles", qs:[
   {id:"surv", s:"vidéosurveillance par IA", text:"Reconnaissance faciale et vidéosurveillance par IA dans l'espace public…",
@@ -513,8 +496,7 @@ const T = [
       attal:[-1,"Opposé à la légalisation, après s'être dit ouvert au débat en 2020.",SS],
       lepen:[-1,"Opposée à la légalisation comme à la dépénalisation.",SS],
       philippe:[-2,"Refus de toute dépénalisation ou légalisation ; amende proportionnelle aux revenus pour les consommateurs.",TH+"securite-justice"],
-      retailleau:[-2,"Opposé à la légalisation et à la dépénalisation ; fermeté accrue contre trafiquants et consommateurs.",SS],
-      zemmour:[-2,"Amende de 5 000 € pour les consommateurs de drogue pris en flagrant délit.",PG+"eric-zemmour-infliger-une-amende-de-5-000-euros-aux-consommateurs-de-drogue-pris-en-flagrant-delit"]}},
+      retailleau:[-2,"Opposé à la légalisation et à la dépénalisation ; fermeté accrue contre trafiquants et consommateurs.",SS]}},
   {id:"findevie", s:"aide à mourir", text:"L'aide à mourir, légalisée en 2026, devrait…",
    o:["Devenir un droit inscrit dans la Constitution","Être maintenue telle qu'elle a été votée","Être maintenue, en surveillant les dérives","Être réévaluée, voire soumise à référendum","Être abrogée"],
    p:{melenchon:[2,"Inscrire dans la Constitution le droit de mourir dans la dignité (L'Avenir en commun, nov. 2026).",KO],
@@ -535,8 +517,7 @@ const T = [
    o:["Tout à fait d'accord","Plutôt d'accord","Sans avis tranché","Plutôt pas d'accord","Pas du tout d'accord"],
    p:{retailleau:[2,"Permettre au peuple de « censurer la censure » par référendum.","https://www.publicsenat.fr/actualites/politique/presidentielle-2027-bruno-retailleau-veut-renverser-la-table-avec-une-profonde-reforme-constitutionnelle"],
       lisnard:[2,"Recours au référendum contre les censures du Conseil constitutionnel.","https://lessentieldeleco.fr/9412-david-lisnard-un-programme-de-rupture-pour-la-droite/"],
-      attal:[1,"Après la censure de l'interdiction des réseaux sociaux aux moins de 15 ans, demande que le nouveau texte soit soumis au référendum.","https://www.lagazettefrance.fr/article/reseaux-sociaux-attal-alimente-le-debat-sur-le-referendum"],
-      zemmour:[2,"Permettre au gouvernement de soumettre au référendum, ou de faire adopter aux deux tiers du Parlement, une loi censurée.",PG+"eric-zemmour-permettre-au-gouvernement-de-soumettre-a-referendum-ou-de-faire-adopter-a-la-majorite-des-deux-tiers-du-parlement-une-loi"]}},
+      attal:[1,"Après la censure de l'interdiction des réseaux sociaux aux moins de 15 ans, demande que le nouveau texte soit soumis au référendum.","https://www.lagazettefrance.fr/article/reseaux-sociaux-attal-alimente-le-debat-sur-le-referendum"]}},
   {id:"propor", s:"proportionnelle", text:"Les députés devraient être élus…",
    o:["À la proportionnelle intégrale","Largement à la proportionnelle (par exemple par région)","Avec une petite dose de proportionnelle","Plutôt au scrutin majoritaire actuel","Au scrutin majoritaire : la proportionnelle bloquerait le pays"],
    p:{melenchon:[2,"Introduire la proportionnelle intégrale.",SPI],
@@ -1051,7 +1032,7 @@ function group(){
     ${M.length?`
     <div class="card stack"><h2>Proximité avec chaque candidat</h2>
       ${M.length>1&&top.length?`<p>Ensemble, le groupe est le plus proche de <b>${esc(top[0].c.name)}</b> (${Math.round(top[0].avg)} % en moyenne)${top[1]?`, puis de ${esc(top[1].c.name)} (${Math.round(top[1].avg)} %)`:""}.</p>`:""}
-      <p class="small muted">À droite, la moyenne du groupe. En dessous, le score de chacun ; en orange, le candidat le plus proche de chaque personne ; en gris, moins de ${MIN_COMMON} sujets comparés.</p>
+      <p class="small muted">À droite, la moyenne du groupe. En dessous, le score de chacun ; sur fond bleu, le candidat le plus proche de chaque personne ; en pointillés et en gris clair, un score calculé sur moins de ${MIN_COMMON} sujets, donc peu fiable.</p>
       <div>${order.map(({c,avg})=>`<div class="gcand"><span class="rname">${esc(lastName(c))}</span><span class="gavg">${Math.round(avg)} %</span>
         <div class="gpills">${M.map(m=>{const r=sc[m.id].find(x=>x.c.id===c.id);const top=ranked(m.hist,m.prio)[0].c.id===c.id;
           return `<span class="${top?"top":""}${r.n<MIN_COMMON?" lowc":""}">${esc(nm(m))}${m.id===G.uid?" (vous)":""} · ${r.pct==null?"–":r.pct+" %"}</span>`}).join("")}</div></div>`).join("")}</div></div>
@@ -1118,7 +1099,7 @@ function cmp(){
 function method(){
   app.innerHTML=`<div class="stack" style="gap:16px">${topBack()}<div class="card stack method fade" style="gap:20px"><span class="eyebrow">Données au ${UPDATED}</span><h2>Méthode et sources</h2>
     <ul>
-      <li><b>Candidats.</b> Règle : les dix premiers de la moyenne des sondages de <a href="https://votons-2027.fr/sondages" target="_blank" rel="noopener">Votons</a> (12 décembre 2026), à condition d'être candidat déclaré et d'avoir un programme documenté (par Poligraph, Votons ou le site du candidat). Cela donne neuf candidats, de Marine Le Pen (31,8 %) à Dominique de Villepin (1,9 %). Teddy Riner (2,3 %) n'est pas inclus : il n'a fait que des déclarations générales. Marine Tondelier s'est retirée le 13 décembre 2026, après le vote des adhérents des Écologistes en faveur d'un soutien à Jean-Luc Mélenchon. La liste officielle sera arrêtée par le Conseil constitutionnel après les parrainages.</li>
+      <li><b>Candidats.</b> Règle : les dix premiers de la moyenne des sondages de <a href="https://votons-2027.fr/sondages" target="_blank" rel="noopener">Votons</a> (12 décembre 2026), à condition d'être candidat déclaré et d'avoir un programme documenté (par Poligraph, Votons ou le site du candidat). Exceptions : Éric Zemmour (3,2 %) remplit ces critères mais n'est pas inclus, par choix de l'auteur de la boussole ; Teddy Riner (2,3 %) n'est pas inclus car il n'a fait que des déclarations générales. Cela donne huit candidats, de Marine Le Pen (31,8 %) à Dominique de Villepin (1,9 %). Marine Tondelier s'est retirée le 13 décembre 2026, après le vote des adhérents des Écologistes en faveur d'un soutien à Jean-Luc Mélenchon. La liste officielle sera arrêtée par le Conseil constitutionnel après les parrainages.</li>
       <li><b>Positions.</b> En priorité les mesures recensées par <a href="https://poligraph.fr/elections/presidentielle-2027/candidats" target="_blank" rel="noopener">Poligraph</a> et <a href="https://votons-2027.fr/themes/securite" target="_blank" rel="noopener">Votons</a>, qui renvoient aux programmes et sites de campagne. À défaut, articles de presse. Chaque position est liée à sa source. Les thèmes Éducation et Innovation, recherche et IA ont été ajoutés le 12 décembre 2026.</li>
       <li><b>Parcours adaptatif.</b> ${CORE} questions puis vos cinq priorités. Le parcours aborde d'abord chacun des ${T.length} thèmes une fois (${esc(T.map(t=>t.name.toLowerCase()).join(", "))}), puis complète avec d'autres questions. Si des thèmes sont ajoutés après votre passage, la boussole vous propose leurs questions sur la page de résultats. À chaque étape, il choisit la question où les candidats les plus proches de vos réponses divergent le plus. Tous les candidats ne se sont pas prononcés sur tout : une question sans position documentée pour un candidat est simplement ignorée dans son score.</li>
       <li><b>Score.</b> Accord de 100 % pour une réponse identique à la position du candidat, 0 % pour l'extrême opposé. Deux options cochées donnent une réponse intermédiaire. « Je ne sais pas, ou aucune réponse ne me convient » ne compte pas dans le score. Vos cinq priorités comptent double. Pour éviter qu'un candidat peu documenté soit surclassé, chaque score est légèrement ramené vers 50 % (comme si deux réponses neutres s'y ajoutaient) ; l'indice de fiabilité dépend du nombre de sujets comparés. Si les deux premiers sont à 8 points ou moins, la boussole propose jusqu'à cinq questions de départage, choisies là où ces deux candidats divergent. Les commentaires ne changent pas le score : ils figurent dans votre récapitulatif. Sous ${MIN_COMMON} sujets en commun, le résultat est signalé comme peu fiable. Pour chaque candidat, la boussole indique sur combien de vos réponses il a pu être comparé, ainsi que les sujets où vous êtes le plus d'accord et le plus en désaccord.</li>
