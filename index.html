@@ -629,7 +629,7 @@ const nextQuestion=()=>QBY[missingCore()[0]];
 function groupLink(){
   if(!G.code) return "";
   const n=G.members.length;
-  return `<button class="btn ghost" id="grp">Voir le groupe${n?` (${n} profil${n>1?"s":""})`:""}</button>${G.loaded&&!G.mine&&n?'<button class="linkbtn small" id="grpre">Déjà répondu sur un autre appareil ?</button>':""}`;
+  return `<button class="btn ghost" id="grp">Voir le groupe${n?` (${n} profil${n>1?"s":""})`:""}</button>`;
 }
 
 function intro(){
@@ -663,8 +663,7 @@ function intro(){
   $("m").onclick=()=>{S.view="method";render()};
   bindGrp();
 }
-function bindGrp(){const b=$("grp"); if(b) b.onclick=()=>{S.view="group";render()};
-  const r=$("grpre"); if(r) r.onclick=()=>{S.view="group";render();const d=app.querySelector("details.card");if(d){d.open=true;d.scrollIntoView({block:"start"})}}}
+function bindGrp(){const b=$("grp"); if(b) b.onclick=()=>{S.view="group";render()}}
 
 function question(){
   const miss=missingCore(), i=CORE-miss.length, extra=prioOk();
@@ -839,10 +838,7 @@ function shareBox(){
   const msg=`<p class="small muted" id="smsg">${esc(G.saveMsg)}</p>`;
   if(G.mine) return `<p class="small">Votre profil est partagé avec le groupe sous le nom <b>${esc(G.mine.label)}</b>. Envoyez ce lien à vos proches :</p>
     ${linkBox()}
-    <div class="row"><button class="btn" id="grp2">Voir le groupe</button><button class="linkbtn" id="unshare">Retirer mon profil du groupe</button></div>${msg}
-    <details class="small"><summary>Retrouver mon profil sur un autre appareil</summary>
-      <div class="stack" style="gap:8px;margin-top:8px"><span class="muted">Sur un autre téléphone, un ordinateur ou depuis l'icône de l'écran d'accueil (qui a sa propre mémoire), ouvrez le lien du groupe, touchez « Voir le groupe » puis « J'ai déjà répondu sur un autre appareil », et collez ce code. Gardez-le pour vous : il permet de modifier votre profil.</span>
-        <div class="row"><code id="mycode">${esc(G.uid+"."+G.secret)}</code><button class="btn ghost" id="codecopy">Copier le code</button></div></div></details>`;
+    <div class="row"><button class="btn" id="grp2">Voir le groupe</button><button class="linkbtn" id="unshare">Retirer mon profil du groupe</button></div>${msg}`;
   return `<p class="small">Partagez votre profil avec le groupe. Les personnes qui ont le lien verront vos réponses, vos commentaires et vos résultats.</p>
     <label class="stack" style="gap:6px"><span class="small">Prénom affiché dans le groupe</span>
       <input id="label" maxlength="40" autocomplete="given-name" value="${esc(G.pendingLabel||"")}"></label>
@@ -959,9 +955,6 @@ function results(){
 function refreshShareBox(){const b=$("sharebox"); if(b&&S.view==="results"){b.innerHTML=shareBox();bindShare()}}
 function bindShare(){
   bindLinkBox();
-  const cc=$("codecopy"); if(cc) cc.onclick=()=>{const t=G.uid+"."+G.secret;
-    const fb=()=>{const r=document.createRange();r.selectNodeContents($("mycode"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);cc.textContent="Sélectionné"};
-    try{navigator.clipboard.writeText(t).then(()=>{cc.textContent="Copié"},fb)}catch(e){fb()}};
   const mk=$("mkgroup"); if(mk) mk.onclick=()=>{G.code="g-"+rnd(10); history.replaceState(null,"","#"+G.code); G.members=[]; G.loaded=true; refreshShareBox()};
   const g=$("grp2"); if(g) g.onclick=()=>{S.view="group";render()};
   const s=$("share"); if(s) s.onclick=()=>{const l=$("label").value.trim(); if(!l){$("smsg").textContent="Indiquez un prénom pour que le groupe vous reconnaisse.";return} saveProfile(l)};
@@ -999,15 +992,6 @@ async function saveProfile(label){
       : "L'enregistrement a échoué"+(e.message&&e.message!=="erreur"?" : "+e.message:". Réessayez dans un instant."); }
   refreshShareBox();
 }
-async function restoreProfile(){
-  const m=/^([a-z0-9]{8,40})[.\s]+([a-z0-9]{16,64})$/.exec(($("rcode").value||"").trim().toLowerCase());
-  const say=t=>{G.restoreMsg=t;const e=$("rmsg");if(e)e.textContent=t};
-  if(!m) return say("Ce code n'est pas valide. Copiez-le en entier, point compris.");
-  if(!G.members.some(x=>x.id===m[1])) return say("Ce code ne correspond à aucun profil de ce groupe. Vérifiez que vous avez ouvert le lien du bon groupe.");
-  G.uid=m[1]; G.secret=m[2]; try{localStorage.setItem("boussole2027me",JSON.stringify({id:G.uid,secret:G.secret}))}catch(e){}
-  S.hist=[]; S.prio=null; S.ahead=[]; G.restoreMsg=""; say("Chargement…");
-  await loadGroup(); save(); S.view=done()?"results":"intro"; render(); window.scrollTo(0,0);
-}
 async function removeProfile(){
   try{ await api("DELETE",{g:G.code,id:G.uid,secret:G.secret}); G.mine=null; G.members=G.members.filter(m=>m.id!==G.uid); G.saveMsg="Votre profil a été retiré du groupe."; }
   catch(e){ G.saveMsg="Le retrait a échoué. Réessayez dans un instant."; }
@@ -1023,13 +1007,7 @@ function group(){
       <div class="card stack" style="gap:12px"><h2>Résultats du groupe</h2>
         <p>${!G.loaded?"Chargement du groupe…":n?`${n} personne${n>1?"s ont":" a"} déjà partagé ${n>1?"leurs":"ses"} résultats.`:"Personne n'a encore partagé ses résultats."}</p>
         <p class="small muted">Les réponses et les résultats des autres s'affichent une fois que vous avez ${ok?"partagé votre profil avec le groupe":"terminé le questionnaire et partagé votre profil"}. Comme ça, personne ne répond en ayant vu les réponses des autres.</p>
-        <div class="row"><button class="btn accent" id="unlock">${ok?"Partager mes résultats":S.hist.length?"Reprendre le questionnaire":"Commencer le questionnaire"}</button></div></div>
-      <details class="card stack" style="gap:10px" ${G.restoreMsg?"open":""}><summary><b>J'ai déjà répondu sur un autre appareil</b></summary>
-        <p class="small muted">Chaque appareil (et l'icône de l'écran d'accueil) garde ses propres réponses. Sur l'appareil où vous avez répondu, ouvrez vos résultats, puis « Retrouver mon profil sur un autre appareil » sous le lien du groupe, copiez le code et collez-le ici.</p>
-        <input id="rcode" placeholder="Code personnel" autocomplete="off" autocapitalize="none" spellcheck="false">
-        <div class="row"><button class="btn" id="restore">Retrouver mon profil</button></div>
-        <p class="small" id="rmsg">${esc(G.restoreMsg||"")}</p></details></div>`;
-    $("restore").onclick=restoreProfile;
+        <div class="row"><button class="btn accent" id="unlock">${ok?"Partager mes résultats":S.hist.length?"Reprendre le questionnaire":"Commencer le questionnaire"}</button></div></div></div>`;
     $("unlock").onclick=()=>{ if(ok){S.view="results";render();const el=$("proches");if(el)el.scrollIntoView({block:"start"})} else {S.view="q";render()} };
     bindTopBack(); return;
   }
