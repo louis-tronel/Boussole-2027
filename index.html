@@ -199,6 +199,12 @@ select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--
 .settled.fade,.settled .fade{animation:none}
 .adjust .hint{min-height:1.2em}
 .refine{border-color:var(--brass)}
+.qhead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.ibtn{flex:none;width:36px;height:36px;margin-top:2px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);background:var(--paper);font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:1.1rem;line-height:1}
+.ibtn[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink)}
+.info{background:var(--accent-soft);border-radius:12px;padding:12px 14px;line-height:1.55}
+.info b{display:block;margin-bottom:2px}
+.sharecta{border:2px solid var(--accent);background:var(--accent-soft)}
 .linkbox code{font-size:.85rem;word-break:break-all;flex:1 1 200px;min-width:0}
 </style>
 </head>
@@ -524,6 +530,39 @@ const T = [
       retailleau:[-2,"Opposé à la proportionnelle, qu'il juge susceptible de paralyser le pays.",SPI]}}
  ]},
 ];
+// Pour comprendre : contexte neutre de chaque question (bouton « i »). Faits vérifiés le 13 décembre 2026.
+const INFO = {
+ age:"Aujourd'hui, l'âge légal de départ est de 62 ans et 9 mois : la réforme de 2023, qui le portait progressivement à 64 ans, est suspendue jusqu'en janvier 2028. Le « taux plein » est la pension sans décote, obtenue avec assez de trimestres cotisés. Les options vont d'un retour à 60 ans à un âge de 65 ans ou plus ; l'option du milieu supprime l'âge fixe et fait dépendre la pension de la seule durée cotisée.",
+ capi:"Le système actuel fonctionne surtout par « répartition » : les cotisations des actifs d'aujourd'hui paient les pensions des retraités d'aujourd'hui. La « capitalisation » consiste à épargner pour sa propre retraite, l'argent étant placé (actions, obligations) ; elle existe déjà en complément, par exemple avec le plan d'épargne retraite (PER). La question porte sur la place à lui donner.",
+ smic:"Le Smic est le salaire minimum : un peu moins de 1 480 € net par mois pour un temps plein depuis juin 2026. La CSG et les cotisations sont des prélèvements sur le salaire brut ; les réduire augmente le salaire net sans que l'employeur paie plus. Les heures supplémentaires « exonérées » ne supportent ni cotisations ni impôt.",
+ isf:"L'impôt de solidarité sur la fortune (ISF) taxait le patrimoine des plus aisés ; il a été remplacé en 2018 par l'impôt sur la fortune immobilière (IFI), qui ne porte plus que sur l'immobilier. La « taxe Zucman », très débattue, propose un impôt minimal de 2 % sur les patrimoines de plus de 100 millions d'euros.",
+ succ:"Les droits de succession sont l'impôt payé sur un héritage. En ligne directe, chaque enfant peut recevoir environ 100 000 € de chacun de ses parents sans payer d'impôt, puis le taux augmente avec le montant. Les donations faites de son vivant bénéficient d'abattements qui se renouvellent tous les 15 ans.",
+ dep:"La dette publique française dépasse 110 % de la richesse produite en un an (PIB), et l'État dépense chaque année plus qu'il ne perçoit (déficit). Pour la réduire, on peut baisser les dépenses, augmenter les recettes (impôts), ou combiner les deux. Certains estiment au contraire qu'il faut d'abord investir.",
+ eff:"La fonction publique compte environ 5,7 millions d'agents (État, collectivités locales, hôpitaux). Les fonctions « régaliennes » sont celles de l'État souverain : police, justice, armée, diplomatie. La question porte sur le nombre d'agents, pas sur leur rémunération.",
+ prod:"Les « impôts de production » sont payés par les entreprises quel que soit leur bénéfice (par exemple la CFE ou la CVAE, sur les locaux et la valeur ajoutée) ; ils sont plus élevés en France que chez la plupart des voisins européens. « Conditionner les aides » signifie exiger des contreparties (emplois, climat) aux aides publiques ; un « pôle public » est un ensemble d'entreprises contrôlées par l'État.",
+ loyers:"L'« encadrement des loyers » fixe un plafond au loyer, quartier par quartier. Il est expérimenté dans environ 70 communes volontaires (Paris, Lille, Lyon, Bordeaux, Montpellier…) et vient d'être prolongé jusqu'en novembre 2028. Les « zones tendues » sont les villes où la demande de logements dépasse largement l'offre.",
+ medecins:"Un « désert médical » est un territoire où l'on manque de médecins. Aujourd'hui, un médecin libéral s'installe où il veut. La « régulation » consisterait à limiter les installations dans les zones déjà bien dotées ; les « incitations » sont des aides financières pour attirer les médecins là où ils manquent.",
+ flux:"L'immigration « légale » désigne les étrangers qui reçoivent un titre de séjour : environ 340 000 premiers titres en 2024, principalement pour études, famille, travail ou protection (asile). Des « quotas » seraient des plafonds annuels votés par le Parlement. La question ne porte pas sur l'immigration irrégulière.",
+ regul:"Une « régularisation » donne un titre de séjour à une personne en situation irrégulière (« sans papiers »). Elle se fait aujourd'hui au cas par cas, par les préfets, selon des critères comme le travail ou l'ancienneté en France.",
+ sol:"Le « droit du sol » : un enfant né en France de parents étrangers devient français à sa majorité s'il y a vécu au moins cinq ans depuis ses 11 ans, ou plus tôt sur demande. Il n'est donc pas automatique à la naissance. Des règles plus strictes s'appliquent déjà à Mayotte.",
+ ue:"L'Union européenne décide dans plusieurs domaines (marché unique, commerce, concurrence, agriculture), et ses règles s'imposent au droit national. Une « Europe des nations » redonnerait l'essentiel des décisions aux États ; le « fédéralisme » transférerait au contraire plus de pouvoirs et de budget à l'échelon européen.",
+ defeu:"La France a la seule armée dotée de l'arme nucléaire de l'Union européenne. Elle fait partie de l'OTAN, l'alliance militaire avec les États-Unis, dont elle a réintégré le commandement intégré en 2009. Une « défense européenne » signifierait des moyens, des achats et des décisions en commun entre pays européens.",
+ ukr:"Depuis l'invasion russe de février 2022, la France fournit à l'Ukraine une aide militaire (armes, munitions, formation), financière et humanitaire. Les options vont d'une aide renforcée à un arrêt de l'aide militaire. Les « avoirs russes gelés » sont des fonds russes bloqués en Europe depuis la guerre.",
+ epr:"La France compte 57 réacteurs nucléaires, mis en service pour la plupart dans les années 1980, qui produisent environ deux tiers de son électricité. L'EPR2 est le nouveau modèle de réacteur. Six ont été lancés en décembre 2026 et huit autres décidés, soit quatorze, pour un premier démarrage vers 2038. Le but est de remplacer peu à peu les centrales vieillissantes et de produire plus d'électricité sans CO2, alors que la demande augmentera avec les voitures électriques, le chauffage et l'industrie.",
+ elec:"En Europe, le prix de gros de l'électricité est fixé sur un marché commun, souvent influencé par le coût des centrales au gaz. Depuis 2026, l'ancien dispositif qui garantissait un prix bas pour une partie du nucléaire (l'« ARENH ») est remplacé par une taxe sur les revenus d'EDF quand les prix sont élevés. Les « tarifs régulés » sont fixés par les pouvoirs publics, pas par le marché.",
+ enr:"L'éolien et le solaire produisent une électricité sans CO2 mais variable selon le vent et le soleil. Leur développement est soutenu par des « tarifs garantis » : l'État assure aux producteurs un prix de vente sur de longues durées. Le débat porte sur la place à leur donner à côté du nucléaire.",
+ penal:"Les « peines planchers » sont des peines minimales obligatoires pour certains délits ; elles ont existé de 2007 à 2014. La majorité pénale est fixée à 18 ans : avant cet âge, l'« excuse de minorité » réduit les peines encourues. La « police de proximité » désigne des policiers affectés durablement à un quartier.",
+ surv:"La « vidéosurveillance algorithmique » utilise des logiciels pour repérer automatiquement des situations à risque (mouvements de foule, objets abandonnés) sur les images des caméras ; elle est expérimentée depuis les Jeux olympiques de 2024. La « reconnaissance faciale », qui identifie les personnes, reste interdite dans l'espace public en France.",
+ cannabis:"Le cannabis est interdit en France ; depuis 2020, un consommateur peut recevoir une amende forfaitaire de 200 €. « Dépénaliser » supprimerait les sanctions pénales pour la consommation personnelle ; « légaliser » autoriserait une vente encadrée par l'État, comme au Canada.",
+ findevie:"La loi de 2026 sur l'aide à mourir permet, sous des conditions strictes (être majeur, atteint d'une maladie grave et incurable en phase avancée, avec un avis médical), à une personne qui le demande de recevoir ou de s'administrer une substance létale. Les options vont de son inscription dans la Constitution à son abrogation.",
+ ric:"Aujourd'hui, le « référendum d'initiative partagée » (RIP) exige le soutien d'un cinquième des parlementaires (185) puis d'un dixième des électeurs, soit environ 4,8 millions de signatures : il n'a jamais abouti. Un « référendum d'initiative citoyenne » (RIC) pourrait être lancé par les seuls citoyens, avec un nombre de signatures à définir.",
+ cc:"Le Conseil constitutionnel vérifie que les lois respectent la Constitution et peut les « censurer », c'est-à-dire les annuler en tout ou partie. Certains proposent de permettre au peuple de passer outre cette décision par référendum ; d'autres y voient une remise en cause de la protection des droits fondamentaux.",
+ propor:"Les 577 députés sont élus au « scrutin majoritaire » à deux tours, un par circonscription : le candidat arrivé en tête l'emporte, ce qui favorise les grands partis. À la « proportionnelle », chaque liste obtient un nombre de sièges proportionnel à ses voix, ce qui représente mieux chaque parti mais rend les majorités plus difficiles à former.",
+ choixecole:"La « carte scolaire » affecte chaque élève au collège ou au lycée public de son secteur. Les écoles privées « sous contrat », surtout catholiques, accueillent environ un élève sur six ; l'État paie leurs enseignants. Un « chèque-éducation » donnerait à chaque famille un financement public utilisable dans l'école de son choix, publique ou privée.",
+ niveau:"Les évaluations nationales et internationales montrent une baisse du niveau des élèves, notamment en mathématiques. Les « groupes de niveau » regroupent les élèves selon leurs résultats dans certaines matières. Le brevet est l'examen de fin de collège ; certains veulent en faire une condition pour entrer au lycée.",
+ ia:"L'intelligence artificielle (IA) désigne des logiciels capables de rédiger, d'analyser ou de décider à partir de données. Une IA « souveraine » reposerait sur des capacités de calcul et des entreprises françaises ou européennes. L'Union européenne encadre déjà certains usages avec un règlement de 2024 (l'« AI Act »). Les centres de données consomment beaucoup d'électricité.",
+ rech:"La recherche publique est financée par des crédits « récurrents » versés chaque année aux laboratoires et par des « appels à projets », où les chercheurs sont mis en concurrence sur des projets précis. Le « crédit d'impôt recherche » (CIR), qui rembourse aux entreprises une partie de leurs dépenses de recherche, coûte plus de 7 milliards d'euros par an.",
+};
 const CORE = 21, NQ = CORE + 1, MAX_REFINE = 5; // 21 questions (18 thèmes + 3) + les priorités, puis jusqu'à 5 questions de départage
 const VALS = [2,1,0,-1,-2], LET = ["A","B","C","D","E"];
 const MIN_COMMON = 4, PRIO_W = 2, NPRIO = 5, PRIOR_K = 2; // NPRIO : nombre de thèmes prioritaires (les profils plus anciens en ont 3, toujours acceptés) ; // PRIOR_K : poids d'un avis « neutre » (50 %) ajouté à chaque score
@@ -624,7 +663,7 @@ function intro(){
     <div class="row"><button class="linkbtn" id="fiches">Positions des candidats</button><button class="linkbtn" id="m">Méthode et sources</button></div></div>`;
   $("fiches").onclick=()=>{S.view="cand";render()};
   $("go").onclick=()=>{S.view=done()?"results":"q";render()};
-  if(started) $("reset").onclick=()=>{S.hist=[];S.prio=null;save();S.view="q";render()};
+  if(started) $("reset").onclick=()=>{S.hist=[];S.prio=null;S.ahead=[];S.prioDraft=null;save();S.view="q";render()};
   $("m").onclick=()=>{S.view="method";render()};
   bindGrp();
 }
@@ -633,16 +672,21 @@ function bindGrp(){const b=$("grp"); if(b) b.onclick=()=>{S.view="group";render(
 function question(){
   const i=S.hist.length, extra=i>=CORE;
   if(extra&&!untouched().length){ if(prioOk()){S.view="results";render();if(G.mine)saveProfile(G.mine.label);return} S.view="prio";return render()}
-  const q=nextQuestion();
+  // Si l'on est revenu en arrière, on repropose d'abord les questions déjà vues, avec la réponse qu'on y avait donnée.
+  S.ahead=(S.ahead||[]).filter(a=>QBY[a.qid]&&!S.hist.some(h=>h.qid===a.qid));
+  const top=S.ahead[S.ahead.length-1];
+  const q=top?QBY[top.qid]:nextQuestion();
+  if(top&&S.shown!==q.id){S.sel=[...top.sel];S.note=top.note||""}
   const why = extra?"Question sur un thème ajouté depuis votre passage."
     : i===0?"Première question : celle qui sépare le plus nettement les candidats."
     : i<3?"Choisie parmi les sujets restants pour situer vos grandes orientations."
     : "Choisie pour départager les candidats les plus proches de vos réponses jusqu'ici.";
   askView(q,{counter:extra?"Nouvelle question":`Question ${i+1} sur ${NQ}`,step:extra?null:i,why,backLabel:extra?"Mes résultats":(i===0?"Accueil":"Précédente"),
-    onCommit:(picks,note,none)=>{S.hist.push(none?{qid:q.id,picks,note,none:true}:{qid:q.id,picks,note});save();render()},
-    onBack:()=>{ if(extra){S.sel=[];S.note="";S.view="results";return render()}
-      if(i===0){S.view="intro";S.sel=[];S.note="";return render()}
-      const h=S.hist.pop(); S.sel=h.none?[5]:h.picks; S.note=h.note||""; save(); render(); }});
+    onCommit:(picks,note,none)=>{S.ahead=(S.ahead||[]).filter(a=>a.qid!==q.id);S.hist.push(none?{qid:q.id,picks,note,none:true}:{qid:q.id,picks,note});save();render()},
+    onBack:()=>{ const keep=()=>{const t=$("note");S.ahead=[...(S.ahead||[]).filter(a=>a.qid!==q.id),{qid:q.id,sel:[...S.sel],note:t?t.value:S.note}]};
+      if(extra){S.sel=[];S.note="";S.view="results";return render()}
+      if(i===0){keep();S.view="intro";S.sel=[];S.note="";return render()}
+      keep(); const h=S.hist.pop(); S.ahead.push({qid:h.qid,sel:h.none?[5]:[...h.picks],note:h.note||""}); S.shown=null; save(); render(); }});
 }
 // Modifier une réponse depuis les résultats.
 function edit(){
@@ -678,7 +722,8 @@ function askView(q,o){
       ${seg}</div>
     <div class="card stack ${fresh?"fade":""}" style="gap:18px">
     <span><span class="pill">${esc(q.theme.name)}</span></span>
-    <p class="qtext" id="qt">${esc(q.text)}</p>
+    <div class="qhead"><p class="qtext" id="qt">${esc(q.text)}</p>${INFO[q.id]?`<button class="ibtn" id="ib" aria-expanded="${!!S.infoOpen}" aria-controls="infobox" title="Pour comprendre la question">i</button>`:""}</div>
+    ${INFO[q.id]?`<div class="info small" id="infobox" ${S.infoOpen?"":"hidden"}><b>Pour comprendre</b>${esc(INFO[q.id])}</div>`:""}
     <p class="why">${esc(o.why)}</p>
     ${o.step===0?`<div class="tip small"><span><b>Entre deux avis ?</b> Cochez deux options : la boussole retient la position intermédiaire.</span>
       <span><b>Envie de préciser ?</b> Touchez « Ajouter une nuance », sous les réponses. Elle apparaîtra dans votre récapitulatif et dans le groupe.</span></div>`:""}
@@ -703,6 +748,7 @@ function askView(q,o){
   const commit=(picks,none=false)=>{const n=note();S.sel=[];S.note="";o.onCommit(picks,n,none)};
   $("ok").onclick=()=>S.sel.includes(5)?commit([],true):commit([...S.sel].sort());
   $("back").onclick=o.onBack;
+  const ib=$("ib"); if(ib) ib.onclick=()=>{const box=$("infobox"),open=box.hidden;box.hidden=!open;ib.setAttribute("aria-expanded",open)};
   S.keys={toggle,ok:()=>{if(S.sel.length)$("ok").click()}};
 }
 addEventListener("keydown",e=>{
@@ -714,6 +760,7 @@ addEventListener("keydown",e=>{
 });
 
 function prio(){
+  if(!S.prio&&S.prioDraft){S.prio=S.prioDraft;S.prioDraft=null}
   const sel=S.prio||[];
   app.innerHTML=`<div class="stack" style="gap:18px">
     <div class="stack" style="gap:10px">
@@ -733,7 +780,7 @@ function prio(){
   });
   $("ok").onclick=()=>{S.prioBack=null;S.view="results";render(); if(G.mine) saveProfile(G.mine.label)};
   $("back").onclick=()=>{ if(S.prioBack==="results"&&prioOk()){S.prioBack=null;S.view="results";return render()}
-    S.prioBack=null; const h=S.hist.pop();S.sel=h.none?[5]:h.picks;S.note=h.note||"";S.prio=null;save();S.view="q";render()};
+    S.prioBack=null; const h=S.hist.pop();S.ahead=[...(S.ahead||[]).filter(a=>a.qid!==h.qid),{qid:h.qid,sel:h.none?[5]:[...h.picks],note:h.note||""}];S.prioDraft=S.prio;S.prio=null;S.shown=null;save();S.view="q";render()};
 }
 
 const ansText=(h,q=QBY[h.qid])=>h.picks&&h.picks.length?h.picks.map(i=>LET[i]+". "+q.o[i]).join(" + "):"Je ne sais pas, ou aucune réponse ne convient";
@@ -811,6 +858,7 @@ function results(){
   const prioNames=(S.prio||[]).map(themeName);
   const W=R[0], RQ=refineCandidates(R), MORE=moreCount(), UT=untouched();
   const CH=changes(); if(!CH||!CH.length) saveSeen();
+  const shareCard=`<div class="card stack ${G.mine?"":"sharecta"}" id="proches"><h2>${G.mine?"Comparer avec vos proches":G.code?"Partagez votre profil avec le groupe":"Comparez avec vos proches"}</h2><div class="stack" id="sharebox" style="gap:12px">${shareBox()}</div></div>`;
   app.innerHTML=`<div class="stack fade" style="gap:28px">
     <div class="stack" style="gap:14px"><span class="eyebrow">Vos résultats</span>
       <nav class="topnav" aria-label="Raccourcis">
@@ -830,6 +878,7 @@ function results(){
       <span class="small muted">Positions mises à jour (données au ${UPDATED}) sur les questions auxquelles vous avez répondu. Vos scores en tiennent déjà compte.</span>
       <ul class="chg small">${CH.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${CH.length>10?`<span class="small muted">… et ${CH.length-10} autre${CH.length-10>1?"s":""} changement${CH.length-10>1?"s":""}.</span>`:""}
       <div><button class="btn ghost" id="ackchg">Compris</button></div></div>`:""}
+    ${G.mine?"":shareCard}
     ${MORE>0?`<div class="card refine"><div class="stack" style="gap:4px"><b>Nouvelles questions disponibles</b><span class="small muted">${MORE} question${MORE>1?"s":""} de plus${UT.length?` sur des thèmes ajoutés depuis votre passage : ${esc(UT.map(t=>t.name).join(", "))}`:""}.</span></div><button class="btn accent" id="more">Compléter</button></div>`:""}
     ${RQ.length&&!MORE?`<div class="card refine"><div class="stack" style="gap:4px"><b>Résultat serré entre ${esc(R[0].c.name)} et ${esc(R[1].c.name)}</b><span class="small muted">${RQ.length} question${RQ.length>1?"s":""} de plus, choisie${RQ.length>1?"s":""} pour les départager.</span></div><button class="btn accent" id="refine">Affiner</button></div>`:""}
     <div class="row"><button class="btn ghost" id="shareres">Partager mon résultat</button><span class="small muted" id="shmsg"></span></div>
@@ -851,7 +900,7 @@ function results(){
           <span class="small muted">Vous : ${esc(ansText(h))}</span>${h.note?`<span class="small note">Votre nuance : « ${esc(h.note)} »</span>`:""}</div>`}).join("")}</div></details>`}).join("")}</div>
     <div class="card stack" style="gap:12px"><h2>Explorer les positions</h2><p class="small muted">Toutes les positions d'un candidat, ou deux candidats côte à côte, avec vos propres réponses.</p>
       <div class="row"><button class="btn ghost" id="fiches">Fiches des candidats</button><button class="btn ghost" id="cmpbtn">Comparer deux candidats</button></div></div>
-    <div class="card stack" id="proches"><h2>Comparer avec vos proches</h2><div class="stack" id="sharebox" style="gap:12px">${shareBox()}</div></div>
+    ${G.mine?shareCard:""}
     <div class="stack" id="recap"><h2>Votre récapitulatif</h2>
       <p class="small muted">Touchez « Modifier » pour changer une réponse : le résultat est recalculé aussitôt.</p>
       <div class="recap">${S.hist.map(h=>{const q=QBY[h.qid];return `<div class="recap-row"><div style="min-width:0"><span class="muted small">${esc(q.theme.name)} · ${esc(q.text)}</span><br>${esc(ansText(h))}${h.note?`<br><span class="muted">« ${esc(h.note)} »</span>`:""}</div><button class="linkbtn" data-edit="${esc(h.qid)}">Modifier</button></div>`}).join("")}
@@ -875,7 +924,7 @@ function results(){
     "\n\nProximité : "+R.filter(r=>r.n>=MIN_COMMON).map(r=>r.c.name+" "+r.pct+" %").join(", ");
   $("copy").onclick=()=>{const fb=()=>{$("recaptxt").hidden=false;$("recaptxt").value=txt;$("recaptxt").select();$("cmsg").textContent="Sélectionné : copiez avec Ctrl+C ou appui long."};
     try{navigator.clipboard.writeText(txt).then(()=>$("cmsg").textContent="Copié.",fb)}catch(e){fb()}};
-  $("redo").onclick=()=>{S.hist=[];S.prio=null;save();S.view="q";render()};
+  $("redo").onclick=()=>{S.hist=[];S.prio=null;S.ahead=[];S.prioDraft=null;save();S.view="q";render()};
   $("m").onclick=()=>{S.view="method";render()};
   app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{S.editQ=b.dataset.edit;S.shown=null;S.view="edit";render()});
   $("editprio").onclick=()=>{S.view="prio";S.prioBack="results";render()};
