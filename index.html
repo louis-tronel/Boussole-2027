@@ -842,8 +842,7 @@ function shareBox(){
   return `<p class="small">Partagez votre profil avec le groupe. Les personnes qui ont le lien verront vos réponses, vos commentaires et vos résultats.</p>
     <label class="stack" style="gap:6px"><span class="small">Prénom affiché dans le groupe</span>
       <input id="label" maxlength="40" autocomplete="given-name" value="${esc(G.pendingLabel||"")}"></label>
-    <div class="row"><button class="btn accent" id="share">Partager avec le groupe</button></div>
-    <p class="small muted">Les résultats des autres s'affichent une fois les vôtres partagés.</p>${msg}`;
+    <div class="row"><button class="btn accent" id="share">Partager avec le groupe</button><button class="linkbtn" id="grp2">Voir le groupe sans partager</button></div>${msg}`;
 }
 
 function results(){
@@ -1000,17 +999,6 @@ async function removeProfile(){
 
 function group(){
   const M=G.members.filter(m=>Array.isArray(m.hist)&&Array.isArray(m.prio));
-  // Les résultats du groupe se débloquent une fois son propre profil partagé.
-  if(G.code&&!G.mine){
-    const n=M.length, ok=done();
-    app.innerHTML=`<div class="stack fade" style="gap:28px">${topBack()}
-      <div class="card stack" style="gap:12px"><h2>Résultats du groupe</h2>
-        <p>${!G.loaded?"Chargement du groupe…":n?`${n} personne${n>1?"s ont":" a"} déjà partagé ${n>1?"leurs":"ses"} résultats.`:"Personne n'a encore partagé ses résultats."}</p>
-        <p class="small muted">Les réponses et les résultats des autres s'affichent une fois que vous avez ${ok?"partagé votre profil avec le groupe":"terminé le questionnaire et partagé votre profil"}. Comme ça, personne ne répond en ayant vu les réponses des autres.</p>
-        <div class="row"><button class="btn accent" id="unlock">${ok?"Partager mes résultats":S.hist.length?"Reprendre le questionnaire":"Commencer le questionnaire"}</button></div></div></div>`;
-    $("unlock").onclick=()=>{ if(ok){S.view="results";render();const el=$("proches");if(el)el.scrollIntoView({block:"start"})} else {S.view="q";render()} };
-    bindTopBack(); return;
-  }
   const nm=m=>m.label||"Quelqu'un";
   const sc={}; M.forEach(m=>sc[m.id]=scoresFor(m.hist,m.prio));
   const order=C.map(c=>({c,avg:M.length?M.reduce((a,m)=>a+(sc[m.id].find(r=>r.c.id===c.id).pct??0),0)/M.length:0})).sort((a,b)=>b.avg-a.avg);
