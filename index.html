@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Boussole 2027</title>
-<meta name="description" content="Questionnaire adaptatif pour savoir de quels candidats à la présidentielle 2027 vous êtes le plus proche, seul ou entre proches.">
+<meta name="description" content="Questionnaire pour savoir de quels candidats à la présidentielle 2027 vous êtes le plus proche, seul ou entre proches.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
@@ -561,7 +561,12 @@ const INFO = {
  ia:"L'intelligence artificielle (IA) désigne des logiciels capables de rédiger, d'analyser ou de décider à partir de données. Une IA « souveraine » reposerait sur des capacités de calcul et des entreprises françaises ou européennes. L'Union européenne encadre déjà certains usages avec un règlement de 2024 (l'« AI Act »). Les centres de données consomment beaucoup d'électricité.",
  rech:"La recherche publique est financée par des crédits « récurrents » versés chaque année aux laboratoires et par des « appels à projets », où les chercheurs sont mis en concurrence sur des projets précis. Le « crédit d'impôt recherche » (CIR), qui rembourse aux entreprises une partie de leurs dépenses de recherche, coûte plus de 7 milliards d'euros par an.",
 };
-const CORE = 21, NQ = CORE + 1, MAX_REFINE = 5; // 21 questions (18 thèmes + 3) + les priorités, puis jusqu'à 5 questions de départage
+// Parcours commun, identique pour tout le monde (pour pouvoir se comparer) : une question par thème, dans l'ordre des thèmes,
+// puis 3 questions supplémentaires. Choix fait une fois pour toutes (13 déc. 2026) : dans chaque thème, la question où le plus
+// de candidats ont une position et où ils divergent le plus, calculé sur tous les candidats à parts égales. Ne pas modifier :
+// les profils enregistrés et la comparaison de groupe s'appuient sur cette liste.
+const CORE_Q = ["age","succ","dep","eff","prod","rech","loyers","medecins","choixecole","flux","ue","defeu","ukr","epr","enr","penal","cannabis","propor","smic","sol","niveau"];
+const CORE = CORE_Q.length, NQ = CORE + 1, MAX_REFINE = 5; // 21 questions + les priorités, puis jusqu'à 5 questions de départage
 const VALS = [2,1,0,-1,-2], LET = ["A","B","C","D","E"];
 const MIN_COMMON = 4, PRIO_W = 2, NPRIO = 5, PRIOR_K = 2; // NPRIO : nombre de thèmes prioritaires (les profils plus anciens en ont 3, toujours acceptés) ; // PRIOR_K : poids d'un avis « neutre » (50 %) ajouté à chaque score
 const confidence=n=>n>=10?"élevée":n>=6?"moyenne":"faible";
@@ -610,23 +615,8 @@ const ranked=(hist,prio)=>scoresFor(hist,prio).sort((a,b)=>{
   const al=a.n<MIN_COMMON,bl=b.n<MIN_COMMON; if(al!==bl)return al?1:-1;
   return (b.pct??-1)-(a.pct??-1)||a.c.name.localeCompare(b.c.name,"fr")});
 
-// Choix adaptatif : d'abord un thème pas encore abordé, puis d'autres questions ; à chaque fois, la question dont les positions varient le plus
-// parmi les candidats pondérés par leur proximité actuelle avec vos réponses.
-function nextQuestion(){
-  const doneT=new Set(S.hist.map(h=>QBY[h.qid].theme.id));
-  const sc=scores(), w={}; sc.forEach(r=>w[r.c.id]=Math.exp(5*(r.score==null?.5:r.score)));
-  const asked=new Set(S.hist.map(h=>h.qid)); let best=null;
-  T.forEach((t,ti)=>{
-    t.qs.forEach(q=>{ if(asked.has(q.id))return;
-      const ids=C.map(c=>c.id).filter(id=>q.p[id]); if(!ids.length)return;
-      const W=ids.reduce((a,id)=>a+w[id],0), m=ids.reduce((a,id)=>a+w[id]*q.p[id][0],0)/W;
-      const v=ids.reduce((a,id)=>a+w[id]*(q.p[id][0]-m)**2,0)/W;
-      const s=v*(ids.length/C.length)+0.001*(T.length-ti)+(doneT.has(t.id)?0:100); // chaque thème d'abord
-      if(!best||s>best.s)best={q,s};
-    });
-  });
-  return best&&QBY[best.q.id];
-}
+const missingCore=()=>{const a=new Set(S.hist.map(h=>h.qid));return CORE_Q.filter(id=>!a.has(id)&&QBY[id])};
+const nextQuestion=()=>QBY[missingCore()[0]];
 
 function groupLink(){
   if(!G.code) return "";
@@ -639,7 +629,7 @@ function intro(){
   app.innerHTML=`<div class="stack fade" style="gap:28px">
     <div class="hero"><div class="stack"><span class="eyebrow">Présidentielle 2027, données au ${UPDATED}</span>
       <h1>Boussole<br>2027</h1>
-      <p class="lead">${CORE} questions et vos priorités, pour savoir de quels candidats vous êtes le plus proche. Le parcours s'adapte à vos réponses, et vous pouvez comparer votre profil avec celui de vos proches.</p></div>
+      <p class="lead">${CORE} questions et vos priorités, pour savoir de quels candidats vous êtes le plus proche. Tout le monde répond aux mêmes questions, et vous pouvez comparer votre profil avec celui de vos proches.</p></div>
       <svg class="compass" viewBox="0 0 200 200" aria-hidden="true">
   <circle cx="100" cy="100" r="92" fill="var(--paper)" stroke="var(--brass)" stroke-width="5"/>
   <circle cx="100" cy="100" r="78" fill="none" stroke="var(--line)" stroke-width="1.5"/>
@@ -653,7 +643,7 @@ function intro(){
       ${started?'<button class="btn ghost" id="reset">Recommencer à zéro</button>':""}
       <span id="grpslot">${groupLink()}</span></div>
     <ol class="steps">
-      <li><b>Répondez</b><span>${CORE} questions, environ 8 minutes. Le parcours s'adapte à vos réponses.</span></li>
+      <li><b>Répondez</b><span>${CORE} questions, environ 8 minutes, les mêmes pour tout le monde.</span></li>
       <li><b>Choisissez vos priorités</b><span>Cinq thèmes, qui comptent double.</span></li>
       <li><b>Comparez</b><span>Avec les ${C.length} candidats en tête des sondages, puis avec vos proches.</span></li></ol>
     <div class="themes">${T.map(t=>`<span>${esc(t.name)}</span>`).join("")}</div>
@@ -668,18 +658,16 @@ function intro(){
 function bindGrp(){const b=$("grp"); if(b) b.onclick=()=>{S.view="group";render()}}
 
 function question(){
-  const i=S.hist.length, extra=i>=CORE;
-  if(extra&&!untouched().length){ if(prioOk()){S.view="results";render();if(G.mine)saveProfile(G.mine.label);return} S.view="prio";return render()}
+  const miss=missingCore(), i=CORE-miss.length, extra=prioOk();
+  if(!miss.length&&!(S.ahead||[]).some(a=>QBY[a.qid]&&!S.hist.some(h=>h.qid===a.qid))){ if(prioOk()){S.view="results";render();if(G.mine)saveProfile(G.mine.label);return} S.view="prio";return render()}
   // Si l'on est revenu en arrière, on repropose d'abord les questions déjà vues, avec la réponse qu'on y avait donnée.
   S.ahead=(S.ahead||[]).filter(a=>QBY[a.qid]&&!S.hist.some(h=>h.qid===a.qid));
   const top=S.ahead[S.ahead.length-1];
   const q=top?QBY[top.qid]:nextQuestion();
   if(top&&S.shown!==q.id){S.sel=[...top.sel];S.note=top.note||""}
-  const why = extra?"Question sur un thème ajouté depuis votre passage."
-    : i===0?"Première question : celle qui sépare le plus nettement les candidats."
-    : i<3?"Choisie parmi les sujets restants pour situer vos grandes orientations."
-    : "Choisie pour départager les candidats les plus proches de vos réponses jusqu'ici.";
-  askView(q,{counter:extra?"Nouvelle question":`Question ${i+1} sur ${NQ}`,step:extra?null:i,why,backLabel:extra?"Mes résultats":(i===0?"Accueil":"Précédente"),
+  const why = extra?"Question du parcours commun à laquelle vous n'aviez pas encore répondu : la même pour tout le monde, pour pouvoir vous comparer."
+    : "Parcours commun : les mêmes questions pour tout le monde, pour pouvoir comparer vos réponses avec vos proches.";
+  askView(q,{counter:extra?"Question commune à compléter":`Question ${i+1} sur ${NQ}`,step:extra?null:i,why,backLabel:extra?"Mes résultats":(i===0?"Accueil":"Précédente"),
     onCommit:(picks,note,none)=>{S.ahead=(S.ahead||[]).filter(a=>a.qid!==q.id);S.hist.push(none?{qid:q.id,picks,note,none:true}:{qid:q.id,picks,note});save();render()},
     onBack:()=>{ const keep=()=>{const t=$("note");S.ahead=[...(S.ahead||[]).filter(a=>a.qid!==q.id),{qid:q.id,sel:[...S.sel],note:t?t.value:S.note}]};
       if(extra){S.sel=[];S.note="";S.view="results";return render()}
@@ -792,8 +780,7 @@ const back=()=>{S.view=done()?"results":"intro";render()};
 const topBack=()=>`<button class="backtop" id="tb">← ${done()?"Mes résultats":"Accueil"}</button>`;
 const bindTopBack=()=>{const b=$("tb"); if(b) b.onclick=back};
 // Thèmes jamais abordés (par exemple ajoutés après votre passage) : proposés en « questions disponibles ».
-const untouched=()=>{const seen=new Set(S.hist.map(h=>QBY[h.qid].theme.id));return T.filter(t=>!seen.has(t.id)&&t.qs.some(q=>C.some(c=>q.p[c.id])))};
-const moreCount=()=>Math.max(CORE-S.hist.length,untouched().length);
+const moreCount=()=>missingCore().length;
 const answeredN=()=>S.hist.filter(h=>val(h)!=null).length;
 const cover=r=>{const A=answeredN(),miss=A-r.n;return `Comparé sur ${r.n} de vos ${A} réponses${miss>0?` (${miss} sans position connue)`:""}`};
 // Les sujets où vous êtes le plus d'accord et le plus en désaccord avec un candidat.
@@ -854,7 +841,7 @@ function shareBox(){
 function results(){
   const R=ranked(S.hist,S.prio);
   const prioNames=(S.prio||[]).map(themeName);
-  const W=R[0], RQ=refineCandidates(R), MORE=moreCount(), UT=untouched();
+  const W=R[0], RQ=refineCandidates(R), MORE=moreCount();
   const CH=changes(); if(!CH||!CH.length) saveSeen();
   const shareCard=`<div class="card stack ${G.mine?"":"sharecta"}" id="proches"><h2>${G.mine?"Comparer avec vos proches":G.code?"Partagez votre profil avec le groupe":"Comparez avec vos proches"}</h2><div class="stack" id="sharebox" style="gap:12px">${shareBox()}</div></div>`;
   app.innerHTML=`<div class="stack fade" style="gap:28px">
@@ -877,7 +864,7 @@ function results(){
       <ul class="chg small">${CH.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${CH.length>10?`<span class="small muted">… et ${CH.length-10} autre${CH.length-10>1?"s":""} changement${CH.length-10>1?"s":""}.</span>`:""}
       <div><button class="btn ghost" id="ackchg">Compris</button></div></div>`:""}
     ${G.mine?"":shareCard}
-    ${MORE>0?`<div class="card refine"><div class="stack" style="gap:4px"><b>Nouvelles questions disponibles</b><span class="small muted">${MORE} question${MORE>1?"s":""} de plus${UT.length?` sur des thèmes ajoutés depuis votre passage : ${esc(UT.map(t=>t.name).join(", "))}`:""}.</span></div><button class="btn accent" id="more">Compléter</button></div>`:""}
+    ${MORE>0?`<div class="card refine"><div class="stack" style="gap:4px"><b>Questions du parcours commun</b><span class="small muted">Tout le monde répond désormais aux mêmes ${CORE} questions, pour pouvoir se comparer. Il vous en manque ${MORE}, vos autres réponses sont conservées.</span></div><button class="btn accent" id="more">Compléter</button></div>`:""}
     ${RQ.length&&!MORE?`<div class="card refine"><div class="stack" style="gap:4px"><b>Résultat serré entre ${esc(R[0].c.name)} et ${esc(R[1].c.name)}</b><span class="small muted">${RQ.length} question${RQ.length>1?"s":""} de plus, choisie${RQ.length>1?"s":""} pour les départager.</span></div><button class="btn accent" id="refine">Affiner</button></div>`:""}
     <div class="row"><button class="btn ghost" id="shareres">Partager mon résultat</button><span class="small muted" id="shmsg"></span></div>
     <details class="adjust" id="adj" ${S.adjOpen?"open":""}><summary><span class="small"><b>Vos priorités</b> (comptées double) : ${esc(prioNames.join(", "))}. <span class="lk">Ajuster</span></span></summary>
@@ -1009,7 +996,7 @@ function group(){
   const sc={}; M.forEach(m=>sc[m.id]=scoresFor(m.hist,m.prio));
   const order=C.map(c=>({c,avg:M.length?M.reduce((a,m)=>a+(sc[m.id].find(r=>r.c.id===c.id).pct??0),0)/M.length:0})).sort((a,b)=>b.avg-a.avg);
 
-  // Questions auxquelles au moins deux personnes ont répondu (le parcours étant adaptatif, tout le monde n'a pas les mêmes).
+  // Questions auxquelles au moins deux personnes ont répondu.
   const byQ={}; M.forEach(m=>m.hist.forEach(h=>{const v=val(h); if(v==null||!QBY[h.qid])return; (byQ[h.qid]=byQ[h.qid]||[]).push({m,h,v})}));
   const shared=Object.entries(byQ).filter(([,a])=>a.length>=2).map(([qid,a])=>({q:QBY[qid],a,spread:Math.max(...a.map(x=>x.v))-Math.min(...a.map(x=>x.v))}));
   const agree=shared.filter(s=>s.spread<=1).sort((a,b)=>a.spread-b.spread||b.a.length-a.a.length);
@@ -1042,7 +1029,7 @@ function group(){
       ${disagree.length?disagree.map(qRow).join(""):'<p class="small muted">Aucun désaccord net sur les questions posées à plusieurs d\'entre vous.</p>'}</div>
     <div class="stack"><h2>Là où vous êtes d'accord</h2>
       ${agree.length?agree.map(qRow).join(""):'<p class="small muted">Pas encore de question commune avec des réponses proches.</p>'}
-      <p class="small muted">Le parcours étant adaptatif, chacun n'a pas reçu exactement les mêmes questions : seules celles posées à au moins deux personnes sont comparées.</p></div>
+      <p class="small muted">Seules les questions auxquelles au moins deux personnes ont répondu sont comparées. Ceux qui avaient répondu avant le parcours commun peuvent compléter les questions qui leur manquent depuis leurs résultats.</p></div>
     ${Object.keys(notes).length?`<div class="stack"><h2>Autres nuances</h2>${Object.entries(notes).map(([qid,a])=>{const q=QBY[qid];return `<div class="drow"><span class="muted small">${esc(q.theme.name)}</span><span class="pos">${esc(q.text)}</span>
       ${a.map(x=>`<span class="small"><b>${esc(nm(x.m))}</b> : ${esc(ansText(x.h,q))}<br><span class="note">« ${esc(x.h.note)} »</span></span>`).join("")}</div>`}).join("")}</div>`:""}`:""}
     <div class="row"><button class="btn ghost" id="b">${done()?"Mes résultats":"Retour"}</button></div></div>`;
@@ -1101,7 +1088,7 @@ function method(){
     <ul>
       <li><b>Candidats.</b> Règle : les dix premiers de la moyenne des sondages de <a href="https://votons-2027.fr/sondages" target="_blank" rel="noopener">Votons</a> (12 décembre 2026), à condition d'être candidat déclaré et d'avoir un programme documenté (par Poligraph, Votons ou le site du candidat). Exceptions : Éric Zemmour (3,2 %) remplit ces critères mais n'est pas inclus, par choix de l'auteur de la boussole ; Teddy Riner (2,3 %) n'est pas inclus car il n'a fait que des déclarations générales. Cela donne huit candidats, de Marine Le Pen (31,8 %) à Dominique de Villepin (1,9 %). Marine Tondelier s'est retirée le 13 décembre 2026, après le vote des adhérents des Écologistes en faveur d'un soutien à Jean-Luc Mélenchon. La liste officielle sera arrêtée par le Conseil constitutionnel après les parrainages.</li>
       <li><b>Positions.</b> En priorité les mesures recensées par <a href="https://poligraph.fr/elections/presidentielle-2027/candidats" target="_blank" rel="noopener">Poligraph</a> et <a href="https://votons-2027.fr/themes/securite" target="_blank" rel="noopener">Votons</a>, qui renvoient aux programmes et sites de campagne. À défaut, articles de presse. Chaque position est liée à sa source. Les thèmes Éducation et Innovation, recherche et IA ont été ajoutés le 12 décembre 2026.</li>
-      <li><b>Parcours adaptatif.</b> ${CORE} questions puis vos cinq priorités. Le parcours aborde d'abord chacun des ${T.length} thèmes une fois (${esc(T.map(t=>t.name.toLowerCase()).join(", "))}), puis complète avec d'autres questions. Si des thèmes sont ajoutés après votre passage, la boussole vous propose leurs questions sur la page de résultats. À chaque étape, il choisit la question où les candidats les plus proches de vos réponses divergent le plus. Tous les candidats ne se sont pas prononcés sur tout : une question sans position documentée pour un candidat est simplement ignorée dans son score.</li>
+      <li><b>Parcours commun.</b> ${CORE} questions, les mêmes pour tout le monde et dans le même ordre, puis vos cinq priorités : une question pour chacun des ${T.length} thèmes (${esc(T.map(t=>t.name.toLowerCase()).join(", "))}), puis trois questions supplémentaires (Smic, droit du sol, niveau scolaire). Dans chaque thème, la question retenue est celle sur laquelle le plus de candidats ont une position et où ils divergent le plus, tous candidats comptés à égalité. Seules les questions de départage, à la fin, dépendent de vos réponses. Tous les candidats ne se sont pas prononcés sur tout : une question sans position documentée pour un candidat est simplement ignorée dans son score.</li>
       <li><b>Score.</b> Accord de 100 % pour une réponse identique à la position du candidat, 0 % pour l'extrême opposé. Deux options cochées donnent une réponse intermédiaire. « Je ne sais pas, ou aucune réponse ne me convient » ne compte pas dans le score. Vos cinq priorités comptent double. Pour éviter qu'un candidat peu documenté soit surclassé, chaque score est légèrement ramené vers 50 % (comme si deux réponses neutres s'y ajoutaient) ; l'indice de fiabilité dépend du nombre de sujets comparés. Si les deux premiers sont à 8 points ou moins, la boussole propose jusqu'à cinq questions de départage, choisies là où ces deux candidats divergent. Les commentaires ne changent pas le score : ils figurent dans votre récapitulatif. Sous ${MIN_COMMON} sujets en commun, le résultat est signalé comme peu fiable. Pour chaque candidat, la boussole indique sur combien de vos réponses il a pu être comparé, ainsi que les sujets où vous êtes le plus d'accord et le plus en désaccord.</li>
       <li><b>Mises à jour.</b> Les positions sont revérifiées chaque mois. À votre retour, la boussole signale les positions qui ont changé sur les questions auxquelles vous avez répondu, ainsi que les candidats retirés ou ajoutés.</li>
       <li><b>Groupe.</b> Partager son profil est facultatif. Un groupe est désigné par un code aléatoire contenu dans son lien. Un profil partagé (prénom, réponses, commentaires, priorités) est visible par toutes les personnes qui ont ce lien ; chacun peut retirer le sien à tout moment, depuis l'appareil où il l'a créé. Les scores du groupe sont recalculés avec les positions à jour des candidats.</li>
