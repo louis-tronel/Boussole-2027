@@ -55,6 +55,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visibl
 .fbpanel textarea,.fbpanel input,.joinrow input{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
 .joinrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.joinrow input{flex:1;min-width:140px;text-transform:uppercase}
 @media print{.fbbtn,.fbpanel{display:none}}
+body:has(.qnav) .fbbtn{bottom:92px}body:has(.qnav) .fbpanel{bottom:152px}
 .btn.accent{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn:disabled{opacity:.3;cursor:not-allowed}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
@@ -210,6 +211,11 @@ select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--
 .ibtn[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink)}
 .info{background:var(--accent-soft);border-radius:12px;padding:12px 14px;line-height:1.55}
 .info b{display:block;margin-bottom:2px}
+.exp{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface)}
+.exp summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.exp ul{margin:4px 0 8px;padding-left:18px;display:grid;gap:6px}
+.exp li a{color:var(--muted);font-size:.92em}
+.exlab{margin:10px 0 0;font-weight:600}.exval{margin:8px 0 0;font-style:italic}.exfoot{margin:8px 0 0;color:var(--muted);font-size:.9em}
 .sharecta{border:2px solid var(--accent);background:var(--accent-soft)}
 .linkbox code{font-size:.85rem;word-break:break-all;flex:1 1 200px;min-width:0}
 </style>
@@ -581,6 +587,133 @@ const INFO = {
 // puis 3 questions supplémentaires. Choix fait une fois pour toutes (13 déc. 2026) : dans chaque thème, la question où le plus
 // de candidats ont une position et où ils divergent le plus, calculé sur tous les candidats à parts égales. Ne pas modifier :
 // les profils enregistrés et la comparaison de groupe s'appuient sur cette liste.
+// « Ce que disent les études » : affiché seulement après la réponse (ou dans le récapitulatif).
+// Pour chaque question du parcours commun : des faits établis (sources publiques), puis, quand les experts divergent,
+// les principales lectures attribuées ; et une note quand le choix relève surtout des valeurs.
+// Format : facts / views = [texte, URL, nom de la source] ; values = phrase ou "".
+// Règle : pas de verdict, pas de « consensus » inventé, chaque phrase renvoie à sa source.
+const VAL = "Les études éclairent les conséquences ; le choix lui-même relève de vos valeurs.";
+const EXP = {
+  age: {facts:[
+    ["Le système de retraite était en déficit de 5,1 Md€ en 2025 ; sans nouvelle réforme, ce déficit se creuserait jusqu'à 2,4 % du PIB en 2070.","https://www.cor-retraites.fr/sites/default/files/2026-06/RA_Part2_Chap3.pdf","Conseil d'orientation des retraites, juin 2026"],
+    ["Si l'on rééquilibrait le système uniquement par l'âge, l'âge moyen de départ devrait atteindre environ 67 ans et demi en 2070.","https://manouvellevie.groupama.fr/s-informer-retraite/tout-savoir-age-depart-retraite/vers-une-retraite-a-67-6-ans-ce-que-dit-le-rapport-du-cor-2026","COR 2026, résumé par Groupama"]],
+   views:[
+    ["Tous les leviers (âge, cotisations, niveau des pensions) améliorent les comptes ; hausser les cotisations ou baisser les pensions freine l'activité, alors que reculer l'âge de départ n'a pas cet effet dans les modèles étudiés.","https://www.cor-retraites.fr/sites/default/files/2026-06/RA_Part2_Chap6.pdf","COR, juin 2026"]],
+   values:"Travailler plus longtemps, cotiser plus ou toucher moins : l'arbitrage entre ces leviers relève de vos priorités."},
+  succ: {facts:[
+    ["La part du patrimoine hérité dans la fortune totale est passée d'environ 35 % au début des années 1970 à environ 60 %.","https://www.actu-juridique.fr/fiscalite/droit-fiscal/taxation-de-lheritage-le-conseil-danalyse-economique-preconise-une-reforme-en-profondeur/","Conseil d'analyse économique, 2021"],
+    ["Environ 400 Md€ sont transmis chaque année, pour environ 20 Md€ de droits perçus ; les données détaillées manquent depuis 2010.","https://www.assemblee-nationale.fr/dyn/docs/CRCANR5L17S2026PO878968N031.raw","Audition à l'Assemblée nationale, 2026"]],
+   views:[
+    ["Le Conseil d'analyse économique propose d'élargir l'assiette (assurance-vie, pacte Dutreil, démembrement) et de taxer l'ensemble de ce qu'on reçoit au cours de la vie, quitte à alléger l'impôt pour une partie des classes moyennes supérieures.","https://cae-eco.fr/static/pdf/CAE069_ComPresse.pdf","CAE, « Repenser l'héritage »"],
+    ["D'autres intervenants soulignent que la France taxe déjà les successions plus que la plupart de ses voisins.","https://www.assemblee-nationale.fr/dyn/docs/CRCANR5L17S2026PO878968N031.raw","Auditions à l'Assemblée nationale, 2026"]],
+   values:VAL},
+  dep: {facts:[
+    ["Le déficit public a atteint 161 Md€ en 2025, soit 5,4 % du PIB.","https://www.weka.fr/actualite/?p=211393","Cour des comptes, février 2026"],
+    ["Selon la Cour, la légère amélioration de 2025 reposait uniquement sur des hausses d'impôts ; elle juge indispensable un retour durable sous 3 % de déficit pour stabiliser la dette.","https://www.vie-publique.fr/rapport/302139-cour-des-comptes-rapport-situation-des-finances-publiques-debut-2026","Cour des comptes, 2026"]],
+   views:[],
+   values:"Le besoin de réduire le déficit fait largement consensus chez les institutions ; la façon d'y parvenir (économies, impôts, rythme) est un choix politique."},
+  eff: {facts:[
+    ["La France compte environ 89 emplois publics pour 1 000 habitants (moyenne de 19 pays de l'OCDE : 83) : plus que le Royaume-Uni ou les États-Unis, moins que les pays scandinaves.","https://www.vie-publique.fr/en-bref/19836-emplois-publics-la-france-est-elle-suradministree","France Stratégie, 2017"],
+    ["Ces comparaisons restent délicates : selon les pays, une même mission (santé, école) est assurée par des agents publics ou par des structures privées financées sur fonds publics.","https://www.strategie-plan.gouv.fr/files/files/Presse/CP%202017/2017-12-19_Comment%20la%20France%20se%20compare-t-elle%20en%20mati%C3%A8re%20d%E2%80%99emploi%20public.pdf","France Stratégie, 2017"]],
+   views:[], values:VAL},
+  prod: {facts:[
+    ["Les impôts de production pèsent environ 3,6 % du PIB en France (2024), en baisse, mais restent parmi les plus élevés d'Europe.","https://institutmontaigne.org/publications/barometre-europeen-des-impots-de-production-2026","Institut Montaigne, avril 2026"],
+    ["En 2019, ils représentaient 3,1 % du PIB, contre 1,7 % en moyenne dans l'Union européenne.","https://www.strategie.gouv.fr/sites/strategie.gouv.fr/files/atoms/files/fs-2024-rapport-france_relance_vol_ii_13_impots-production_0.pdf","France Stratégie, 2024"]],
+   views:[
+    ["Pour le Conseil d'analyse économique, les impôts qui portent sur le chiffre d'affaires (C3S) pèsent le plus sur la compétitivité ; l'effet des autres est moins net.","https://cae-eco.fr/static/pdf/cae-focus042.pdf","CAE, 2019"]],
+   values:"Baisser ces impôts, conditionner les aides ou faire piloter l'État : les études éclairent les coûts, pas le modèle à choisir."},
+  rech: {facts:[
+    ["Le crédit d'impôt recherche rembourse aux entreprises 30 % de leurs dépenses de recherche jusqu'à 100 M€ (5 % au-delà) ; c'est l'un des principaux soutiens publics à la recherche.","https://www.senat.fr/rap/l23-128-324/l23-128-32411.html","Sénat, 2023"]],
+   views:[
+    ["La Cour des comptes recommandait (2013) de poursuivre le financement sur appels à projets.","https://www.assemblee-nationale.fr/dyn/14/questions/QANR5L14QE32018.pdf","Cour des comptes, 2013"],
+    ["Le ministère relevait alors que les chercheurs demandaient unanimement un rééquilibrage au profit des crédits stables des laboratoires.","https://www.assemblee-nationale.fr/dyn/14/questions/QANR5L14QE39656.pdf","Réponse ministérielle, 2013"]],
+   values:VAL},
+  loyers: {facts:[
+    ["À Paris, l'encadrement a réduit les loyers d'environ 4 % par rapport à une situation sans encadrement (2019-2023) ; effet comparable dans cinq autres villes.","https://www.paris.fr/pages/encadrement-des-loyers-les-resultats-sont-la-31465","Apur et chercheurs du CESAER, 2024-2025"]],
+   views:[
+    ["La mission d'évaluation de 2026 juge l'effet redistributif très inégal : favorable aux ménages modestes en Seine-Saint-Denis, davantage aux locataires aisés à Paris.","https://www.ipp.eu/wp-content/uploads/2026/05/Note_IPP_Encadrement_des_loyers.pdf","Chapelle et Fack, Institut des politiques publiques, mai 2026"],
+    ["Elle observe aussi moins d'annonces de location dans certains territoires, ce qui pose question pour l'offre à long terme ; d'autres économistes estiment qu'aucun effet sur l'offre n'est encore démontré.","https://www.paris.fr/pages/encadrement-des-loyers-3-questions-a-pierre-madec-economiste-a-l-ofce-a-sciences-po-36411","IPP 2026 ; Pierre Madec, OFCE"]],
+   values:""},
+  medecins: {facts:[
+    ["Pour les infirmiers, le conventionnement sélectif (depuis 2008) a freiné les installations dans les zones déjà bien dotées.","https://www.senat.fr/lessentiel/ppl24-605.pdf","Sénat, 2025"],
+    ["En Allemagne, où l'installation est strictement régulée, ce système empêche de s'installer en zone sur-dotée mais ne suffit pas à attirer les médecins dans les zones qui en manquent.","https://www.senat.fr/rap/r15-867/r15-8674.html","Sénat, 2016"]],
+   views:[
+    ["La commission du Sénat juge la régulation coercitive « ni efficace, ni appropriée » face au manque global de médecins.","https://www.senat.fr/lessentiel/ppl24-605.pdf","Sénat, 2025"],
+    ["Des rapports de l'Assemblée estiment au contraire que les seules incitations ont montré leurs limites.","https://www.assemblee-nationale.fr/dyn/15/rapports/cion-soc/l15b1612_rapport-fond.pdf","Assemblée nationale"]],
+   values:""},
+  choixecole: {facts:[
+    ["L'État consacre environ 8 Md€ par an au privé sous contrat (salaires de 142 000 enseignants).","https://www.letudiant.fr/educpros/actualite/enseignement-prive-la-cour-des-comptes-demande-un-renforcement-du-controle-de-letat.html","Cour des comptes, 2023"],
+    ["Le privé accueille 55 % d'élèves de milieux favorisés, 23 points de plus que le public ; sa mixité sociale a nettement reculé en vingt ans.","https://www.senat.fr/cra/s20240306/s20240306_3.html","Cour des comptes, cité au Sénat"]],
+   views:[
+    ["La Cour souligne aussi les résultats favorables du privé et sa large autonomie d'organisation.","https://www.economie.gouv.fr/node/3222768","Cour des comptes, 2023"],
+    ["Elle propose de moduler les moyens publics selon la composition sociale des établissements, privés comme publics.","https://www.banquedesterritoires.fr/enseignement-prive-la-cour-des-comptes-veut-moduler-les-moyens-selon-la-composition-sociale-des","Cour des comptes, 2023"]],
+   values:"Liberté de choix des familles et mixité sociale sont deux objectifs que chacun pondère selon ses valeurs."},
+  flux: {facts:[
+    ["Dans les pays de l'OCDE, la contribution nette des immigrés aux finances publiques se situe le plus souvent entre −1 % et +1 % du PIB.","https://www.oecd.org/fr/publications/2021/10/international-migration-outlook-2021_ea4f9277/full-report/component-8.html","OCDE, 2021"],
+    ["En France, de 1979 à 2011, elle a été en général légèrement négative mais n'a jamais été à l'origine du déficit ; l'âge et la qualification des immigrés en sont les principaux déterminants.","https://imap.cepii.fr/PDF_PUB/lettre/2018/let394.pdf","CEPII, 2018"]],
+   views:[],
+   values:"L'effet budgétaire est faible dans un sens comme dans l'autre ; le niveau souhaitable d'immigration relève surtout de choix sociaux et culturels."},
+  ue: {facts:[
+    ["Le rapport Draghi (2024) estime à 750-800 Md€ par an les investissements supplémentaires nécessaires pour que l'Union reste compétitive, et propose un emprunt commun régulier.","https://www.publicsenat.fr/actualites/economie/investissements-de-800-milliards-emprunt-commun-les-pistes-de-mario-draghi-pour-sortir-leconomie-europeenne-de-sa-lente-agonie","Rapport Draghi, 2024"]],
+   views:[
+    ["Plusieurs États restent opposés à un endettement européen commun, et le débat porte sur ce qui doit relever de l'Union ou des États.","https://fortune.com/europe/2024/09/10/mario-draghi-economy-us-china/","Bloomberg / Fortune, 2024"]],
+   values:VAL},
+  defeu: {facts:[
+    ["Le programme européen SAFE prête jusqu'à 150 Md€ aux États pour des achats d'armement en commun ; la France peut emprunter environ 16 Md€.","https://www.letemps.ch/monde/la-france-un-des-principaux-beneficiaires-des-prets-de-l-ue-pour-la-defense","Commission européenne, citée par Le Temps"],
+    ["Les achats menés en coopération européenne représenteraient environ 18 % des dépenses d'équipement, loin de l'objectif collectif de 35 %.","https://cms.law/en/fra/publication/programme-safe-de-renforcement-des-capacites-de-defense-europeenne","CMS, février 2026"]],
+   views:[], values:VAL},
+  ukr: {facts:[
+    ["Selon ce que l'on compte, l'aide française va de 6,5 Md€ (aide militaire selon le gouvernement, fin 2025) à 7,9 Md€ d'aide bilatérale, dont 6,2 militaires (Institut de Kiel).","https://www.revueconflits.com/combien-la-france-a-t-elle-donne-a-lukraine/","Revue Conflits, octobre 2026"],
+    ["Depuis l'arrêt de l'aide américaine, l'essentiel du soutien à l'Ukraine vient d'Europe, dont un prêt européen de 90 Md€ pour 2026-2027.","https://nachrichten.idw-online.de/2026/08/13/ukraine-support-tracker-europe-leads-on-aid-us-weapons-remain-key","Institut de Kiel, août 2026"]],
+   views:[], values:VAL},
+  epr: {facts:[
+    ["L'EPR de Flamanville a coûté environ 23,7 Md€, contre 3,3 Md€ prévus, avec douze ans de retard.","https://www.vie-publique.fr/en-bref/296850-nucleaire-la-filiere-epr-face-des-risques-persistants","Cour des comptes, janvier 2025"],
+    ["Les six EPR2 sont estimés à environ 73 Md€ de 2020 (84 Md€ de 2025).","https://www.jechange.fr/banques/news/livret-a-epr2-bonification-pret-137-millions-2027-1-5-milliard-2035","Cour des comptes, novembre 2026"]],
+   views:[
+    ["RTE estime que les scénarios avec de nouveaux réacteurs coûteraient moins cher au système électrique (59-66 Md€ par an) que ceux sans nouveau nucléaire (71-80 Md€).","https://www.connaissancedesenergies.org/les-futurs-energetiques-2050-de-rte-en-infographies-241104","RTE, Futurs énergétiques 2050"],
+    ["La Cour des comptes juge la prolongation des centrales existantes très compétitive face à des constructions neuves, et a alerté sur des risques d'« échec » du programme EPR2.","https://opera-energie.com/media/edf-la-cour-des-compte-estime-rentable-la-prolongation-des-reacteurs-au-dela-de-60-ans/","Cour des comptes, 2025"]],
+   values:""},
+  enr: {facts:[
+    ["Le soutien public aux renouvelables a coûté 26,3 Md€ de 2016 à 2024, soit 2,9 Md€ par an en moyenne ; ce coût augmente quand les prix de l'électricité baissent.","https://www.vie-publique.fr/en-bref/302530-energies-renouvelables-un-developpement-onereux-pour-letat","Cour des comptes, mars 2026"]],
+   views:[
+    ["Pour RTE, même le scénario le plus nucléaire suppose un fort essor des renouvelables (solaire multiplié par 7, éolien terrestre par 2,5) pour sortir des énergies fossiles.","https://www.banquedesterritoires.fr/futur-energetique-de-la-france-nucleaire-et-renouvelables-le-en-meme-temps-de-rte","RTE, 2021"],
+    ["La Cour demande à l'État de mieux maîtriser ces aides, dont les engagements futurs approchaient 100 Md€ fin 2025.","https://www.banquedesterritoires.fr/soutiens-de-letat-la-production-denergie-la-cour-des-comptes-repasse-une-couche","Cour des comptes, 2026"]],
+   values:""},
+  penal: {facts:[
+    ["Les peines planchers (2007-2014) ont été prononcées dans environ 39 % des cas où elles s'appliquaient.","https://www.justice.gouv.fr/sites/default/files/migrations/portail/art_pix/stat_infostat_118_20121017.pdf","Ministère de la Justice, Infostat 2012"],
+    ["Pendant cette période, la part des condamnations en récidive est passée de 10 % à 12,1 % ; aucune étude n'a établi d'effet dissuasif, mais aucune évaluation rigoureuse n'a non plus été menée.","https://questions.assemblee-nationale.fr/dyn/14/questions/QANR5L14QE830.pdf","Ministère de la Justice, 2015"]],
+   views:[], values:"Punir, dissuader, protéger, réinsérer : le poids donné à chaque objectif relève de vos valeurs."},
+  cannabis: {facts:[
+    ["Environ 5 millions de personnes consomment du cannabis en France ; la consommation recule chez les adolescents depuis dix ans.","https://www.vie-publique.fr/en-bref/296597-consommateurs-reguliers-de-cannabis-pratiques-et-profils-divers","OFDT, via Vie publique"]],
+   views:[
+    ["Le Conseil d'analyse économique (2019) juge la prohibition en échec et propose une légalisation encadrée par un monopole public, avec 2 à 2,8 Md€ de recettes ; le CESE (2023) va dans le même sens.","https://www.publicsenat.fr/actualites/politique/des-economistes-conseillant-matignon-appellent-a-legaliser-le-cannabis-142255","CAE ; CESE"],
+    ["L'Académie de médecine (2025) s'y oppose : là où le cannabis a été légalisé, consommation et cas de schizophrénie liés au cannabis ont augmenté, et le marché noir n'a pas disparu.","https://www.academie-medecine.fr/la-legalisation-de-lusage-recreatif-du-cannabis-causerait-de-graves-problemes-en-termes-de-sante-publique/","Académie nationale de médecine, avril 2025"]],
+   values:""},
+  propor: {facts:[], views:[],
+   values:"Ce choix ne se tranche pas par des études : il oppose la représentation fidèle des votes (proportionnelle) à la formation de majorités stables (scrutin majoritaire). Les deux systèmes existent dans les démocraties européennes."},
+  smic: {facts:[
+    ["Le dernier « coup de pouce » au Smic au-delà de la hausse automatique date de 2012.","https://www.assemblee-nationale.fr/dyn/docs/RAPPANR5L17B3350.raw","Assemblée nationale, 2026"]],
+   views:[
+    ["Le groupe d'experts sur le Smic déconseille chaque année un coup de pouce, notamment par crainte pour l'emploi des moins qualifiés ; en 2025, il a aussi proposé de ramener progressivement les allègements de cotisations aux salaires jusqu'à 2 Smic.","https://www.journaldeleconomie.fr/?p=42643","Groupe d'experts Smic, novembre 2025"],
+    ["Ses propres rapports notent que des études récentes trouvent des effets de hausses du salaire minimum sur l'emploi moins nets, voire positifs dans certains cas ; d'autres soulignent qu'en l'absence de coup de pouce, le Smic s'éloigne des autres salaires.","https://www.vie-publique.fr/files/rapport/pdf/272396.pdf","Groupe d'experts Smic ; Assemblée nationale"]],
+   values:""},
+  sol: {facts:[], views:[],
+   values:"Le droit du sol est une question de conception de la nation et de l'intégration, que les études ne tranchent pas. Pour les règles actuelles, voir « Pour comprendre » (bouton i)."},
+  niveau: {facts:[
+    ["Le dédoublement des CP en éducation prioritaire a amélioré les résultats en CP, mais l'effet ne se retrouvait plus à l'entrée en sixième pour la première génération concernée.","https://www.education.gouv.fr/les-effets-long-terme-de-la-reduction-de-la-taille-de-classe-en-education-prioritaire-sur-les-452209","DEPP, février 2026"],
+    ["Les « groupes de besoins » en français et en mathématiques au collège n'ont pas eu d'effet significatif sur les résultats des élèves en 2024-2025.","https://www.education.gouv.fr/depp/evaluation-des-organisations-des-enseignements-de-francais-et-de-mathematiques-en-sixieme-et-505810","DEPP, septembre 2026"]],
+   views:[], values:"Les deux pistes testées récemment ont des effets limités ; le reste relève de priorités et de valeurs."},
+};
+
+// Rendu du bloc « Ce que disent les études »
+function expHtml(qid){
+  const e=EXP[qid]; if(!e) return "";
+  const li=a=>`<li>${esc(a[0])} <a href="${esc(a[1])}" target="_blank" rel="noopener">${esc(a[2])}</a></li>`;
+  return `${e.facts.length?`<p class="exlab">Les faits</p><ul>${e.facts.map(li).join("")}</ul>`:""}
+    ${e.views.length?`<p class="exlab">${e.views.length>1?"Les analyses divergent":"Une analyse"}</p><ul>${e.views.map(li).join("")}</ul>`:""}
+    ${e.values?`<p class="exval">${esc(e.values)}</p>`:""}
+    <p class="exfoot">Sources publiques et analyses d'horizons différents, choisies pour éclairer, pas pour dire la bonne réponse.</p>`;
+}
 const CORE_Q = ["age","succ","dep","eff","prod","rech","loyers","medecins","choixecole","flux","ue","defeu","ukr","epr","enr","penal","cannabis","propor","smic","sol","niveau"];
 const CORE = CORE_Q.length, NQ = CORE + 1, MAX_REFINE = 5; // 21 questions + les priorités, puis jusqu'à 5 questions de départage
 const VALS = [2,1,0,-1,-2], LET = ["A","B","C","D","E"];
@@ -755,6 +888,7 @@ function askView(q,o){
     <div class="opts" role="group" aria-labelledby="qt">${optIdx(q).map(k=>`<button class="opt" data-k="${k}" aria-pressed="${S.sel.includes(k)}"><span class="k">${letOf(q,k)}</span><span>${esc(q.o[k])}</span></button>`).join("")}
       <button class="opt none" data-k="5" aria-pressed="${S.sel.includes(5)}"><span class="k">?</span><span>Je ne sais pas, ou aucune réponse ne me convient</span></button></div>
     <p class="small muted">${o.step===0?"":"Hésitant ? Cochez deux options pour une réponse intermédiaire."}<span class="kbd-hint"> Clavier : A à ${LET[optIdx(q).length-1]} (F pour « je ne sais pas »), puis Entrée.</span></p>
+    ${EXP[q.id]?`<details class="exp small" id="expbox" ${S.sel.length?"":"hidden"}><summary>Ce que disent les études</summary>${expHtml(q.id)}</details>`:""}
     <details class="nuance" ${S.note?"open":""}><summary>Ajouter une nuance</summary>
       <textarea id="note" placeholder="Ex. : d'accord, mais seulement pour les métiers pénibles">${esc(S.note)}</textarea></details>
     <div class="nav qnav">
@@ -768,6 +902,7 @@ function askView(q,o){
     S.note=$("note").value;
     app.querySelectorAll(".opt").forEach(b=>b.setAttribute("aria-pressed",S.sel.includes(+b.dataset.k)));
     $("ok").disabled=!S.sel.length;
+    const xb=$("expbox"); if(xb) xb.hidden=!S.sel.length;
   };
   app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>toggle(+b.dataset.k));
   const commit=(picks,none=false)=>{const n=note();S.sel=[];S.note="";o.onCommit(picks,n,none)};
@@ -927,7 +1062,7 @@ function results(){
     ${G.mine?shareCard:""}
     <div class="stack" id="recap"><h2>Votre récapitulatif</h2>
       <p class="small muted">Touchez « Modifier » pour changer une réponse : le résultat est recalculé aussitôt.</p>
-      <div class="recap">${S.hist.map(h=>{const q=QBY[h.qid];return `<div class="recap-row"><div style="min-width:0"><span class="muted small">${esc(q.theme.name)} · ${esc(q.text)}</span><br>${esc(ansText(h))}${h.note?`<br><span class="muted">« ${esc(h.note)} »</span>`:""}</div><button class="linkbtn" data-edit="${esc(h.qid)}">Modifier</button></div>`}).join("")}
+      <div class="recap">${S.hist.map(h=>{const q=QBY[h.qid];return `<div class="recap-row"><div style="min-width:0"><span class="muted small">${esc(q.theme.name)} · ${esc(q.text)}</span><br>${esc(ansText(h))}${h.note?`<br><span class="muted">« ${esc(h.note)} »</span>`:""}${EXP[h.qid]?`<details class="exp small" style="margin-top:6px"><summary>Ce que disent les études</summary>${expHtml(h.qid)}</details>`:""}</div><button class="linkbtn" data-edit="${esc(h.qid)}">Modifier</button></div>`}).join("")}
         <div class="recap-row"><div><span class="muted small">Vos priorités</span><br>${esc(prioNames.join(", "))}</div><button class="linkbtn" id="editprio">Modifier</button></div></div>
       <div class="row"><button class="btn ghost" id="copy">Copier mon récapitulatif</button><span class="small muted" id="cmsg"></span></div>
       <textarea id="recaptxt" readonly hidden></textarea></div>
@@ -1132,6 +1267,7 @@ function method(){
       <li><b>Candidats.</b> Règle : les dix premiers de la moyenne des sondages de <a href="https://votons-2027.fr/sondages" target="_blank" rel="noopener">Votons</a> (12 décembre 2026), à condition d'être candidat déclaré et d'avoir un programme documenté (par Poligraph, Votons ou le site du candidat). Exceptions : Éric Zemmour (3,2 %) remplit ces critères mais n'est pas inclus, par choix de l'auteur de la boussole ; Teddy Riner (2,3 %) n'est pas inclus car il n'a fait que des déclarations générales. Cela donne huit candidats, de Marine Le Pen (31,8 %) à Dominique de Villepin (1,9 %). Marine Tondelier s'est retirée le 13 décembre 2026, après le vote des adhérents des Écologistes en faveur d'un soutien à Jean-Luc Mélenchon. La liste officielle sera arrêtée par le Conseil constitutionnel après les parrainages.</li>
       <li><b>Positions.</b> En priorité les mesures recensées par <a href="https://poligraph.fr/elections/presidentielle-2027/candidats" target="_blank" rel="noopener">Poligraph</a> et <a href="https://votons-2027.fr/themes/securite" target="_blank" rel="noopener">Votons</a>, qui renvoient aux programmes et sites de campagne. À défaut, articles de presse. Chaque position est liée à sa source. Les thèmes Éducation et Innovation, recherche et IA ont été ajoutés le 12 décembre 2026.</li>
       <li><b>Parcours commun.</b> ${CORE} questions, les mêmes pour tout le monde et dans le même ordre, puis vos cinq priorités : une question pour chacun des ${T.length} thèmes (${esc(T.map(t=>t.name.toLowerCase()).join(", "))}), puis trois questions supplémentaires (Smic, droit du sol, niveau scolaire). Dans chaque thème, la question retenue est celle sur laquelle le plus de candidats ont une position et où ils divergent le plus, tous candidats comptés à égalité. Seules les questions de départage, à la fin, dépendent de vos réponses. Tous les candidats ne se sont pas prononcés sur tout : une question sans position documentée pour un candidat est simplement ignorée dans son score.</li>
+      <li><b>Ce que disent les études.</b> Sur les questions du parcours commun, un encadré s'ouvre une fois votre réponse choisie, pour ne pas l'influencer. Il présente des faits tirés de sources publiques (Cour des comptes, COR, DEPP, RTE, INSEE…) et, quand les experts ne sont pas d'accord, les principales analyses en présence, attribuées et sourcées. Il ne désigne jamais de « bonne » réponse ; quand une question relève surtout des valeurs, il le dit. Il n'entre pas dans le calcul.</li>
       <li><b>Score.</b> Accord de 100 % pour une réponse identique à la position du candidat, 0 % pour l'extrême opposé. Deux options cochées donnent une réponse intermédiaire. « Je ne sais pas, ou aucune réponse ne me convient » ne compte pas dans le score. Les anciennes réponses « Sans avis tranché » ont été converties en « Je ne sais pas » (13 décembre 2026), car elles rapprochaient à tort des candidats modérés. Vos cinq priorités comptent double. Pour éviter qu'un candidat peu documenté soit surclassé, chaque score est légèrement ramené vers 50 % (comme si deux réponses neutres s'y ajoutaient) ; l'indice de fiabilité dépend du nombre de sujets comparés. Si les deux premiers sont à 8 points ou moins, la boussole propose jusqu'à cinq questions de départage, choisies là où ces deux candidats divergent. Les commentaires ne changent pas le score : ils figurent dans votre récapitulatif. Sous ${MIN_COMMON} sujets en commun, le résultat est signalé comme peu fiable. Pour chaque candidat, la boussole indique sur combien de vos réponses il a pu être comparé, ainsi que les sujets où vous êtes le plus d'accord et le plus en désaccord.</li>
       <li><b>Mises à jour.</b> Les positions sont revérifiées chaque mois. À votre retour, la boussole signale les positions qui ont changé sur les questions auxquelles vous avez répondu, ainsi que les candidats retirés ou ajoutés.</li>
       <li><b>Groupe.</b> Partager son profil est facultatif. Un groupe est désigné par un code aléatoire contenu dans son lien. Un profil partagé (prénom, réponses, commentaires, priorités) est visible par toutes les personnes qui ont ce lien ; chacun peut retirer le sien à tout moment, depuis l'appareil où il l'a créé. Les scores du groupe sont recalculés avec les positions à jour des candidats.</li>
