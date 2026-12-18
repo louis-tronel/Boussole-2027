@@ -68,7 +68,18 @@ body:has(.qnav) .fbbtn{bottom:92px}body:has(.qnav) .fbpanel{bottom:152px}
 .compass{width:clamp(110px,24vw,170px);height:auto;color:var(--ink)}
 .compass .needle{transform-origin:100px 100px;animation:seek 3.2s cubic-bezier(.3,1.6,.5,1) .2s both}
 @keyframes seek{0%{transform:rotate(-140deg)}55%{transform:rotate(38deg)}100%{transform:rotate(22deg)}}
-@media (max-width:560px){.hero{grid-template-columns:1fr}.compass{order:-1;width:96px}}
+@media (max-width:560px){
+  .hero{grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+  .hero h1{font-size:2.9rem}
+  .hero .eyebrow{font-size:.8rem}
+  .hero p.lead{font-size:.98rem;line-height:1.45}
+  .compass{width:72px;margin-top:22px}
+  .intro{gap:18px!important}
+  .intro .btn{padding:12px 20px;font-size:.98rem}
+  .intro .stack{gap:8px}
+  .intro p.lead{font-size:.98rem;line-height:1.45}
+  .pbars{gap:7px}.pbars li{font-size:.88rem;row-gap:2px}
+  .polls{padding:16px!important}}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .fact{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .fact b{display:block;font-family:var(--display);font-size:1.7rem;letter-spacing:-.02em;line-height:1.1}
@@ -181,6 +192,9 @@ select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--
 .steps li::before{content:counter(st);grid-row:span 2;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--brass);color:var(--brass);display:grid;place-items:center;font-family:var(--display);font-weight:700}
 .steps b{font-family:var(--display);font-size:1.08rem}
 .steps span{color:var(--muted)}
+@media (max-width:560px){.steps{gap:8px}.steps li{grid-template-columns:26px minmax(0,1fr);column-gap:10px;row-gap:0}
+  .steps li::before{width:26px;height:26px;font-size:.85rem}.steps b{font-size:.98rem}.steps span{font-size:.9rem;line-height:1.4}
+  #grpslot .btn{padding:10px 18px;font-size:.95rem}}
 /* Carte du candidat le plus proche : le seul moment appuyé de la page */
 .winner{box-shadow:var(--shadow);border:1px solid var(--line);border-top:0;position:relative;overflow:hidden}
 .winner::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,#1e3aaa 0 33.33%,var(--flagw) 33.33% 66.66%,#e2323c 66.66%)}
@@ -833,10 +847,10 @@ function groupLink(){
 
 function intro(){
   const started=S.hist.length>0;
-  app.innerHTML=`<div class="stack fade" style="gap:28px">
+  app.innerHTML=`<div class="stack fade intro" style="gap:28px">
     <div class="hero"><div class="stack"><span class="eyebrow">Présidentielle 2027, données au ${UPDATED}</span>
       <h1>Boussole<br>2027</h1>
-      <p class="lead">${CORE} questions et vos priorités, pour savoir de quels candidats vous êtes le plus proche. Tout le monde répond aux mêmes questions, et vous pouvez comparer votre profil avec celui de vos proches.</p></div>
+</div>
       <svg class="compass" viewBox="0 0 200 200" aria-hidden="true">
   <circle cx="100" cy="100" r="92" fill="var(--paper)" stroke="var(--brass)" stroke-width="5"/>
   <circle cx="100" cy="100" r="78" fill="none" stroke="var(--line)" stroke-width="1.5"/>
@@ -846,14 +860,15 @@ function intro(){
   <g class="needle"><path d="M100 30 L112 100 L100 108 L88 100 Z" fill="var(--red)"/><path d="M100 170 L112 100 L100 92 L88 100 Z" fill="currentColor" opacity=".85"/></g>
   <circle cx="100" cy="100" r="6" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/>
 </svg></div>
+    <p class="lead" style="margin:-8px 0 0">${CORE} questions et vos priorités pour savoir de quels candidats vous êtes le plus proche, puis vous comparer à vos proches. Les mêmes questions pour tout le monde.</p>
     <div class="row"><button class="btn accent" id="go">${started?(done()?"Voir mes résultats":"Reprendre"):"Commencer le questionnaire"}</button>
-      ${started?'<button class="btn ghost" id="reset">Recommencer à zéro</button>':""}
+      ${started?'<button class="linkbtn small" id="reset">Recommencer à zéro</button>':""}
       <span id="grpslot">${groupLink()}</span></div>
     ${G.code?"":`<details class="small"><summary>Rejoindre le groupe de vos proches avec un code</summary><div class="stack" style="gap:8px;margin-top:8px">${joinForm("ij")}</div></details>`}
-    <ol class="steps">
+    ${started?"":`<ol class="steps">
       <li><b>Répondez</b><span>${CORE} questions, environ 8 minutes, les mêmes pour tout le monde.</span></li>
       <li><b>Choisissez vos priorités</b><span>Cinq thèmes, qui comptent double.</span></li>
-      <li><b>Comparez</b><span>Avec les ${C.length} candidats en tête des sondages, puis avec vos proches.</span></li></ol>
+      <li><b>Comparez</b><span>Avec les ${C.length} candidats en tête des sondages, puis avec vos proches.</span></li></ol>`}
     ${pollsHtml()}
     <div class="themes">${T.map(t=>`<span>${esc(t.name)}</span>`).join("")}</div>
     <p class="notice small">Chaque position de candidat est liée à sa source. Vos réponses restent privées tant que vous ne choisissez pas de les partager avec le groupe, à la fin. Le résultat indique une proximité d'idées, pas une consigne de vote.</p>
