@@ -211,6 +211,13 @@ select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--
 .ibtn[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink)}
 .info{background:var(--accent-soft);border-radius:12px;padding:12px 14px;line-height:1.55}
 .info b{display:block;margin-bottom:2px}
+.pbars{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.pbars li{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n v" "t t";row-gap:3px;font-size:.92rem}
+.pbars .pn{grid-area:n}.pbars .pv{grid-area:v;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pbars .pt{grid-area:t;height:10px;background:var(--line);border-radius:0 4px 4px 0;overflow:hidden}
+.pbars .pt i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0}
+.pbars li:hover .pt i{filter:brightness(1.15)}
+@media (min-width:640px){.pbars li{grid-template-columns:12em 1fr 4em;grid-template-areas:"n t v";column-gap:12px;align-items:center}.pbars .pv{text-align:right}}
 .exp{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface)}
 .exp summary{cursor:pointer;font-weight:600;color:var(--accent)}
 .exp ul{margin:4px 0 8px;padding-left:18px;display:grid;gap:6px}
@@ -714,6 +721,20 @@ function expHtml(qid){
     ${e.values?`<p class="exval">${esc(e.values)}</p>`:""}
     <p class="exfoot">Sources publiques et analyses d'horizons différents, choisies pour éclairer, pas pour dire la bonne réponse.</p>`;
 }
+// Derniers sondages : moyenne des intentions de vote au 1er tour (Votons), dix premiers. Mis à jour par la tâche mensuelle.
+const POLLS = {date:"18 décembre 2026", url:"https://votons-2027.fr/sondages", rows:[
+  ["Marine Le Pen","Rassemblement national",31.7],["Jean-Luc Mélenchon","La France insoumise",17.9],["David Lisnard","Nouvelle Énergie",13.5],
+  ["Raphaël Glucksmann","Place publique",9.9],["Édouard Philippe","Horizons",8.4],["Gabriel Attal","Renaissance",4.1],
+  ["Bruno Retailleau","Les Républicains",4.0],["Éric Zemmour","Reconquête",3.1],["Teddy Riner","La France qu'on veut",2.0],
+  ["Dominique de Villepin","La France humaniste",1.9]]};
+function pollsHtml(){
+  const max=Math.max(...POLLS.rows.map(r=>r[2])), fr=v=>v.toLocaleString("fr-FR",{minimumFractionDigits:1});
+  return `<div class="card stack polls" style="gap:12px"><div class="stack" style="gap:2px"><h3>Les derniers sondages</h3>
+    <span class="small muted">Intentions de vote au premier tour, moyenne des sondages au ${esc(POLLS.date)}</span></div>
+    <ul class="pbars" aria-label="Intentions de vote au premier tour, en pourcentage">${POLLS.rows.map(([n,p,v])=>
+      `<li title="${esc(n)} (${esc(p)}) : ${fr(v)} %"><span class="pn">${esc(n)}</span><span class="pt"><i style="width:${(100*v/max).toFixed(1)}%"></i></span><span class="pv">${fr(v)} %</span></li>`).join("")}</ul>
+    <p class="small muted">Un sondage n'est pas une prédiction : marge d'erreur de 1 à 3 points. Source : <a href="${esc(POLLS.url)}" target="_blank" rel="noopener">moyenne Votons</a>.</p></div>`;
+}
 const CORE_Q = ["age","succ","dep","eff","prod","rech","loyers","medecins","choixecole","flux","ue","defeu","ukr","epr","enr","penal","cannabis","propor","smic","sol","niveau"];
 const CORE = CORE_Q.length, NQ = CORE + 1, MAX_REFINE = 5; // 21 questions + les priorités, puis jusqu'à 5 questions de départage
 const VALS = [2,1,0,-1,-2], LET = ["A","B","C","D","E"];
@@ -818,6 +839,7 @@ function intro(){
       <li><b>Répondez</b><span>${CORE} questions, environ 8 minutes, les mêmes pour tout le monde.</span></li>
       <li><b>Choisissez vos priorités</b><span>Cinq thèmes, qui comptent double.</span></li>
       <li><b>Comparez</b><span>Avec les ${C.length} candidats en tête des sondages, puis avec vos proches.</span></li></ol>
+    ${pollsHtml()}
     <div class="themes">${T.map(t=>`<span>${esc(t.name)}</span>`).join("")}</div>
     <p class="notice small">Chaque position de candidat est liée à sa source. Vos réponses restent privées tant que vous ne choisissez pas de les partager avec le groupe, à la fin. Le résultat indique une proximité d'idées, pas une consigne de vote.</p>
     <div class="row"><button class="linkbtn" id="fiches">Positions des candidats</button><button class="linkbtn" id="m">Méthode et sources</button></div></div>`;
@@ -1067,6 +1089,7 @@ function results(){
         <div class="recap-row"><div><span class="muted small">Vos priorités</span><br>${esc(prioNames.join(", "))}</div><button class="linkbtn" id="editprio">Modifier</button></div></div>
       <div class="row"><button class="btn ghost" id="copy">Copier mon récapitulatif</button><span class="small muted" id="cmsg"></span></div>
       <textarea id="recaptxt" readonly hidden></textarea></div>
+    ${pollsHtml()}
     ${voteInfo()}
     <div class="row"><button class="btn ghost" id="redo">Recommencer</button><button class="linkbtn" id="m">Méthode et sources</button></div></div>`;
   const ack=$("ackchg"); if(ack) ack.onclick=()=>{saveSeen();render()};
