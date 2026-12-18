@@ -211,13 +211,19 @@ select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--
 .ibtn[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink)}
 .info{background:var(--accent-soft);border-radius:12px;padding:12px 14px;line-height:1.55}
 .info b{display:block;margin-bottom:2px}
-.pbars{list-style:none;margin:0;padding:0;display:grid;gap:9px}
-.pbars li{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n v" "t t";row-gap:3px;font-size:.92rem}
+.pbars{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pbars li{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n v" "t t";row-gap:4px;font-size:.92rem}
 .pbars .pn{grid-area:n}.pbars .pv{grid-area:v;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pbars .pt{grid-area:t;height:10px;background:var(--line);border-radius:0 4px 4px 0;overflow:hidden}
-.pbars .pt i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0}
-.pbars li:hover .pt i{filter:brightness(1.15)}
-@media (min-width:640px){.pbars li{grid-template-columns:12em 1fr 4em;grid-template-areas:"n t v";column-gap:12px;align-items:center}.pbars .pv{text-align:right}}
+.pbars .pd{display:inline-block;min-width:4.2em;margin-left:8px;text-align:right;font-size:.85em;color:var(--muted)}
+.pbars .pd.up,.pbars .pd.down{color:var(--ink);font-weight:600}
+.pbars .pt{grid-area:t;position:relative;height:14px;margin:0 7px}
+.pbars .pt::before{content:"";position:absolute;left:-7px;right:-7px;top:6px;height:2px;background:var(--line);border-radius:2px}
+.pbars .pt b{position:absolute;top:5px;height:4px;background:var(--accent);opacity:.45;border-radius:2px}
+.dot{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--paper)}
+.dot.hollow{background:var(--paper);border:2px solid var(--accent);box-sizing:border-box}
+.plegend{display:flex;gap:16px}.plegend span{display:inline-flex;align-items:center;gap:6px}.plegend .dot{position:static;margin:0;box-shadow:none}
+.pbars li:hover .dot{transform:scale(1.15)}
+@media (min-width:640px){.pbars li{grid-template-columns:12em 1fr 8.5em;grid-template-areas:"n t v";column-gap:14px;align-items:center}.pbars .pv{text-align:right}}
 .exp{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface)}
 .exp summary{cursor:pointer;font-weight:600;color:var(--accent)}
 .exp ul{margin:4px 0 8px;padding-left:18px;display:grid;gap:6px}
@@ -721,19 +727,28 @@ function expHtml(qid){
     ${e.values?`<p class="exval">${esc(e.values)}</p>`:""}
     <p class="exfoot">Sources publiques et analyses d'horizons différents, choisies pour éclairer, pas pour dire la bonne réponse.</p>`;
 }
-// Derniers sondages : moyenne des intentions de vote au 1er tour (Votons), dix premiers. Mis à jour par la tâche mensuelle.
+// Derniers sondages : moyenne Votons des intentions de vote au 1er tour, dix premiers, avec l'évolution sur un mois
+// (colonne « Évolution » de Votons : moyenne des 30 derniers jours comparée aux 30 précédents). Mis à jour par la tâche mensuelle.
 const POLLS = {date:"18 décembre 2026", url:"https://votons-2027.fr/sondages", rows:[
-  ["Marine Le Pen","Rassemblement national",31.7],["Jean-Luc Mélenchon","La France insoumise",17.9],["David Lisnard","Nouvelle Énergie",13.5],
-  ["Raphaël Glucksmann","Place publique",9.9],["Édouard Philippe","Horizons",8.4],["Gabriel Attal","Renaissance",4.1],
-  ["Bruno Retailleau","Les Républicains",4.0],["Éric Zemmour","Reconquête",3.1],["Teddy Riner","La France qu'on veut",2.0],
-  ["Dominique de Villepin","La France humaniste",1.9]]};
+  ["Marine Le Pen","Rassemblement national",31.7,-1.4],["Jean-Luc Mélenchon","La France insoumise",17.9,0.1],["David Lisnard","Nouvelle Énergie",13.5,6.4],
+  ["Raphaël Glucksmann","Place publique",9.9,-0.9],["Édouard Philippe","Horizons",8.4,-5.0],["Gabriel Attal","Renaissance",4.1,-3.3],
+  ["Bruno Retailleau","Les Républicains",4.0,-2.6],["Éric Zemmour","Reconquête",3.1,-0.5],["Teddy Riner","La France qu'on veut",2.0,-2.1],
+  ["Dominique de Villepin","La France humaniste",1.9,0.1]]};
+// Graphique « haltère » : point creux = il y a un mois, point plein = aujourd'hui, reliés par un trait.
 function pollsHtml(){
-  const max=Math.max(...POLLS.rows.map(r=>r[2])), fr=v=>v.toLocaleString("fr-FR",{minimumFractionDigits:1});
+  const fr=v=>v.toLocaleString("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1});
+  const max=Math.max(...POLLS.rows.map(([,,v,d])=>Math.max(v,v-d)));
+  const x=v=>(100*v/max).toFixed(2);
+  const dl=d=>Math.abs(d)<0.05?"stable":(d>0?"▲ +":"▼ −")+fr(Math.abs(d));
   return `<div class="card stack polls" style="gap:12px"><div class="stack" style="gap:2px"><h3>Les derniers sondages</h3>
-    <span class="small muted">Intentions de vote au premier tour, moyenne des sondages au ${esc(POLLS.date)}</span></div>
-    <ul class="pbars" aria-label="Intentions de vote au premier tour, en pourcentage">${POLLS.rows.map(([n,p,v])=>
-      `<li title="${esc(n)} (${esc(p)}) : ${fr(v)} %"><span class="pn">${esc(n)}</span><span class="pt"><i style="width:${(100*v/max).toFixed(1)}%"></i></span><span class="pv">${fr(v)} %</span></li>`).join("")}</ul>
-    <p class="small muted">Un sondage n'est pas une prédiction : marge d'erreur de 1 à 3 points. Source : <a href="${esc(POLLS.url)}" target="_blank" rel="noopener">moyenne Votons</a>.</p></div>`;
+    <span class="small muted">Intentions de vote au premier tour, moyenne au ${esc(POLLS.date)}, et évolution sur un mois</span></div>
+    <div class="plegend small muted" aria-hidden="true"><span><i class="dot hollow"></i>il y a un mois</span><span><i class="dot"></i>aujourd'hui</span></div>
+    <ul class="pbars" aria-label="Intentions de vote au premier tour et évolution sur un mois">${POLLS.rows.map(([n,p,v,d])=>{
+      const a=v-d, lo=Math.min(a,v), hi=Math.max(a,v);
+      return `<li title="${esc(n)} (${esc(p)}) : ${fr(v)} % aujourd'hui, ${fr(a)} % il y a un mois">
+        <span class="pn">${esc(n)}</span><span class="pv">${fr(v)} %<span class="pd ${d>0.05?"up":d<-0.05?"down":""}">${dl(d)}</span></span>
+        <span class="pt" aria-hidden="true"><b style="left:${x(lo)}%;width:${(x(hi)-x(lo)).toFixed(2)}%"></b><i class="dot hollow" style="left:${x(a)}%"></i><i class="dot" style="left:${x(v)}%"></i></span></li>`}).join("")}</ul>
+    <p class="small muted">Un sondage n'est pas une prédiction : marge d'erreur de 1 à 3 points. Évolution : moyenne des 30 derniers jours comparée à celle des 30 jours précédents. Source : <a href="${esc(POLLS.url)}" target="_blank" rel="noopener">moyenne Votons</a>.</p></div>`;
 }
 const CORE_Q = ["age","succ","dep","eff","prod","rech","loyers","medecins","choixecole","flux","ue","defeu","ukr","epr","enr","penal","cannabis","propor","smic","sol","niveau"];
 const CORE = CORE_Q.length, NQ = CORE + 1, MAX_REFINE = 5; // 21 questions + les priorités, puis jusqu'à 5 questions de départage
@@ -1089,7 +1104,6 @@ function results(){
         <div class="recap-row"><div><span class="muted small">Vos priorités</span><br>${esc(prioNames.join(", "))}</div><button class="linkbtn" id="editprio">Modifier</button></div></div>
       <div class="row"><button class="btn ghost" id="copy">Copier mon récapitulatif</button><span class="small muted" id="cmsg"></span></div>
       <textarea id="recaptxt" readonly hidden></textarea></div>
-    ${pollsHtml()}
     ${voteInfo()}
     <div class="row"><button class="btn ghost" id="redo">Recommencer</button><button class="linkbtn" id="m">Méthode et sources</button></div></div>`;
   const ack=$("ackchg"); if(ack) ack.onclick=()=>{saveSeen();render()};
