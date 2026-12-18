@@ -1009,7 +1009,7 @@ function shareBox(){
   return `<p class="small">Partagez votre profil avec le groupe. Les personnes qui ont le lien verront vos réponses, vos commentaires et vos résultats.</p>
     <label class="stack" style="gap:6px"><span class="small">Prénom affiché dans le groupe</span>
       <input id="label" maxlength="40" autocomplete="given-name" value="${esc(G.pendingLabel||"")}"></label>
-    <p class="small muted">Les profils partagés sont enregistrés sur le serveur de la Boussole, géré par son auteur. Utilisez un prénom ou un surnom. Vous pouvez retirer votre profil à tout moment.</p>
+    <p class="small muted">Votre profil est chiffré avec le code du groupe avant d'être envoyé : seuls ceux qui ont ce code peuvent le lire, pas même l'auteur de la Boussole. Vous pouvez le retirer à tout moment.</p>
     <div class="row"><button class="btn accent" id="share">Partager avec le groupe</button><button class="linkbtn" id="grp2">Voir le groupe sans partager</button></div>${msg}`;
 }
 
@@ -1134,8 +1134,32 @@ function bindShare(){
     u.dataset.confirm="1"; u.textContent="Confirmer le retrait";};
 }
 
+// Chiffrement des profils : clé et identifiant de groupe tirés du code (PBKDF2), profils chiffrés en AES-GCM.
+// Le code ne quitte jamais l'appareil ; le serveur ne voit que l'identifiant dérivé et des blocs chiffrés.
+const KDF={salt:"boussole2027-v2",iter:150000}, te=new TextEncoder(), td=new TextDecoder();
+const b64=u=>{let s="";u.forEach(b=>s+=String.fromCharCode(b));return btoa(s)}, unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let gkeyCache=null;
+async function gkeys(){
+  if(gkeyCache&&gkeyCache.code===G.code) return gkeyCache;
+  const base=await crypto.subtle.importKey("raw",te.encode(G.code),"PBKDF2",false,["deriveBits"]);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:te.encode(KDF.salt),iterations:KDF.iter,hash:"SHA-256"},base,512));
+  const key=await crypto.subtle.importKey("raw",bits.slice(0,32),"AES-GCM",false,["encrypt","decrypt"]);
+  gkeyCache={code:G.code,key,gid:Array.from(bits.slice(32),b=>b.toString(16).padStart(2,"0")).join("")};
+  return gkeyCache;
+}
+async function seal(obj){const {key}=await gkeys(), iv=crypto.getRandomValues(new Uint8Array(12));
+  return {iv:b64(iv),ct:b64(new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,te.encode(JSON.stringify(obj)))))}}
+async function unseal(m){const {key}=await gkeys();
+  return JSON.parse(td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(m.iv)},key,unb64(m.ct))))}
+// Un profil déchiffré vient d'un autre membre : on ne garde que des champs propres.
+function cleanMember(id,p,updated){
+  if(!p||typeof p.label!=="string"||!Array.isArray(p.hist)||!Array.isArray(p.prio)) return null;
+  const hist=p.hist.filter(h=>h&&typeof h.qid==="string"&&QBY[h.qid]).slice(0,60).map(h=>clean({qid:h.qid,
+    picks:Array.isArray(h.picks)?h.picks.filter(i=>Number.isInteger(i)&&i>=0&&i<=4).slice(0,2):[],note:typeof h.note==="string"?h.note.slice(0,500):"",...(h.none===true?{none:true}:{})}));
+  return {id,label:p.label.slice(0,40),hist,prio:p.prio.filter(t=>typeof t==="string").slice(0,NPRIO),updated};
+}
 async function api(method,body){
-  const url="/api/group"+(method==="GET"?"?g="+encodeURIComponent(G.code):"");
+  const url="/api/group"+(method==="GET"?"?h="+(await gkeys()).gid:"");
   const r=await fetch(url,{method,headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined});
   const j=await r.json().catch(()=>({}));
   if(!r.ok) throw Object.assign(new Error(j.error||"erreur"),{status:r.status});
@@ -1143,7 +1167,9 @@ async function api(method,body){
 }
 async function loadGroup(){
   if(!G.code) return;
-  try{ const j=await api("GET"); G.members=(j.members||[]).map(m=>Array.isArray(m.hist)?{...m,hist:m.hist.map(clean)}:m); G.error=""; }
+  try{ const j=await api("GET"); const out=[];
+    for(const m of j.members||[]){ try{ const c=cleanMember(m.id,await unseal(m),m.updated); if(c) out.push(c) }catch(e){} }
+    G.members=out; G.error=""; }
   catch(e){ G.error="Le groupe n'est pas joignable pour le moment"+(e.message&&e.message!=="erreur"?" : "+e.message:"."); }
   G.loaded=true;
   const mine=G.members.find(m=>m.id===G.uid); G.mine=mine?{label:mine.label}:null;
@@ -1156,7 +1182,7 @@ async function saveProfile(label){
   if(!G.code||!done()) return;
   G.saveMsg="Enregistrement…"; refreshShareBox();
   const profile={label:label.slice(0,40),hist:S.hist.map(h=>({qid:h.qid,picks:h.none?[]:h.picks,note:(h.note||"").slice(0,500),...(h.none?{none:true}:{})})),prio:S.prio};
-  try{ await api("POST",{g:G.code,id:G.uid,secret:G.secret,profile}); G.mine={label:profile.label}; G.saveMsg="Profil enregistré.";
+  try{ await api("POST",{h:(await gkeys()).gid,id:G.uid,secret:G.secret,...(await seal(profile))}); G.mine={label:profile.label}; G.saveMsg="Profil enregistré.";
     const i=G.members.findIndex(m=>m.id===G.uid); const row={id:G.uid,...profile}; if(i<0)G.members.push(row); else G.members[i]=row; }
   catch(e){ G.saveMsg = e.status===409?"Le groupe est complet (30 profils au maximum)."
       : e.status===403?"Ce profil a été créé depuis un autre appareil : il ne peut être modifié que depuis celui-ci."
@@ -1164,7 +1190,7 @@ async function saveProfile(label){
   refreshShareBox();
 }
 async function removeProfile(){
-  try{ await api("DELETE",{g:G.code,id:G.uid,secret:G.secret}); G.mine=null; G.members=G.members.filter(m=>m.id!==G.uid); G.saveMsg="Votre profil a été retiré du groupe."; }
+  try{ await api("DELETE",{h:(await gkeys()).gid,id:G.uid,secret:G.secret}); G.mine=null; G.members=G.members.filter(m=>m.id!==G.uid); G.saveMsg="Votre profil a été retiré du groupe."; }
   catch(e){ G.saveMsg="Le retrait a échoué. Réessayez dans un instant."; }
   if(S.view==="group") render(); else refreshShareBox();
 }
@@ -1269,7 +1295,7 @@ function method(){
       <li><b>Positions.</b> En priorité les mesures recensées par <a href="https://poligraph.fr/elections/presidentielle-2027/candidats" target="_blank" rel="noopener">Poligraph</a> et <a href="https://votons-2027.fr/themes/securite" target="_blank" rel="noopener">Votons</a>, qui renvoient aux programmes et sites de campagne. À défaut, articles de presse. Chaque position est liée à sa source. Les thèmes Éducation et Innovation, recherche et IA ont été ajoutés le 12 décembre 2026.</li>
       <li><b>Parcours commun.</b> ${CORE} questions, les mêmes pour tout le monde et dans le même ordre, puis vos cinq priorités : une question pour chacun des ${T.length} thèmes (${esc(T.map(t=>t.name.toLowerCase()).join(", "))}), puis trois questions supplémentaires (Smic, droit du sol, niveau scolaire). Dans chaque thème, la question retenue est celle sur laquelle le plus de candidats ont une position et où ils divergent le plus, tous candidats comptés à égalité. Seules les questions de départage, à la fin, dépendent de vos réponses. Tous les candidats ne se sont pas prononcés sur tout : une question sans position documentée pour un candidat est simplement ignorée dans son score.</li>
       <li><b>Ce que disent les études.</b> Sur les questions du parcours commun, un encadré s'ouvre une fois votre réponse choisie, pour ne pas l'influencer. Il présente des faits tirés de sources publiques (Cour des comptes, COR, DEPP, RTE, INSEE…) et, quand les experts ne sont pas d'accord, les principales analyses en présence, attribuées et sourcées. Il ne désigne jamais de « bonne » réponse ; quand une question relève surtout des valeurs, il le dit. Il n'entre pas dans le calcul.</li>
-      <li><b>Vos données.</b> Vos réponses restent dans votre navigateur tant que vous ne les partagez pas. Si vous les partagez avec un groupe, votre prénom ou surnom, vos réponses, vos nuances et vos priorités sont enregistrés sur le serveur de la Boussole (hébergé par Vercel et Upstash), géré par son auteur : seuls les membres qui ont le code du groupe les voient dans l'application, mais l'auteur peut techniquement y accéder. Un groupe inactif est effacé au bout d'environ 13 mois, et « Retirer mon profil du groupe » supprime le vôtre aussitôt. Les messages envoyés avec le bouton « Donner un avis » sont lus par l'auteur.</li>
+      <li><b>Vos données.</b> Vos réponses restent dans votre navigateur tant que vous ne les partagez pas. Si vous les partagez avec un groupe, votre prénom ou surnom, vos réponses, vos nuances et vos priorités sont chiffrés dans votre navigateur avec une clé tirée du code du groupe (PBKDF2 et AES-GCM), avant d'être enregistrés sur le serveur de la Boussole (Vercel et Upstash). Le code ne quitte jamais votre appareil : le serveur ne reçoit qu'un identifiant qui en est dérivé et des données illisibles. Sans le code, personne ne peut lire un groupe, pas même l'auteur du site ; en contrepartie, un code perdu ne se récupère pas. Un groupe inactif est effacé au bout d'environ 13 mois, et « Retirer mon profil du groupe » supprime le vôtre aussitôt. Les messages envoyés avec le bouton « Donner un avis » ne sont pas chiffrés : ils sont lus par l'auteur.</li>
       <li><b>Score.</b> Accord de 100 % pour une réponse identique à la position du candidat, 0 % pour l'extrême opposé. Deux options cochées donnent une réponse intermédiaire. « Je ne sais pas, ou aucune réponse ne me convient » ne compte pas dans le score. Les anciennes réponses « Sans avis tranché » ont été converties en « Je ne sais pas » (13 décembre 2026), car elles rapprochaient à tort des candidats modérés. Vos cinq priorités comptent double. Pour éviter qu'un candidat peu documenté soit surclassé, chaque score est légèrement ramené vers 50 % (comme si deux réponses neutres s'y ajoutaient) ; l'indice de fiabilité dépend du nombre de sujets comparés. Si les deux premiers sont à 8 points ou moins, la boussole propose jusqu'à cinq questions de départage, choisies là où ces deux candidats divergent. Les commentaires ne changent pas le score : ils figurent dans votre récapitulatif. Sous ${MIN_COMMON} sujets en commun, le résultat est signalé comme peu fiable. Pour chaque candidat, la boussole indique sur combien de vos réponses il a pu être comparé, ainsi que les sujets où vous êtes le plus d'accord et le plus en désaccord.</li>
       <li><b>Mises à jour.</b> Les positions sont revérifiées chaque mois. À votre retour, la boussole signale les positions qui ont changé sur les questions auxquelles vous avez répondu, ainsi que les candidats retirés ou ajoutés.</li>
       <li><b>Groupe.</b> Partager son profil est facultatif. Un groupe est désigné par un code aléatoire contenu dans son lien. Un profil partagé (prénom, réponses, commentaires, priorités) est visible par toutes les personnes qui ont ce lien ; chacun peut retirer le sien à tout moment, depuis l'appareil où il l'a créé. Les scores du groupe sont recalculés avec les positions à jour des candidats.</li>
