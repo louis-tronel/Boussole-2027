@@ -13,3 +13,11 @@
 - Chaque question : `{id, s, text, o[5], p:{candidat:[valeur, résumé, URL]}}`, valeurs de `o[0]`=+2 à `o[4]`=−2 ; `o[2]` peut être `null`.
 - Ne pas réordonner `o` : l'ordre affiché est mélangé pour chaque personne, mais les réponses enregistrées pointent vers les indices.
 - Ne pas toucher à `api/` ni au code de chiffrement des groupes.
+
+## Sondages (objet POLLS, graphique de l'accueil)
+- Source : moyenne de votons-2027.fr/sondages (10 premiers, évolution sur un mois = colonne « Évolution »).
+- **Uniquement des instituts français reconnus, soumis au contrôle de la Commission des sondages** (Ifop, Ipsos BVA, Elabe, Odoxa, OpinionWay, Toluna Harris Interactive, Cluster17, YouGov France, Viavoice, CSA, Verian…).
+  Si la moyenne intègre un sondage d'un institut inconnu, étranger, militant, d'une consultation en ligne ou d'un sondage sans notice
+  à la Commission des sondages, recalculer la moyenne sans lui (sondages des 45 derniers jours, pondérés par la taille d'échantillon)
+  ou, à défaut, ne pas mettre à jour et le signaler.
+- Garde-fous : ne pas publier si un candidat bouge de plus de 5 points en un jour sans sondage nouveau qui l'explique.
