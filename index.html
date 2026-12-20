@@ -762,11 +762,11 @@ function expHtml(qid){
 }
 // Derniers sondages : moyenne Votons des intentions de vote au 1er tour, dix premiers, avec l'évolution sur un mois
 // (colonne « Évolution » de Votons : moyenne des 30 derniers jours comparée aux 30 précédents). Mis à jour par la tâche mensuelle.
-const POLLS = {date:"18 décembre 2026", url:"https://votons-2027.fr/sondages", rows:[
-  ["Marine Le Pen","Rassemblement national",31.7,-1.4],["Jean-Luc Mélenchon","La France insoumise",17.9,0.1],["David Lisnard","Nouvelle Énergie",13.5,6.4],
-  ["Raphaël Glucksmann","Place publique",9.9,-0.9],["Édouard Philippe","Horizons",8.4,-5.0],["Gabriel Attal","Renaissance",4.1,-3.3],
-  ["Bruno Retailleau","Les Républicains",4.0,-2.6],["Éric Zemmour","Reconquête",3.1,-0.5],["Teddy Riner","La France qu'on veut",2.0,-2.1],
-  ["Dominique de Villepin","La France humaniste",1.9,0.1]]};
+const POLLS = {date:"20 décembre 2026", url:"https://votons-2027.fr/sondages", rows:[
+  ["Marine Le Pen","Rassemblement national",31.6,-1.1],["Jean-Luc Mélenchon","La France insoumise",17.9,0],["David Lisnard","Nouvelle Énergie",13.6,6.4],
+  ["Raphaël Glucksmann","Place publique",9.8,-0.9],["Édouard Philippe","Horizons",8.1,-4.6],["Gabriel Attal","Renaissance",3.8,-2.8],
+  ["Bruno Retailleau","Les Républicains",3.7,-2.4],["Éric Zemmour","Reconquête",3.0,-0.4],["Teddy Riner","La France qu'on veut",2.0,-2.4],
+  ["Dominique de Villepin","La France humaniste",1.9,0.3]]};
 // Graphique « haltère » : point creux = il y a un mois, point plein = aujourd'hui, reliés par un trait.
 function pollsHtml(){
   const fr=v=>v.toLocaleString("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -1119,8 +1119,9 @@ function results(){
   const CH=changes(); if(!CH||!CH.length) saveSeen();
   const shareCard=`<div class="card stack ${G.mine?"":"sharecta"}" id="proches"><h2>${G.mine?"Comparer avec vos proches":G.code?"Partagez votre profil avec le groupe":"Comparez avec vos proches"}</h2><div class="stack" id="sharebox" style="gap:12px">${shareBox()}</div></div>`;
   app.innerHTML=`<div class="stack fade" style="gap:28px">
-    <div class="stack" style="gap:14px"><span class="eyebrow">Vos résultats</span>
+    <div class="stack" style="gap:14px"><div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">Vos résultats</span><button class="linkbtn small" id="tohome">← Accueil</button></div>
       <nav class="topnav" aria-label="Raccourcis">
+        <button id="nav-polls">Sondages</button>
         <button id="nav-grp">${G.code?"Le groupe":"Mes proches"}</button>
         <button id="nav-fiches">Fiches candidats</button>
         <button id="nav-cmp">Comparer</button>
@@ -1167,6 +1168,7 @@ function results(){
       <div class="row"><button class="btn ghost" id="copy">Copier mon récapitulatif</button><span class="small muted" id="cmsg"></span></div>
       <textarea id="recaptxt" readonly hidden></textarea></div>
     ${voteInfo()}
+    <div id="sondages">${pollsHtml()}</div>
     <div class="row"><button class="btn ghost" id="redo">Recommencer</button><button class="linkbtn" id="m">Méthode et sources</button></div></div>`;
   const ack=$("ackchg"); if(ack) ack.onclick=()=>{saveSeen();render()};
   $("fiches").onclick=()=>{S.view="cand";render()};
@@ -1176,6 +1178,8 @@ function results(){
   $("nav-cmp").onclick=()=>$("cmpbtn").click();
   $("nav-recap").onclick=()=>go("recap");
   $("nav-vote").onclick=()=>go("vote");
+  $("nav-polls").onclick=()=>go("sondages");
+  $("tohome").onclick=()=>{S.view="intro";render();scrollTo(0,0)};
   $("cmpbtn").onclick=()=>{S.cmpA=W.c.id;S.cmpB=(R[1]||R[0]).c.id;S.view="cmp";render()};
   app.querySelectorAll("[data-cand]").forEach(b=>b.onclick=()=>{S.cand=b.dataset.cand;S.view="cand";render()});
   const txt="Boussole 2027 — mon récapitulatif\nPriorités : "+prioNames.join(", ")+"\n\n"+
@@ -1390,7 +1394,7 @@ function cmp(){
 function method(){
   app.innerHTML=`<div class="stack" style="gap:16px">${topBack()}<div class="card stack method fade" style="gap:20px"><span class="eyebrow">Données au ${UPDATED}</span><h2>Méthode et sources</h2>
     <ul>
-      <li><b>Candidats.</b> Règle : les dix premiers de la moyenne des sondages de <a href="https://votons-2027.fr/sondages" target="_blank" rel="noopener">Votons</a> (12 décembre 2026), à condition d'être candidat déclaré et d'avoir un programme documenté (par Poligraph, Votons ou le site du candidat). Exceptions : Éric Zemmour (3,2 %) remplit ces critères mais n'est pas inclus, par choix de l'auteur de la boussole ; Teddy Riner (2,3 %) n'est pas inclus car il n'a fait que des déclarations générales. Cela donne huit candidats, de Marine Le Pen (31,8 %) à Dominique de Villepin (1,9 %). Marine Tondelier s'est retirée le 13 décembre 2026, après le vote des adhérents des Écologistes en faveur d'un soutien à Jean-Luc Mélenchon. La liste officielle sera arrêtée par le Conseil constitutionnel après les parrainages.</li>
+      <li><b>Candidats.</b> Règle : les dix premiers de la moyenne des sondages de <a href="https://votons-2027.fr/sondages" target="_blank" rel="noopener">Votons</a> (20 décembre 2026), à condition d'être candidat déclaré et d'avoir un programme documenté (par Poligraph, Votons ou le site du candidat). Exceptions : Éric Zemmour (3,0 %) remplit ces critères mais n'est pas inclus, par choix de l'auteur de la boussole ; Teddy Riner (2,0 %) n'est pas inclus car il n'a fait que des déclarations générales. Cela donne huit candidats, de Marine Le Pen (31,6 %) à Dominique de Villepin (1,9 %). Marine Tondelier s'est retirée le 13 décembre 2026, après le vote des adhérents des Écologistes en faveur d'un soutien à Jean-Luc Mélenchon. La liste officielle sera arrêtée par le Conseil constitutionnel après les parrainages.</li>
       <li><b>Positions.</b> En priorité les mesures recensées par <a href="https://poligraph.fr/elections/presidentielle-2027/candidats" target="_blank" rel="noopener">Poligraph</a> et <a href="https://votons-2027.fr/themes/securite" target="_blank" rel="noopener">Votons</a>, qui renvoient aux programmes et sites de campagne. À défaut, articles de presse. Chaque position est liée à sa source. Les thèmes Éducation et Innovation, recherche et IA ont été ajoutés le 12 décembre 2026.</li>
       <li><b>Parcours commun.</b> ${CORE} questions, les mêmes pour tout le monde et dans le même ordre, puis vos cinq priorités : une question pour chacun des ${T.length} thèmes (${esc(T.map(t=>t.name.toLowerCase()).join(", "))}), puis trois questions supplémentaires (Smic, droit du sol, niveau scolaire). Dans chaque thème, la question retenue est celle sur laquelle le plus de candidats ont une position et où ils divergent le plus, tous candidats comptés à égalité. Seules les questions de départage, à la fin, dépendent de vos réponses. Tous les candidats ne se sont pas prononcés sur tout : une question sans position documentée pour un candidat est simplement ignorée dans son score. Les réponses proposées sont affichées dans un ordre mélangé, différent pour chaque personne : la première n'est pas toujours la plus à gauche ou la plus à droite.</li>
       <li><b>Départage.</b> Si vos deux candidats les plus proches sont à 8 points ou moins, jusqu'à ${MAX_REFINE} questions de plus vous sont proposées : d'abord celles où ils répondent différemment, puis celles où un seul des deux s'est prononcé. S'il y en a moins de ${MIN_REFINE} et qu'un troisième candidat est lui aussi proche, on ajoute celles qui le départagent.</li>
