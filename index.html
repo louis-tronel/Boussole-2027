@@ -94,6 +94,7 @@ body:has(.qnav) .fbbtn{bottom:92px}body:has(.qnav) .fbpanel{bottom:152px}
 .qtext{font-family:var(--body);font-size:clamp(1.5rem,5vw,2.1rem);font-weight:700;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
 .why{font-size:.82rem;color:var(--muted)}
 .opts{display:flex;flex-direction:column;gap:10px}
+.newq{border:1.5px solid var(--accent);background:var(--accent-soft);border-radius:14px;padding:12px 14px;margin:-6px 0 -10px;line-height:1.45}
 .multi{display:flex;align-items:center;gap:10px;margin:0 0 -2px;font-size:.95rem;color:var(--ink)}
 .multi .mi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:.85rem}
 .opt{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:14px 16px;transition:transform .12s,border-color .12s,background .12s}
@@ -263,7 +264,7 @@ select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--
   <span class="small" id="fbmsg" role="status"></span></div>
 
 <script>
-const UPDATED = "14 décembre 2026";
+const UPDATED = "20 décembre 2026";
 const PG = "https://poligraph.fr/elections/presidentielle-2027/mesures/";
 const TH = "https://poligraph.fr/elections/presidentielle-2027/themes/";
 const PS = "https://www.publicsenat.fr/actualites/economie/presidentielle-que-proposent-les-candidats-pour-augmenter-les-salaires";
@@ -858,6 +859,12 @@ function groupLink(){
 
 function intro(){
   const started=S.hist.length>0;
+  // Questions nouvelles pour quelqu'un qui a déjà ses résultats : parcours commun incomplet, ou départage possible.
+  let NEWQ=null;
+  if(done()){const miss=missingCore().length;
+    if(miss) NEWQ={n:miss,why:"Elles complètent le parcours commun, pour vous comparer à vos proches."};
+    else{const R=ranked(S.hist,S.prio),rq=refineCandidates(R);
+      if(rq.length) NEWQ={n:rq.length,rq,pair:[R[0].c.id,R[1].c.id],why:`${R[0].c.name} et ${R[1].c.name} sont au coude-à-coude dans vos résultats : ces questions servent à les départager.`}}}
   app.innerHTML=`<div class="stack fade intro" style="gap:28px">
     <div class="hero"><div class="stack"><span class="eyebrow">Présidentielle 2027, données au ${UPDATED}</span>
       <h1>Boussole<br>2027</h1>
@@ -872,7 +879,9 @@ function intro(){
   <circle cx="100" cy="100" r="6" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"/>
 </svg></div>
     <p class="lead" style="margin:-8px 0 0">${CORE} questions et vos priorités pour savoir de quels candidats vous êtes le plus proche, puis vous comparer à vos proches. Les mêmes questions pour tout le monde.</p>
-    <div class="row"><button class="btn accent" id="go">${started?(done()?"Voir mes résultats":"Reprendre"):"Commencer le questionnaire"}</button>
+    ${NEWQ?`<div class="newq small"><b>Nouveau : ${NEWQ.n} question${NEWQ.n>1?"s":""} de plus pour vous.</b> ${esc(NEWQ.why)} Vos réponses sont gardées, inutile de recommencer.</div>`:""}
+    <div class="row"><button class="btn accent" id="go">${NEWQ?`Répondre ${NEWQ.n>1?"aux "+NEWQ.n+" questions":"à la question"}`:started?(done()?"Voir mes résultats":"Reprendre"):"Commencer le questionnaire"}</button>
+      ${NEWQ?'<button class="linkbtn small" id="seeres">Voir mes résultats</button>':""}
       ${started?'<button class="linkbtn small" id="reset">Recommencer à zéro</button>':""}
       <span id="grpslot">${groupLink()}</span></div>
     ${G.code?"":`<details class="small"><summary>Rejoindre le groupe de vos proches avec un code</summary><div class="stack" style="gap:8px;margin-top:8px">${joinForm("ij")}</div></details>`}
@@ -885,8 +894,9 @@ function intro(){
     <p class="notice small">Chaque position de candidat est liée à sa source. Vos réponses restent privées tant que vous ne choisissez pas de les partager avec le groupe, à la fin. Le résultat indique une proximité d'idées, pas une consigne de vote.</p>
     <div class="row"><button class="linkbtn" id="fiches">Positions des candidats</button><button class="linkbtn" id="m">Méthode et sources</button></div></div>`;
   $("fiches").onclick=()=>{S.view="cand";render()};
-  $("go").onclick=()=>{S.view=done()?"results":"q";render()};
-  if(started) $("reset").onclick=()=>{S.hist=[];S.prio=null;S.ahead=[];S.prioDraft=null;save();S.view="q";render()};
+  $("go").onclick=()=>{if(NEWQ&&NEWQ.rq){S.rq=NEWQ.rq;S.rqTotal=NEWQ.rq.length;S.rqPair=NEWQ.pair;S.shown=null;S.view="refine"}else if(NEWQ){S.shown=null;S.view="q"}else S.view=done()?"results":"q";render()};
+  const sr=$("seeres"); if(sr) sr.onclick=()=>{S.view="results";render()};
+  if(started) $("reset").onclick=()=>{if(!confirm("Effacer toutes vos réponses et recommencer le questionnaire ?"))return;S.hist=[];S.prio=null;S.ahead=[];S.prioDraft=null;save();S.view="q";render()};
   $("m").onclick=()=>{S.view="method";render()};
   bindGrp(); bindJoin("ij");
 }
@@ -1110,9 +1120,9 @@ function results(){
       <span class="small muted">Positions mises à jour (données au ${UPDATED}) sur les questions auxquelles vous avez répondu. Vos scores en tiennent déjà compte.</span>
       <ul class="chg small">${CH.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${CH.length>10?`<span class="small muted">… et ${CH.length-10} autre${CH.length-10>1?"s":""} changement${CH.length-10>1?"s":""}.</span>`:""}
       <div><button class="btn ghost" id="ackchg">Compris</button></div></div>`:""}
-    ${G.mine?"":shareCard}
     ${MORE>0?`<div class="card refine"><div class="stack" style="gap:4px"><b>Questions du parcours commun</b><span class="small muted">Tout le monde répond désormais aux mêmes ${CORE} questions, pour pouvoir se comparer. Il vous en manque ${MORE}, vos autres réponses sont conservées.</span></div><button class="btn accent" id="more">Compléter</button></div>`:""}
     ${RQ.length&&!MORE?`<div class="card refine"><div class="stack" style="gap:4px"><b>Résultat serré entre ${esc(R[0].c.name)} et ${esc(R[1].c.name)}</b><span class="small muted">${RQ.length} question${RQ.length>1?"s":""} de plus, choisie${RQ.length>1?"s":""} pour les départager.</span></div><button class="btn accent" id="refine">Affiner</button></div>`:""}
+    ${G.mine?"":shareCard}
     <div class="row"><button class="btn ghost" id="shareres">Partager mon résultat</button>${G.code?'<button class="linkbtn" id="shareapp">Faire connaître la Boussole, sans votre groupe</button>':""}<span class="small muted" id="shmsg"></span></div>
     <details class="adjust" id="adj" ${S.adjOpen?"open":""}><summary><span class="small"><b>Vos priorités</b> (comptées double) : ${esc(prioNames.join(", "))}. <span class="lk">Ajuster</span></span></summary>
       <p class="small muted" style="margin-top:8px">Touchez un thème pour l'ajouter ou le retirer, entre 3 et ${NPRIO}. Le classement se met à jour aussitôt.</p>
