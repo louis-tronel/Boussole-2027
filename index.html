@@ -368,7 +368,8 @@ const T = [
       attal:[-1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 12 : suppression de 100 000 postes de fonctionnaires, année blanche hors école et régalien.",ATP],
       retailleau:[-1,"Faire travailler davantage les fonctionnaires, allonger le délai de carence.","https://acteurspublics.fr/articles/bruno-retailleau-veut-faire-travailler-davantage-les-fonctionnaires/"],
       philippe:[-2,"250 000 postes de fonctionnaires supprimés.","https://www.publicsenat.fr/actualites/politique/capitalisation-suppression-de-250-000-postes-de-fonctionnaires-autonomie-des-ecoles-fin-des-35-heures-aides-pour-les-familles-edouard-philippe-presente-son-projet-massif-et"],
-      lisnard:[-2,"Supprimer 450 000 postes publics (environ 30 Md€ d'économies par an), en ne remplaçant plus les agents qui partent.","https://acteurspublics.fr/articles/fonction-publique-david-lisnard-vise-12-de-postes-bureaucratiques-en-moins-et-fustige-les-appels-a-candidatures-pour-les-recrutements/"]}},
+      lisnard:[-2,"Supprimer 450 000 postes publics (environ 30 Md€ d'économies par an), en ne remplaçant plus les agents qui partent.","https://acteurspublics.fr/articles/fonction-publique-david-lisnard-vise-12-de-postes-bureaucratiques-en-moins-et-fustige-les-appels-a-candidatures-pour-les-recrutements/"],
+      villepin:[0,"Programme officiel, prop. 63 : geler le nombre total de fonctionnaires des trois fonctions publiques et redéployer les postes libérés vers le terrain.",VPR+"chapitre-6.html"]}},
  ]},
  {id:"indus", name:"Compétitivité industrielle", qs:[
   {id:"prod", s:"réindustrialisation", text:"Pour réindustrialiser la France, il faut d'abord…",
@@ -395,7 +396,8 @@ const T = [
       philippe:[1,"Revoir les filières aux moins bons taux d'insertion, renforcer les sciences ; passer de 40 000 à 100 000 ingénieurs par an.",PG+"edouard-philippe-reformer-l-enseignement-superieur-pour-revoir-les-filieres-qui-ont-les-moins-bons-taux-d-insertion-et-revaloriser-les"],
       retailleau:[1,"Doubler le nombre d'ingénieurs en IA, informatique et robotique ; créer une réserve nationale des sciences.",PG+"bruno-retailleau-doubler-le-nombre-d-ingenieurs-specialises-en-intelligence-artificielle-informatique-robotique-mathematiques-appliquees-et"],
       glucksmann:[-1,"Mieux rémunérer les personnels de la recherche publique et en finir avec les appels à projets court-termistes.",PG+"raphael-glucksmann-garantir-une-recherche-libre-mieux-remunerer-les-chercheurs-ingenieurs-et-techniciens-de-la-recherche-publique-mettre"],
-      melenchon:[-2,"Supprimer le crédit d'impôt recherche au profit des universités et des organismes de recherche, sortir du financement par appels à projets.","https://melenchon2027.fr/?p=17838"]}}
+      melenchon:[-2,"Supprimer le crédit d'impôt recherche au profit des universités et des organismes de recherche, sortir du financement par appels à projets.","https://melenchon2027.fr/?p=17838"],
+      villepin:[1,"Programme officiel, chap. 21 : R&D portée à 3 % du PIB, chaires de jeunes professeurs attribuées sur appels à projets, centre de recherche appliquée à côté du CNRS, crédit d'impôt recherche recentré sur la deeptech.",VPR+"chapitre-21.html"]}}
  ]},
  {id:"log", name:"Logement", qs:[
   {id:"loyers", s:"encadrement des loyers", text:"L'encadrement des loyers devrait…",
@@ -771,7 +773,7 @@ function pollsHtml(){
     <p class="small muted">Un sondage n'est pas une prédiction : marge d'erreur de 1 à 3 points. Évolution : moyenne des 30 derniers jours comparée à celle des 30 jours précédents. Source : <a href="${esc(POLLS.url)}" target="_blank" rel="noopener">moyenne Votons</a>.</p></div>`;
 }
 const CORE_Q = ["age","succ","dep","eff","prod","rech","loyers","medecins","choixecole","flux","ue","defeu","ukr","epr","enr","penal","cannabis","propor","smic","sol","niveau"];
-const CORE = CORE_Q.length, NQ = CORE + 1, MAX_REFINE = 5; // 21 questions + les priorités, puis jusqu'à 5 questions de départage
+const CORE = CORE_Q.length, NQ = CORE + 1, MAX_REFINE = 5, MIN_REFINE = 4; // 21 questions + les priorités, puis jusqu'à 5 questions de départage
 const VALS = [2,1,0,-1,-2], LET = ["A","B","C","D","E"];
 // Certaines questions n'ont pas d'option du milieu (o[2] = null : l'ancien « Sans avis tranché », remplacé par « Je ne sais pas »).
 // Les indices des options ne changent pas (les réponses enregistrées y font référence) ; seules les lettres affichées se suivent.
@@ -932,18 +934,22 @@ function edit(){
 function refine(){
   const qid=S.rq&&S.rq[0]; if(!qid){S.view="results";return render()}
   const q=QBY[qid], k=S.rqTotal-S.rq.length;
-  askView(q,{counter:`Départage ${k+1} sur ${S.rqTotal}`,step:null,why:S.rqPair&&!(q.p[S.rqPair[0]]&&q.p[S.rqPair[1]])?"Question supplémentaire : un seul de vos deux candidats les plus proches s'est prononcé sur ce sujet, votre réponse aide donc à les départager.":"Question supplémentaire, choisie parce que vos deux candidats les plus proches y répondent différemment.",backLabel:"Arrêter",
+  askView(q,{counter:`Départage ${k+1} sur ${S.rqTotal}`,step:null,why:S.rqPair&&q.p[S.rqPair[0]]&&q.p[S.rqPair[1]]&&q.p[S.rqPair[0]][0]===q.p[S.rqPair[1]][0]?"Question supplémentaire, pour départager aussi le troisième candidat le plus proche de vous.":S.rqPair&&!(q.p[S.rqPair[0]]&&q.p[S.rqPair[1]])?"Question supplémentaire : un seul de vos deux candidats les plus proches s'est prononcé sur ce sujet, votre réponse aide donc à les départager.":"Question supplémentaire, choisie parce que vos deux candidats les plus proches y répondent différemment.",backLabel:"Arrêter",
     onCommit:(picks,note,none)=>{S.hist.push(none?{qid,picks,note,none:true}:{qid,picks,note});S.rq.shift();save();if(!S.rq.length){S.view="results";render();if(G.mine)saveProfile(G.mine.label)}else render()},
     onBack:()=>{S.rq=[];S.sel=[];S.note="";S.view="results";render()}});
 }
 function refineCandidates(R){
   if(R.length<2||R[0].n<MIN_COMMON||R[1].n<MIN_COMMON||R[0].pct-R[1].pct>8) return [];
-  const a=R[0].c.id,b=R[1].c.id, asked=new Set(S.hist.map(h=>h.qid)), open=Object.values(QBY).filter(q=>!asked.has(q.id));
-  // D'abord les questions où les deux candidats répondent différemment (les plus grands écarts en premier),
-  // puis celles où un seul des deux s'est prononcé : la réponse rapproche ou éloigne ce candidat, donc départage aussi.
-  const diff=open.filter(q=>q.p[a]&&q.p[b]&&q.p[a][0]!==q.p[b][0]).sort((x,y)=>Math.abs(y.p[a][0]-y.p[b][0])-Math.abs(x.p[a][0]-x.p[b][0]));
-  const one=open.filter(q=>!!q.p[a]!==!!q.p[b]);
-  return [...diff,...one].slice(0,MAX_REFINE).map(q=>q.id);
+  const asked=new Set(S.hist.map(h=>h.qid)), open=Object.values(QBY).filter(q=>!asked.has(q.id));
+  // Questions qui séparent deux candidats : d'abord celles où ils répondent différemment (plus grands écarts en premier),
+  // puis celles où un seul des deux s'est prononcé (la réponse rapproche ou éloigne ce candidat).
+  const sep=(a,b)=>[...open.filter(q=>q.p[a]&&q.p[b]&&q.p[a][0]!==q.p[b][0]).sort((x,y)=>Math.abs(y.p[a][0]-y.p[b][0])-Math.abs(x.p[a][0]-x.p[b][0])),
+    ...open.filter(q=>!!q.p[a]!==!!q.p[b])];
+  const out=[], push=l=>l.forEach(q=>{if(out.length<MAX_REFINE&&!out.includes(q.id))out.push(q.id)});
+  push(sep(R[0].c.id,R[1].c.id));
+  // Trop peu de questions pour trancher : on ajoute celles qui départagent aussi le 3e candidat, s'il est lui aussi proche.
+  if(out.length<MIN_REFINE&&R[2]&&R[2].n>=MIN_COMMON&&R[0].pct-R[2].pct<=8){push(sep(R[0].c.id,R[2].c.id));push(sep(R[1].c.id,R[2].c.id))}
+  return out;
 }
 
 // Rappel toujours visible : on peut cocher une ou deux réponses.
@@ -1376,7 +1382,7 @@ function method(){
       <li><b>Candidats.</b> Règle : les dix premiers de la moyenne des sondages de <a href="https://votons-2027.fr/sondages" target="_blank" rel="noopener">Votons</a> (12 décembre 2026), à condition d'être candidat déclaré et d'avoir un programme documenté (par Poligraph, Votons ou le site du candidat). Exceptions : Éric Zemmour (3,2 %) remplit ces critères mais n'est pas inclus, par choix de l'auteur de la boussole ; Teddy Riner (2,3 %) n'est pas inclus car il n'a fait que des déclarations générales. Cela donne huit candidats, de Marine Le Pen (31,8 %) à Dominique de Villepin (1,9 %). Marine Tondelier s'est retirée le 13 décembre 2026, après le vote des adhérents des Écologistes en faveur d'un soutien à Jean-Luc Mélenchon. La liste officielle sera arrêtée par le Conseil constitutionnel après les parrainages.</li>
       <li><b>Positions.</b> En priorité les mesures recensées par <a href="https://poligraph.fr/elections/presidentielle-2027/candidats" target="_blank" rel="noopener">Poligraph</a> et <a href="https://votons-2027.fr/themes/securite" target="_blank" rel="noopener">Votons</a>, qui renvoient aux programmes et sites de campagne. À défaut, articles de presse. Chaque position est liée à sa source. Les thèmes Éducation et Innovation, recherche et IA ont été ajoutés le 12 décembre 2026.</li>
       <li><b>Parcours commun.</b> ${CORE} questions, les mêmes pour tout le monde et dans le même ordre, puis vos cinq priorités : une question pour chacun des ${T.length} thèmes (${esc(T.map(t=>t.name.toLowerCase()).join(", "))}), puis trois questions supplémentaires (Smic, droit du sol, niveau scolaire). Dans chaque thème, la question retenue est celle sur laquelle le plus de candidats ont une position et où ils divergent le plus, tous candidats comptés à égalité. Seules les questions de départage, à la fin, dépendent de vos réponses. Tous les candidats ne se sont pas prononcés sur tout : une question sans position documentée pour un candidat est simplement ignorée dans son score. Les réponses proposées sont affichées dans un ordre mélangé, différent pour chaque personne : la première n'est pas toujours la plus à gauche ou la plus à droite.</li>
-      <li><b>Départage.</b> Si vos deux candidats les plus proches sont à 8 points ou moins, jusqu'à ${MAX_REFINE} questions de plus vous sont proposées : d'abord celles où ils répondent différemment, puis celles où un seul des deux s'est prononcé.</li>
+      <li><b>Départage.</b> Si vos deux candidats les plus proches sont à 8 points ou moins, jusqu'à ${MAX_REFINE} questions de plus vous sont proposées : d'abord celles où ils répondent différemment, puis celles où un seul des deux s'est prononcé. S'il y en a moins de ${MIN_REFINE} et qu'un troisième candidat est lui aussi proche, on ajoute celles qui le départagent.</li>
       <li><b>Ce que disent les études.</b> Sur les questions du parcours commun, un encadré s'ouvre une fois votre réponse choisie, pour ne pas l'influencer. Il présente des faits tirés de sources publiques (Cour des comptes, COR, DEPP, RTE, INSEE…) et, quand les experts ne sont pas d'accord, les principales analyses en présence, attribuées et sourcées. Il ne désigne jamais de « bonne » réponse ; quand une question relève surtout des valeurs, il le dit. Il n'entre pas dans le calcul.</li>
       <li><b>Vos données.</b> Vos réponses restent dans votre navigateur tant que vous ne les partagez pas. Si vous les partagez avec un groupe, votre prénom ou surnom, vos réponses, vos nuances et vos priorités sont chiffrés dans votre navigateur avec une clé tirée du code du groupe (PBKDF2 et AES-GCM), avant d'être enregistrés sur le serveur de la Boussole (Vercel et Upstash). Le code ne quitte jamais votre appareil : le serveur ne reçoit qu'un identifiant qui en est dérivé et des données illisibles. Sans le code, personne ne peut lire un groupe, pas même l'auteur du site ; en contrepartie, un code perdu ne se récupère pas. Un groupe inactif est effacé au bout d'environ 13 mois, et « Retirer mon profil du groupe » supprime le vôtre aussitôt. Les messages envoyés avec le bouton « Donner un avis » ne sont pas chiffrés : ils sont lus par l'auteur.</li>
       <li><b>Score.</b> Accord de 100 % pour une réponse identique à la position du candidat, 0 % pour l'extrême opposé. Deux options cochées donnent une réponse intermédiaire. « Je ne sais pas, ou aucune réponse ne me convient » ne compte pas dans le score. Les anciennes réponses « Sans avis tranché » ont été converties en « Je ne sais pas » (13 décembre 2026), car elles rapprochaient à tort des candidats modérés. Vos cinq priorités comptent double. Pour éviter qu'un candidat peu documenté soit surclassé, chaque score est légèrement ramené vers 50 % (comme si deux réponses neutres s'y ajoutaient) ; l'indice de fiabilité dépend du nombre de sujets comparés. Si les deux premiers sont à 8 points ou moins, la boussole propose jusqu'à cinq questions de départage, choisies là où ces deux candidats divergent. Les commentaires ne changent pas le score : ils figurent dans votre récapitulatif. Sous ${MIN_COMMON} sujets en commun, le résultat est signalé comme peu fiable. Pour chaque candidat, la boussole indique sur combien de vos réponses il a pu être comparé, ainsi que les sujets où vous êtes le plus d'accord et le plus en désaccord.</li>
