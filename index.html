@@ -95,6 +95,32 @@ body:has(.qnav) .fbbtn{bottom:92px}body:has(.qnav) .fbpanel{bottom:152px}
 .why{font-size:.82rem;color:var(--muted)}
 .opts{display:flex;flex-direction:column;gap:10px}
 .newq{border:1.5px solid var(--accent);background:var(--accent-soft);border-radius:14px;padding:12px 14px;margin:-6px 0 -10px;line-height:1.45}
+
+.cmap{width:100%;max-width:440px;margin:0 auto;height:auto;display:block}
+.cmap .ring,.cmap .rl,.cmap .spoke,.cmap .guide{pointer-events:none}
+.cmap .guide{stroke:var(--line);stroke-dasharray:2 3}
+.cmap .ring{fill:none;stroke:var(--line);stroke-dasharray:3 4}
+.cmap .ring.outer{stroke-dasharray:none}
+.cmap .rl{font-size:9.5px;fill:var(--muted)}
+.cmap .spoke{stroke:var(--accent);stroke-opacity:.35;stroke-linecap:round}
+.cmap .dt{fill:var(--accent);stroke:var(--paper);stroke-width:2}
+.cmap .me .dt{fill:var(--red)}
+.cmap .ctr{fill:var(--accent);stroke:var(--paper);stroke-width:3}
+.cmap .ctr.me{fill:var(--red)}
+.cmap .cn{font-size:13px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.cmap .cn.me,.cmap .me .nm{fill:var(--red)}
+.cmap .nm{font-size:13.5px;fill:var(--ink);font-weight:600}
+.cmap .pv{fill:var(--muted);font-weight:700}
+.cmap [data-m]{cursor:pointer;outline:none}
+.cmap [data-m]:hover .dt,.cmap [data-m]:focus-visible .dt{stroke:var(--ink);stroke-width:2.5}
+.ctab{overflow-x:auto;margin-top:10px}
+.ctab table{border-collapse:separate;border-spacing:2px;font-size:.74rem;font-variant-numeric:tabular-nums}
+.ctab td{width:28px;height:28px;text-align:center;border-radius:4px;font-weight:600}
+.ctab td.self{background:var(--line)}
+.ctab th{font-weight:600;color:var(--muted);padding:2px 4px;white-space:nowrap}
+.ctab thead th{height:66px;padding:2px 0;vertical-align:bottom}
+.ctab thead th span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg)}
+.ctab tbody th{text-align:right}
 .multi{display:flex;align-items:center;gap:10px;margin:0 0 -2px;font-size:.95rem;color:var(--ink)}
 .multi .mi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:.85rem}
 .opt{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:14px 16px;transition:transform .12s,border-color .12s,background .12s}
@@ -767,6 +793,85 @@ const POLLS = {date:"21 décembre 2026", url:"https://votons-2027.fr/sondages", 
   ["Raphaël Glucksmann","Place publique",9.8,-0.8],["Édouard Philippe","Horizons",7.9,-4.4],["Gabriel Attal","Renaissance",3.7,-2.8],
   ["Bruno Retailleau","Les Républicains",3.6,-2.4],["Éric Zemmour","Reconquête",3.0,-0.3],["Teddy Riner","La France qu'on veut",2.0,-2.4],
   ["Dominique de Villepin","La France humaniste",1.9,0.3]]};
+
+// ——— Carte des candidats : convergence entre candidats (et avec vous) ———
+// Convergence de deux profils = accord moyen (1 − |écart|/4) sur les questions où les deux ont une position.
+function convPair(pa,pb){let s=0,n=0;for(const q of Object.values(QBY)){const a=pa(q),b=pb(q);if(a==null||b==null)continue;s+=1-Math.abs(a-b)/4;n++}return n?{v:s/n,n}:{v:null,n:0}}
+function userVal(){const m={};for(const h of S.hist){if(h.none||!h.picks||!h.picks.length)continue;const q=QBY[h.qid];if(!q)continue;m[h.qid]=h.picks.reduce((t,k)=>t+VALS[k],0)/h.picks.length}return m}
+function convData(withMe){
+  const pts=C.map(c=>({id:c.id,label:c.name.split(" ").slice(-1)[0].replace(/^Pen$/,"Le Pen").replace(/^Villepin$/,"Villepin"),name:c.name,f:q=>q.p[c.id]?q.p[c.id][0]:null}));
+  if(withMe){const u=userVal();if(Object.keys(u).length>=MIN_COMMON)pts.push({id:"me",label:"Vous",name:"Vous",f:q=>u[q.id]??null,me:true})}
+  const N=pts.length,M=[...Array(N)].map(()=>Array(N).fill(null));
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++)M[i][j]=i===j?{v:1,n:0}:convPair(pts[i].f,pts[j].f);
+  // Positionnement à plat (« MDS classique ») à partir des distances 1 − convergence.
+  const D2=M.map(r=>r.map(x=>{const d=1-(x.v??.5);return d*d})),rm=D2.map(r=>r.reduce((a,b)=>a+b,0)/N),gm=rm.reduce((a,b)=>a+b,0)/N;
+  const B=D2.map((r,i)=>r.map((d,j)=>-.5*(d-rm[i]-rm[j]+gm)));
+  const eig=(A)=>{let v=A.map((_,i)=>Math.sin(i+1)),l=0;for(let it=0;it<200;it++){const w=A.map(r=>r.reduce((t,a,j)=>t+a*v[j],0));l=Math.hypot(...w)||1;v=w.map(x=>x/l)}return {v,l}};
+  const e1=eig(B),B2=B.map((r,i)=>r.map((b,j)=>b-e1.l*e1.v[i]*e1.v[j])),e2=eig(B2);
+  let X=e1.v.map(x=>x*Math.sqrt(e1.l)),Y=e2.v.map(y=>y*Math.sqrt(Math.max(e2.l,0)));
+  const ix=id=>pts.findIndex(p=>p.id===id);
+  // Orientation fixe d'une mise à jour à l'autre (les axes n'ont pas de sens en soi).
+  if(ix("melenchon")>=0&&X[ix("melenchon")]>0)X=X.map(x=>-x);
+  if(ix("lepen")>=0&&Y[ix("lepen")]<0)Y=Y.map(y=>-y);
+  pts.forEach((p,i)=>{p.x=X[i];p.y=Y[i]});
+  return {pts,M};
+}
+const pctTxt=v=>v==null?"–":Math.round(100*v)+" %";
+function mapSvg(d,ctr){
+  // Cible : le profil choisi au centre, les autres autour, d'autant plus près qu'ils convergent avec lui.
+  const W=340,H=340,cx=W/2,cy=H/2,R=112,FLOOR=.3,rad=v=>R*Math.min(1,(1-v)/(1-FLOOR)),ci=d.pts.findIndex(p=>p.id===ctr);
+  const others=d.pts.map((p,j)=>({p,j,c:d.M[ci][j]})).filter(o=>o.j!==ci).sort((a,b)=>a.p.x-b.p.x); // ordre de la carte à plat : voisins similaires côte à côte
+  const ra=-Math.PI/2+Math.PI/Math.max(1,d.pts.length-1);
+  const rings=[.5,.7,.9].map(t=>`<circle cx="${cx}" cy="${cy}" r="${rad(t).toFixed(1)}" class="ring"/><text x="${(cx+rad(t)*Math.cos(ra)+3).toFixed(1)}" y="${(cy+rad(t)*Math.sin(ra)-3).toFixed(1)}" class="rl">${Math.round(100*t)} %</text>`).join("")
+    +`<circle cx="${cx}" cy="${cy}" r="${R}" class="ring outer"/>`;
+  const n=others.length,dots=others.map((o,k)=>{
+    const ang=-Math.PI/2+2*Math.PI*k/n, v=o.c.v, r=v==null?R:Math.max(14,rad(v)), x=cx+r*Math.cos(ang), y=cy+r*Math.sin(ang);
+    const lx=cx+(R+12)*Math.cos(ang), ly=cy+(R+12)*Math.sin(ang), anc=Math.abs(Math.cos(ang))<.3?"middle":Math.cos(ang)>0?"start":"end";
+    const dy=Math.sin(ang)>.7?14:Math.sin(ang)<-.7?-4:4;
+    return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="spoke${o.p.me?" me":""}" stroke-width="${v==null?1:(1+4*v).toFixed(1)}"/>
+      <line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(cx+(R+4)*Math.cos(ang)).toFixed(1)}" y2="${(cy+(R+4)*Math.sin(ang)).toFixed(1)}" class="guide"/>
+      <g class="mdot${o.p.me?" me":""}" data-m="${o.p.id}" tabindex="0" role="button" aria-label="${esc(o.p.name)} : ${v==null?"pas de question commune":pctTxt(v)+" de convergence"}">
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="transparent"/><circle cx="${lx.toFixed(1)}" cy="${(ly+dy-4).toFixed(1)}" r="18" fill="transparent"/>
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${o.p.me?7:6}" class="dt"/>
+      <text x="${lx.toFixed(1)}" y="${(ly+dy).toFixed(1)}" text-anchor="${anc}" class="nm">${esc(o.p.label)} <tspan class="pv">${v==null?"–":Math.round(100*v)}</tspan></text></g>`}).join("");
+  const c=d.pts[ci];
+  return `<svg viewBox="-58 22 ${W+116} ${H-44}" class="cmap" role="group" aria-label="Convergence avec ${esc(c.name)}">${rings}${dots}
+    <circle cx="${cx}" cy="${cy}" r="9" class="ctr${c.me?" me":""}"/><text x="${cx}" y="${cy+24}" text-anchor="middle" class="cn${c.me?" me":""}">${esc(c.label)}</text></svg>`;
+}
+function mapInfo(d,ctr){
+  const i=d.pts.findIndex(p=>p.id===ctr);
+  const o=d.pts.map((p,j)=>({p,c:d.M[i][j]})).filter(x=>x.p.id!==ctr&&!x.p.me&&x.c.v!=null).sort((a,b)=>b.c.v-a.c.v);
+  const who=d.pts[i].me?"Vous êtes":esc(d.pts[i].name)+" est";
+  return `${who} le plus proche de <b>${esc(o[0].p.name)}</b> (${pctTxt(o[0].c.v)}, sur ${o[0].c.n} questions) et le plus éloigné de <b>${esc(o[o.length-1].p.name)}</b> (${pctTxt(o[o.length-1].c.v)}).`;
+}
+function convTable(d){
+  const P=d.pts.filter(p=>!p.me).slice().sort((a,b)=>a.x-b.x),I=P.map(p=>d.pts.indexOf(p));
+  const cell=(i,j)=>{if(i===j)return `<td class="self"></td>`;const c=d.M[i][j];if(c.v==null)return `<td>–</td>`;
+    const t=Math.max(0,Math.min(1,(c.v-.2)/.7)),bg=`color-mix(in srgb, var(--accent) ${Math.round(8+80*t)}%, var(--paper))`;
+    return `<td style="background:${bg};color:${t>.55?"var(--accent-ink)":"var(--ink)"}" title="${esc(d.pts[i].name)} et ${esc(d.pts[j].name)} : ${pctTxt(c.v)} sur ${c.n} questions">${Math.round(100*c.v)}</td>`};
+  return `<div class="ctab"><table><thead><tr><th></th>${P.map(p=>`<th scope="col"><span>${esc(p.label)}</span></th>`).join("")}</tr></thead>
+    <tbody>${I.map(i=>`<tr><th scope="row">${esc(d.pts[i].label)}</th>${I.map(j=>cell(i,j)).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function mapCtr(d){const want=S.mapSel||"me";return d.pts.some(p=>p.id===want)?want:d.pts[0].id}
+function mapHead(d,c){const me=d.pts.some(p=>p.me);return c==="me"?"Au centre, vous ; autour, les candidats, d'autant plus près qu'ils partagent vos positions. Touchez un candidat pour le placer au centre."
+  :`Au centre, ${esc(d.pts.find(p=>p.id===c).name)} ; autour, les autres${me?" et vous":""}, d'autant plus près qu'ils partagent ses positions.${me?` <button class="linkbtn small" id="cmapme">Revenir à vous</button>`:""}`}
+function mapSection(){
+  const d=convData(true),c=mapCtr(d);
+  return `<div class="card stack cmapcard" id="carte" style="gap:12px">
+    <div class="stack" style="gap:2px"><h3>Qui converge avec qui ?</h3>
+      <span class="small muted" id="cmaphead">${mapHead(d,c)}</span></div>
+    <div id="cmapsvg">${mapSvg(d,c)}</div>
+    <p class="small" id="cmapinfo" aria-live="polite">${mapInfo(d,c)}</p>
+    <details class="small"><summary><span class="lk">Toutes les paires de candidats, en pourcentage</span></summary>${convTable(d)}
+      <p class="muted" style="margin-top:8px">Convergence = accord moyen sur les questions où les deux ont une position (une réponse identique compte 100 %, deux réponses opposées 0 %), sans tenir compte de vos priorités. Sur la cible, le bord du cercle correspond à 30 % ou moins. Les candidats sont rangés de façon à placer côte à côte ceux qui se ressemblent.</p></details>
+  </div>`;
+}
+function bindMap(){
+  const box=$("cmapsvg"); if(!box) return;
+  const pick=id=>{S.mapSel=id;const d=convData(true),c=mapCtr(d);box.innerHTML=mapSvg(d,c);$("cmapinfo").innerHTML=mapInfo(d,c);$("cmaphead").innerHTML=mapHead(d,c);bindMap()};
+  box.querySelectorAll("[data-m]").forEach(g=>{g.onclick=()=>pick(g.dataset.m);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(g.dataset.m)}}});
+  const bm=$("cmapme"); if(bm) bm.onclick=()=>pick("me");
+}
 // Graphique « haltère » : point creux = il y a un mois, point plein = aujourd'hui, reliés par un trait.
 function pollsHtml(){
   const fr=v=>v.toLocaleString("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -1121,6 +1226,7 @@ function results(){
   app.innerHTML=`<div class="stack fade" style="gap:28px">
     <div class="stack" style="gap:14px"><div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">Vos résultats</span><button class="linkbtn small" id="tohome">← Accueil</button></div>
       <nav class="topnav" aria-label="Raccourcis">
+        <button id="nav-carte">Carte</button>
         <button id="nav-polls">Sondages</button>
         <button id="nav-grp">${G.code?"Le groupe":"Mes proches"}</button>
         <button id="nav-fiches">Fiches candidats</button>
@@ -1168,6 +1274,7 @@ function results(){
       <div class="row"><button class="btn ghost" id="copy">Copier mon récapitulatif</button><span class="small muted" id="cmsg"></span></div>
       <textarea id="recaptxt" readonly hidden></textarea></div>
     ${voteInfo()}
+    ${mapSection()}
     <div id="sondages">${pollsHtml()}</div>
     <div class="row"><button class="btn ghost" id="redo">Recommencer</button><button class="linkbtn" id="m">Méthode et sources</button></div></div>`;
   const ack=$("ackchg"); if(ack) ack.onclick=()=>{saveSeen();render()};
@@ -1179,6 +1286,8 @@ function results(){
   $("nav-recap").onclick=()=>go("recap");
   $("nav-vote").onclick=()=>go("vote");
   $("nav-polls").onclick=()=>go("sondages");
+  $("nav-carte").onclick=()=>go("carte");
+  bindMap();
   $("tohome").onclick=()=>{S.view="intro";render();scrollTo(0,0)};
   $("cmpbtn").onclick=()=>{S.cmpA=W.c.id;S.cmpB=(R[1]||R[0]).c.id;S.view="cmp";render()};
   app.querySelectorAll("[data-cand]").forEach(b=>b.onclick=()=>{S.cand=b.dataset.cand;S.view="cand";render()});
