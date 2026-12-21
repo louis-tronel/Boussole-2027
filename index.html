@@ -96,31 +96,29 @@ body:has(.qnav) .fbbtn{bottom:92px}body:has(.qnav) .fbpanel{bottom:152px}
 .opts{display:flex;flex-direction:column;gap:10px}
 .newq{border:1.5px solid var(--accent);background:var(--accent-soft);border-radius:14px;padding:12px 14px;margin:-6px 0 -10px;line-height:1.45}
 
-.cmap{width:100%;max-width:440px;margin:0 auto;height:auto;display:block}
-.cmap .ring,.cmap .rl,.cmap .spoke,.cmap .guide{pointer-events:none}
-.cmap .guide{stroke:var(--line);stroke-dasharray:2 3}
-.cmap .ring{fill:none;stroke:var(--line);stroke-dasharray:3 4}
-.cmap .ring.outer{stroke-dasharray:none}
-.cmap .rl{font-size:9.5px;fill:var(--muted)}
-.cmap .spoke{stroke:var(--accent);stroke-opacity:.35;stroke-linecap:round}
-.cmap .dt{fill:var(--accent);stroke:var(--paper);stroke-width:2}
-.cmap .me .dt{fill:var(--red)}
-.cmap .ctr{fill:var(--accent);stroke:var(--paper);stroke-width:3}
-.cmap .ctr.me{fill:var(--red)}
-.cmap .cn{font-size:13px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
-.cmap .cn.me,.cmap .me .nm{fill:var(--red)}
-.cmap .nm{font-size:13.5px;fill:var(--ink);font-weight:600}
-.cmap .pv{fill:var(--muted);font-weight:700}
-.cmap [data-m]{cursor:pointer;outline:none}
-.cmap [data-m]:hover .dt,.cmap [data-m]:focus-visible .dt{stroke:var(--ink);stroke-width:2.5}
-.ctab{overflow-x:auto;margin-top:10px}
-.ctab table{border-collapse:separate;border-spacing:2px;font-size:.74rem;font-variant-numeric:tabular-nums}
-.ctab td{width:28px;height:28px;text-align:center;border-radius:4px;font-weight:600}
-.ctab td.self{background:var(--line)}
-.ctab th{font-weight:600;color:var(--muted);padding:2px 4px;white-space:nowrap}
-.ctab thead th{height:66px;padding:2px 0;vertical-align:bottom}
-.ctab thead th span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg)}
-.ctab tbody th{text-align:right}
+.cchips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 2px;padding:2px}
+.cchips button span:last-child{white-space:nowrap;letter-spacing:-.01em}
+.cchips::-webkit-scrollbar{display:none}
+.cchips button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:4px 2px;font:inherit;font-size:.66rem;color:var(--muted);cursor:pointer;min-width:0}
+.cchips button[aria-pressed="true"]{color:var(--ink);font-weight:700}
+.cchips button[aria-pressed="true"] .av{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--accent);transform:scale(1.08)}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:.85rem;letter-spacing:.02em;transition:transform .2s,box-shadow .2s;flex:none}
+.av.me{background:var(--red);color:#fff;font-size:.72rem}
+.crhead{margin:0 0 4px}
+.crank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.crow{width:100%;display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:12px;background:none;border:0;border-radius:12px;padding:8px 6px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.crow:hover,.crow:focus-visible{background:var(--accent-soft);outline:none}
+.cmid{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cnm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctrack{height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.cfill{display:block;height:100%;border-radius:999px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.cfill.c4{background:var(--accent)} .cfill.c3{background:color-mix(in srgb,var(--accent) 72%,var(--paper))}
+.cfill.c2{background:color-mix(in srgb,var(--accent) 45%,var(--paper))} .cfill.c1{background:color-mix(in srgb,var(--accent) 25%,var(--paper))}
+.cfill.me{background:var(--red)}
+.cpct{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums}
+.cpct b{font-size:1.15rem}
+.cw{font-size:.7rem;font-weight:700;color:var(--muted)} .cw.c4{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.cfill{transition:none}}
 .newtag{display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.02em;background:var(--red);color:#fff;border-radius:999px;padding:2px 7px;vertical-align:middle;margin-left:4px}
 .multi{display:flex;align-items:center;gap:10px;margin:0 0 -2px;font-size:.95rem;color:var(--ink)}
 .multi .mi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:.85rem}
@@ -818,62 +816,39 @@ function convData(withMe){
   return {pts,M};
 }
 const pctTxt=v=>v==null?"–":Math.round(100*v)+" %";
-function mapSvg(d,ctr){
-  // Cible : le profil choisi au centre, les autres autour, d'autant plus près qu'ils convergent avec lui.
-  const W=340,H=340,cx=W/2,cy=H/2,R=112,FLOOR=.3,rad=v=>R*Math.min(1,(1-v)/(1-FLOOR)),ci=d.pts.findIndex(p=>p.id===ctr);
-  const others=d.pts.map((p,j)=>({p,j,c:d.M[ci][j]})).filter(o=>o.j!==ci).sort((a,b)=>a.p.x-b.p.x); // ordre de la carte à plat : voisins similaires côte à côte
-  const ra=-Math.PI/2+Math.PI/Math.max(1,d.pts.length-1);
-  const rings=[.5,.7,.9].map(t=>`<circle cx="${cx}" cy="${cy}" r="${rad(t).toFixed(1)}" class="ring"/><text x="${(cx+rad(t)*Math.cos(ra)+3).toFixed(1)}" y="${(cy+rad(t)*Math.sin(ra)-3).toFixed(1)}" class="rl">${Math.round(100*t)} %</text>`).join("")
-    +`<circle cx="${cx}" cy="${cy}" r="${R}" class="ring outer"/>`;
-  const n=others.length,dots=others.map((o,k)=>{
-    const ang=-Math.PI/2+2*Math.PI*k/n, v=o.c.v, r=v==null?R:Math.max(14,rad(v)), x=cx+r*Math.cos(ang), y=cy+r*Math.sin(ang);
-    const lx=cx+(R+12)*Math.cos(ang), ly=cy+(R+12)*Math.sin(ang), anc=Math.abs(Math.cos(ang))<.3?"middle":Math.cos(ang)>0?"start":"end";
-    const dy=Math.sin(ang)>.7?14:Math.sin(ang)<-.7?-4:4;
-    return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="spoke${o.p.me?" me":""}" stroke-width="${v==null?1:(1+4*v).toFixed(1)}"/>
-      <line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(cx+(R+4)*Math.cos(ang)).toFixed(1)}" y2="${(cy+(R+4)*Math.sin(ang)).toFixed(1)}" class="guide"/>
-      <g class="mdot${o.p.me?" me":""}" data-m="${o.p.id}" tabindex="0" role="button" aria-label="${esc(o.p.name)} : ${v==null?"pas de question commune":pctTxt(v)+" de convergence"}">
-      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="transparent"/><circle cx="${lx.toFixed(1)}" cy="${(ly+dy-4).toFixed(1)}" r="18" fill="transparent"/>
-      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${o.p.me?7:6}" class="dt"/>
-      <text x="${lx.toFixed(1)}" y="${(ly+dy).toFixed(1)}" text-anchor="${anc}" class="nm">${esc(o.p.label)} <tspan class="pv">${v==null?"–":Math.round(100*v)}</tspan></text></g>`}).join("");
-  const c=d.pts[ci];
-  return `<svg viewBox="-58 22 ${W+116} ${H-44}" class="cmap" role="group" aria-label="Convergence avec ${esc(c.name)}">${rings}${dots}
-    <circle cx="${cx}" cy="${cy}" r="9" class="ctr${c.me?" me":""}"/><text x="${cx}" y="${cy+24}" text-anchor="middle" class="cn${c.me?" me":""}">${esc(c.label)}</text></svg>`;
-}
-function mapInfo(d,ctr){
-  const i=d.pts.findIndex(p=>p.id===ctr);
-  const o=d.pts.map((p,j)=>({p,c:d.M[i][j]})).filter(x=>x.p.id!==ctr&&!x.p.me&&x.c.v!=null).sort((a,b)=>b.c.v-a.c.v);
-  const de=n=>/^[aeiouyéèêàâîïôûh]/i.test(n)?"d'"+n:"de "+n;
-  const a=`<b>${esc(o[0].p.name)}</b> (${pctTxt(o[0].c.v)}, sur ${o[0].c.n} questions)`, z=`<b>${esc(o[o.length-1].p.name)}</b> (${pctTxt(o[o.length-1].c.v)})`;
-  return d.pts[i].me?`Le candidat le plus proche de vous : ${a} ; le plus éloigné : ${z}.`:`Le plus proche ${esc(de(d.pts[i].name))} : ${a} ; le plus éloigné : ${z}.`;
-}
-function convTable(d){
-  const P=d.pts.filter(p=>!p.me).slice().sort((a,b)=>a.x-b.x),I=P.map(p=>d.pts.indexOf(p));
-  const cell=(i,j)=>{if(i===j)return `<td class="self"></td>`;const c=d.M[i][j];if(c.v==null)return `<td>–</td>`;
-    const t=Math.max(0,Math.min(1,(c.v-.2)/.7)),bg=`color-mix(in srgb, var(--accent) ${Math.round(8+80*t)}%, var(--paper))`;
-    return `<td style="background:${bg};color:${t>.55?"var(--accent-ink)":"var(--ink)"}" title="${esc(d.pts[i].name)} et ${esc(d.pts[j].name)} : ${pctTxt(c.v)} sur ${c.n} questions">${Math.round(100*c.v)}</td>`};
-  return `<div class="ctab"><table><thead><tr><th></th>${P.map(p=>`<th scope="col"><span>${esc(p.label)}</span></th>`).join("")}</tr></thead>
-    <tbody>${I.map(i=>`<tr><th scope="row">${esc(d.pts[i].label)}</th>${I.map(j=>cell(i,j)).join("")}</tr>`).join("")}</tbody></table></div>`;
-}
 const isNew=until=>new Date()<new Date(until);
-function mapCtr(d){const want=S.mapSel||"me";return d.pts.some(p=>p.id===want)?want:d.pts[0].id}
-function mapHead(d,c){const me=d.pts.some(p=>p.me);return c==="me"?"Au centre, vous ; autour, les candidats, d'autant plus près qu'ils partagent vos positions. Touchez un candidat pour le placer au centre."
-  :`Au centre, ${esc(d.pts.find(p=>p.id===c).name)} ; autour, les autres${me?" et vous":""}, d'autant plus près qu'ils partagent ses positions.${me?` <button class="linkbtn small" id="cmapme">Revenir à vous</button>`:" Touchez un candidat pour le placer au centre. Répondez au questionnaire pour y apparaître vous-même."}`}
+const initials=n=>n.split(/\s+/).filter(w=>/^[A-ZÉÈ]/.test(w)).map(w=>w[0]).join("").slice(0,3);
+const convWord=v=>v>=.8?"Très proches":v>=.65?"Proches":v>=.5?"Mitigés":"Éloignés";
+const convCls=v=>v>=.8?"c4":v>=.65?"c3":v>=.5?"c2":"c1";
+function mapCtr(d){const want=S.mapSel||(d.pts.some(p=>p.me)?"me":"lepen");return d.pts.some(p=>p.id===want)?want:d.pts[0].id}
+function convRank(d,c){
+  const i=d.pts.findIndex(p=>p.id===c),ctr=d.pts[i];
+  const o=d.pts.map((p,j)=>({p,c:d.M[i][j]})).filter(x=>x.p.id!==c&&x.c.v!=null).sort((a,b)=>b.c.v-a.c.v);
+  return `<p class="small crhead">${ctr.me?"Les candidats, du plus proche de <b>vous</b> au plus éloigné":`Qui pense le plus comme <b>${esc(ctr.name)}</b> ?`}</p>
+    <ol class="crank">${o.map((x,k)=>`<li><button class="crow" data-m="${x.p.id}" aria-label="${esc(x.p.name)} : ${pctTxt(x.c.v)}, ${convWord(x.c.v).toLowerCase()}. Voir ses convergences">
+      <span class="av${x.p.me?" me":""}">${x.p.me?"Vous":initials(x.p.name)}</span>
+      <span class="cmid"><span class="cnm">${esc(x.p.name)}</span><span class="ctrack"><span class="cfill ${x.p.me?"me":convCls(x.c.v)}" data-w="${Math.round(100*x.c.v)}" style="width:0;transition-delay:${k*60}ms"></span></span></span>
+      <span class="cpct"><b>${Math.round(100*x.c.v)} %</b><span class="cw ${convCls(x.c.v)}">${convWord(x.c.v)}</span></span></button></li>`).join("")}</ol>`;
+}
 function mapSection(){
   const d=convData(true),c=mapCtr(d);
-  return `<div class="card stack cmapcard" id="carte" style="gap:12px">
-    <div class="stack" style="gap:2px"><h3>Qui converge avec qui ?${isNew("2027-01-05")?' <span class="newtag">Nouveau</span>':""}</h3>
-      <span class="small muted" id="cmaphead">${mapHead(d,c)}</span></div>
-    <div id="cmapsvg">${mapSvg(d,c)}</div>
-    <p class="small" id="cmapinfo" aria-live="polite">${mapInfo(d,c)}</p>
-    <details class="small"><summary><span class="lk">Toutes les paires de candidats, en pourcentage</span></summary>${convTable(d)}
-      <p class="muted" style="margin-top:8px">Convergence = accord moyen sur les questions où les deux ont une position (une réponse identique compte 100 %, deux réponses opposées 0 %), sans tenir compte de vos priorités. Sur la cible, le bord du cercle correspond à 30 % ou moins. Les candidats sont rangés de façon à placer côte à côte ceux qui se ressemblent.</p></details>
+  const chips=d.pts.slice().sort((a,b)=>(b.me?1:0)-(a.me?1:0)||a.x-b.x);
+  return `<div class="card stack cmapcard" id="carte" style="gap:14px">
+    <div class="stack" style="gap:4px"><h3>Qui converge avec qui ?${isNew("2027-01-05")?' <span class="newtag">Nouveau</span>':""}</h3>
+      <span class="small muted">Choisissez un candidat : les autres sont classés du plus proche au plus éloigné de ses positions.</span></div>
+    <div class="cchips" role="group" aria-label="Choisir un candidat">${chips.map(p=>`<button data-m="${p.id}" aria-pressed="${p.id===c}"><span class="av${p.me?" me":""}">${p.me?"Vous":initials(p.name)}</span><span>${esc(p.me?"Vous":p.label)}</span></button>`).join("")}</div>
+    <div id="crankbox" aria-live="polite">${convRank(d,c)}</div>
+    <p class="small muted">Accord moyen sur les questions où les deux ont une position sourcée : même réponse = 100 %, réponses opposées = 0 %. ${d.pts.some(p=>p.me)?"Pour vous, sans compter vos priorités.":"Répondez au questionnaire pour vous comparer aussi."}</p>
   </div>`;
 }
 function bindMap(){
-  const box=$("cmapsvg"); if(!box) return;
-  const pick=id=>{S.mapSel=id;const d=convData(true),c=mapCtr(d);box.innerHTML=mapSvg(d,c);$("cmapinfo").innerHTML=mapInfo(d,c);$("cmaphead").innerHTML=mapHead(d,c);bindMap()};
-  box.querySelectorAll("[data-m]").forEach(g=>{g.onclick=()=>pick(g.dataset.m);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(g.dataset.m)}}});
-  const bm=$("cmapme"); if(bm) bm.onclick=()=>pick("me");
+  const card=$("carte"); if(!card) return;
+  const grow=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>card.querySelectorAll(".cfill").forEach(f=>f.style.width=f.dataset.w+"%")));
+  const pick=id=>{S.mapSel=id;const d=convData(true),c=mapCtr(d);$("crankbox").innerHTML=convRank(d,c);
+    card.querySelectorAll(".cchips [data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===c));bindRows();grow()};
+  const bindRows=()=>card.querySelectorAll(".crow").forEach(b=>b.onclick=()=>{pick(b.dataset.m);const ch=card.querySelector(`.cchips [data-m="${b.dataset.m}"]`);if(ch)ch.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});card.scrollIntoView({block:"start",behavior:"smooth"})});
+  card.querySelectorAll(".cchips [data-m]").forEach(b=>b.onclick=()=>pick(b.dataset.m));
+  bindRows();grow();
 }
 // Graphique « haltère » : point creux = il y a un mois, point plein = aujourd'hui, reliés par un trait.
 function pollsHtml(){
