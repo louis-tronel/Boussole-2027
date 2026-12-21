@@ -21,3 +21,8 @@
   à la Commission des sondages, recalculer la moyenne sans lui (sondages des 45 derniers jours, pondérés par la taille d'échantillon)
   ou, à défaut, ne pas mettre à jour et le signaler.
 - Garde-fous : ne pas publier si un candidat bouge de plus de 5 points en un jour sans sondage nouveau qui l'explique.
+
+## Ergonomie et découvrabilité (consigne de Louis)
+- Toute nouvelle fonctionnalité doit être facile à trouver : accessible depuis l'accueil et/ou les raccourcis de la page de résultats,
+  signalée (pastille « Nouveau » pendant ~2 semaines via `isNew("AAAA-MM-JJ")`), et testée sur mobile (390 px) en clair et en sombre.
+- Toujours un moyen évident de revenir en arrière (lien « ← Accueil », bouton retour) ; pas de section cachée en bas de page sans raccourci.

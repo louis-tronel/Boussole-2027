@@ -121,6 +121,7 @@ body:has(.qnav) .fbbtn{bottom:92px}body:has(.qnav) .fbpanel{bottom:152px}
 .ctab thead th{height:66px;padding:2px 0;vertical-align:bottom}
 .ctab thead th span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg)}
 .ctab tbody th{text-align:right}
+.newtag{display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.02em;background:var(--red);color:#fff;border-radius:999px;padding:2px 7px;vertical-align:middle;margin-left:4px}
 .multi{display:flex;align-items:center;gap:10px;margin:0 0 -2px;font-size:.95rem;color:var(--ink)}
 .multi .mi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:.85rem}
 .opt{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:14px 16px;transition:transform .12s,border-color .12s,background .12s}
@@ -841,8 +842,9 @@ function mapSvg(d,ctr){
 function mapInfo(d,ctr){
   const i=d.pts.findIndex(p=>p.id===ctr);
   const o=d.pts.map((p,j)=>({p,c:d.M[i][j]})).filter(x=>x.p.id!==ctr&&!x.p.me&&x.c.v!=null).sort((a,b)=>b.c.v-a.c.v);
-  const who=d.pts[i].me?"Vous êtes":esc(d.pts[i].name)+" est";
-  return `${who} le plus proche de <b>${esc(o[0].p.name)}</b> (${pctTxt(o[0].c.v)}, sur ${o[0].c.n} questions) et le plus éloigné de <b>${esc(o[o.length-1].p.name)}</b> (${pctTxt(o[o.length-1].c.v)}).`;
+  const de=n=>/^[aeiouyéèêàâîïôûh]/i.test(n)?"d'"+n:"de "+n;
+  const a=`<b>${esc(o[0].p.name)}</b> (${pctTxt(o[0].c.v)}, sur ${o[0].c.n} questions)`, z=`<b>${esc(o[o.length-1].p.name)}</b> (${pctTxt(o[o.length-1].c.v)})`;
+  return d.pts[i].me?`Le candidat le plus proche de vous : ${a} ; le plus éloigné : ${z}.`:`Le plus proche ${esc(de(d.pts[i].name))} : ${a} ; le plus éloigné : ${z}.`;
 }
 function convTable(d){
   const P=d.pts.filter(p=>!p.me).slice().sort((a,b)=>a.x-b.x),I=P.map(p=>d.pts.indexOf(p));
@@ -852,13 +854,14 @@ function convTable(d){
   return `<div class="ctab"><table><thead><tr><th></th>${P.map(p=>`<th scope="col"><span>${esc(p.label)}</span></th>`).join("")}</tr></thead>
     <tbody>${I.map(i=>`<tr><th scope="row">${esc(d.pts[i].label)}</th>${I.map(j=>cell(i,j)).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
+const isNew=until=>new Date()<new Date(until);
 function mapCtr(d){const want=S.mapSel||"me";return d.pts.some(p=>p.id===want)?want:d.pts[0].id}
 function mapHead(d,c){const me=d.pts.some(p=>p.me);return c==="me"?"Au centre, vous ; autour, les candidats, d'autant plus près qu'ils partagent vos positions. Touchez un candidat pour le placer au centre."
-  :`Au centre, ${esc(d.pts.find(p=>p.id===c).name)} ; autour, les autres${me?" et vous":""}, d'autant plus près qu'ils partagent ses positions.${me?` <button class="linkbtn small" id="cmapme">Revenir à vous</button>`:""}`}
+  :`Au centre, ${esc(d.pts.find(p=>p.id===c).name)} ; autour, les autres${me?" et vous":""}, d'autant plus près qu'ils partagent ses positions.${me?` <button class="linkbtn small" id="cmapme">Revenir à vous</button>`:" Touchez un candidat pour le placer au centre. Répondez au questionnaire pour y apparaître vous-même."}`}
 function mapSection(){
   const d=convData(true),c=mapCtr(d);
   return `<div class="card stack cmapcard" id="carte" style="gap:12px">
-    <div class="stack" style="gap:2px"><h3>Qui converge avec qui ?</h3>
+    <div class="stack" style="gap:2px"><h3>Qui converge avec qui ?${isNew("2027-01-05")?' <span class="newtag">Nouveau</span>':""}</h3>
       <span class="small muted" id="cmaphead">${mapHead(d,c)}</span></div>
     <div id="cmapsvg">${mapSvg(d,c)}</div>
     <p class="small" id="cmapinfo" aria-live="polite">${mapInfo(d,c)}</p>
@@ -1008,10 +1011,12 @@ function intro(){
       <li><b>Choisissez vos priorités</b><span>Cinq thèmes, qui comptent double.</span></li>
       <li><b>Comparez</b><span>Avec les ${C.length} candidats en tête des sondages, puis avec vos proches.</span></li></ol>`}
     ${pollsHtml()}
+    ${mapSection()}
     <div class="themes">${T.map(t=>`<span>${esc(t.name)}</span>`).join("")}</div>
     <p class="notice small">Chaque position de candidat est liée à sa source. Vos réponses restent privées tant que vous ne choisissez pas de les partager avec le groupe, à la fin. Le résultat indique une proximité d'idées, pas une consigne de vote.</p>
     <div class="row"><button class="linkbtn" id="fiches">Positions des candidats</button><button class="linkbtn" id="m">Méthode et sources</button></div></div>`;
   $("fiches").onclick=()=>{S.view="cand";render()};
+  bindMap();
   $("go").onclick=()=>{if(NEWQ&&NEWQ.rq){S.rq=NEWQ.rq;S.rqTotal=NEWQ.rq.length;S.rqPair=NEWQ.pair;S.shown=null;S.view="refine"}else if(NEWQ){S.shown=null;S.view="q"}else S.view=done()?"results":"q";render()};
   const sr=$("seeres"); if(sr) sr.onclick=()=>{S.view="results";render()};
   if(started) $("reset").onclick=()=>{if(!confirm("Effacer toutes vos réponses et recommencer le questionnaire ?"))return;S.hist=[];S.prio=null;S.ahead=[];S.prioDraft=null;save();S.view="q";render()};
@@ -1226,7 +1231,7 @@ function results(){
   app.innerHTML=`<div class="stack fade" style="gap:28px">
     <div class="stack" style="gap:14px"><div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">Vos résultats</span><button class="linkbtn small" id="tohome">← Accueil</button></div>
       <nav class="topnav" aria-label="Raccourcis">
-        <button id="nav-carte">Carte</button>
+        <button id="nav-carte">Carte${isNew("2027-01-05")?' <span class="newtag">Nouveau</span>':""}</button>
         <button id="nav-polls">Sondages</button>
         <button id="nav-grp">${G.code?"Le groupe":"Mes proches"}</button>
         <button id="nav-fiches">Fiches candidats</button>
