@@ -96,10 +96,10 @@ body:has(.qnav) .fbbtn{bottom:92px}body:has(.qnav) .fbpanel{bottom:152px}
 .opts{display:flex;flex-direction:column;gap:10px}
 .newq{border:1.5px solid var(--accent);background:var(--accent-soft);border-radius:14px;padding:12px 14px;margin:-6px 0 -10px;line-height:1.45}
 
-.cchips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 2px;padding:2px}
+.cchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 2px;padding:2px}
 .cchips button span:last-child{white-space:nowrap;letter-spacing:-.01em}
 .cchips::-webkit-scrollbar{display:none}
-.cchips button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:4px 2px;font:inherit;font-size:.66rem;color:var(--muted);cursor:pointer;min-width:0}
+.cchips button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:4px 2px;font:inherit;font-size:.74rem;color:var(--muted);cursor:pointer;min-width:0}
 .cchips button[aria-pressed="true"]{color:var(--ink);font-weight:700}
 .cchips button[aria-pressed="true"] .av{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--accent);transform:scale(1.08)}
 .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:.85rem;letter-spacing:.02em;transition:transform .2s,box-shadow .2s;flex:none}
@@ -820,7 +820,8 @@ const isNew=until=>new Date()<new Date(until);
 const initials=n=>n.split(/\s+/).filter(w=>/^[A-ZÉÈ]/.test(w)).map(w=>w[0]).join("").slice(0,3);
 const convWord=v=>v>=.8?"Très proches":v>=.65?"Proches":v>=.5?"Mitigés":"Éloignés";
 const convCls=v=>v>=.8?"c4":v>=.65?"c3":v>=.5?"c2":"c1";
-function mapCtr(d){const want=S.mapSel||(d.pts.some(p=>p.me)?"me":"lepen");return d.pts.some(p=>p.id===want)?want:d.pts[0].id}
+function mapCtr(d){let top=null;try{if(done()){const R=ranked(S.hist,S.prio);top=R[0]&&R[0].c.id}}catch(e){}
+  const want=S.mapSel||top||"lepen";return d.pts.some(p=>p.id===want)?want:d.pts[0].id}
 function convRank(d,c){
   const i=d.pts.findIndex(p=>p.id===c),ctr=d.pts[i];
   const o=d.pts.map((p,j)=>({p,c:d.M[i][j]})).filter(x=>x.p.id!==c&&x.c.v!=null).sort((a,b)=>b.c.v-a.c.v);
@@ -831,20 +832,20 @@ function convRank(d,c){
       <span class="cpct"><b>${Math.round(100*x.c.v)} %</b><span class="cw ${convCls(x.c.v)}">${convWord(x.c.v)}</span></span></button></li>`).join("")}</ol>`;
 }
 function mapSection(){
-  const d=convData(true),c=mapCtr(d);
+  const d=convData(false),c=mapCtr(d);
   const chips=d.pts.slice().sort((a,b)=>(b.me?1:0)-(a.me?1:0)||a.x-b.x);
   return `<div class="card stack cmapcard" id="carte" style="gap:14px">
     <div class="stack" style="gap:4px"><h3>Qui converge avec qui ?${isNew("2027-01-05")?' <span class="newtag">Nouveau</span>':""}</h3>
-      <span class="small muted">Choisissez un candidat : les autres sont classés du plus proche au plus éloigné de ses positions.</span></div>
+      <span class="small muted">Choisissez un candidat : les autres sont classés du plus proche au plus éloigné de ses positions. Votre propre proximité avec chacun est dans vos résultats.</span></div>
     <div class="cchips" role="group" aria-label="Choisir un candidat">${chips.map(p=>`<button data-m="${p.id}" aria-pressed="${p.id===c}"><span class="av${p.me?" me":""}">${p.me?"Vous":initials(p.name)}</span><span>${esc(p.me?"Vous":p.label)}</span></button>`).join("")}</div>
     <div id="crankbox" aria-live="polite">${convRank(d,c)}</div>
-    <p class="small muted">Accord moyen sur les questions où les deux ont une position sourcée : même réponse = 100 %, réponses opposées = 0 %. ${d.pts.some(p=>p.me)?"Pour vous, sans compter vos priorités.":"Répondez au questionnaire pour vous comparer aussi."}</p>
+    <p class="small muted">Accord moyen sur les questions où les deux ont une position sourcée : même réponse = 100 %, réponses opposées = 0 %.</p>
   </div>`;
 }
 function bindMap(){
   const card=$("carte"); if(!card) return;
   const grow=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>card.querySelectorAll(".cfill").forEach(f=>f.style.width=f.dataset.w+"%")));
-  const pick=id=>{S.mapSel=id;const d=convData(true),c=mapCtr(d);$("crankbox").innerHTML=convRank(d,c);
+  const pick=id=>{S.mapSel=id;const d=convData(false),c=mapCtr(d);$("crankbox").innerHTML=convRank(d,c);
     card.querySelectorAll(".cchips [data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===c));bindRows();grow()};
   const bindRows=()=>card.querySelectorAll(".crow").forEach(b=>b.onclick=()=>{pick(b.dataset.m);const ch=card.querySelector(`.cchips [data-m="${b.dataset.m}"]`);if(ch)ch.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});card.scrollIntoView({block:"start",behavior:"smooth"})});
   card.querySelectorAll(".cchips [data-m]").forEach(b=>b.onclick=()=>pick(b.dataset.m));
