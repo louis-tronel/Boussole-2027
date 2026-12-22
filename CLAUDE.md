@@ -9,7 +9,9 @@
   Mélenchon https://melenchon2027.fr/programme/livre/ (6 parties, chapitres) ; Villepin (ci-dessus) ;
   Retailleau https://www.avecretailleau.fr/projet ; Lisnard https://www.unenouvelleenergie.fr/notre-programme/ ;
   Glucksmann https://place-publique.eu (Acte I, PDF par chantier) ; Le Pen https://rassemblementnational.fr/22-mesures (vérifier la date : semble être le programme de 2022).
-- Au 22/12/2026, Retailleau, Lisnard, Le Pen, Glucksmann et Mélenchon n'ont PAS encore été vérifiés sur leur document officiel : à faire en priorité.
+- État au 22/12/2026. Vérifiés sur le programme officiel : Philippe, Attal (page générale), Villepin (cases vides), Retailleau (sauf page éducation), Lisnard (3 pages :
+  reste education, securite, immigration, generer-un-renouveau-civique), Mélenchon (5 chapitres sur 23). RESTE À FAIRE en priorité : ces pages manquantes,
+  Glucksmann (PDF par chantier ; trancher Smic 1 600 ou 1 700 € net) et Le Pen (aucun programme 2027 trouvé sur le site du RN, qui ne propose que des documents 2022 et 2024).
 - Sources secondaires (Poligraph, Votons 2027, presse) : seulement pour compléter ce que le programme ne dit pas,
   ou quand le candidat n'a pas encore publié de programme. Le préciser dans le résumé si utile.
 - **Sans source, pas de position.** Si le programme est muet sur un sujet, laisser la case vide plutôt que déduire.
