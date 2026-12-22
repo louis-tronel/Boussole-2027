@@ -308,7 +308,7 @@ select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--
   <span class="small" id="fbmsg" role="status"></span></div>
 
 <script>
-const UPDATED = "20 décembre 2026";
+const UPDATED = "22 décembre 2026";
 const PG = "https://poligraph.fr/elections/presidentielle-2027/mesures/";
 const TH = "https://poligraph.fr/elections/presidentielle-2027/themes/";
 const PS = "https://www.publicsenat.fr/actualites/economie/presidentielle-que-proposent-les-candidats-pour-augmenter-les-salaires";
@@ -324,8 +324,8 @@ const SS = "https://softsecrets.com/fr/article/presidentielles-2027-la-position-
 const CAND = "https://poligraph.fr/elections/presidentielle-2027/candidats/";
 const VS = "https://votons-2027.fr/themes/securite";
 const VIL = "https://votons-2027.fr/candidats/villepin/programme";
-const VPR = "https://lafrancehumaniste.fr/programme/reussir-a-nouveau/";
-const EPH = "https://www.edouardphilippe.fr/programme/"; // programme officiel d'Édouard Philippe, par thème // programme officiel, par chapitre // programme « Réussir à nouveau » (La France humaniste, 20 nov. 2026)
+const VPR = "https://lafrancehumaniste.fr/programme/reussir-a-nouveau/"; // programme officiel de Dominique de Villepin, par chapitre
+const EPH = "https://www.edouardphilippe.fr/programme/"; // programme officiel d\'Édouard Philippe, par thème
 const MED = "https://www.mediaterranee.com/2272026-salaires-carburant-retraites-les-propositions-de-villepin.html";
 
 // Candidats : les dix premiers de la moyenne des sondages (votons-2027.fr, 12 déc. 2026), déclarés et dont le programme est documenté.
@@ -352,13 +352,13 @@ const T = [
       glucksmann:[1,"Abroger la réforme de 2023 ; départ à 60 ans pour certains métiers, plus tard pour d'autres.",PG+"raphael-glucksmann-abroger-la-reforme-macron-de-2023-sur-les-retraites"],
       attal:[0,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 53 : supprimer l'âge légal, retraite selon la seule durée de cotisation, avec surcotes et décotes.",ATP],
       retailleau:[-1,"Départ possible dès 63 ans, taux plein garanti à 65 ans.",PG+"bruno-retailleau-ouvrir-le-droit-de-partir-a-la-retraite-des-63-ans-avec-un-montant-de-pension-connu-a-l-avance-selon-l-age-choisi-et"],
-      philippe:[-2,"65 ans et 45 ans de cotisation en moins de dix ans.",PG+"edouard-philippe-travailler-plus-pour-garantir-l-equilibre-du-systeme-de-retraites-en-prenant-en-compte-la-diversite-des-carrieres"],
+      philippe:[-2,"Programme officiel : âge de départ porté progressivement à 65 ans et durée de cotisation à 45 ans, en moins de dix ans ; départs anticipés maintenus pour carrières longues et santé.",EPH+"retraites"],
       lisnard:[-2,"Porter l'âge légal à 65 ans.",PG+"david-lisnard-porter-l-age-legal-de-la-retraite-a-65-ans-comme-prealable-a-toute-reforme-fondamentale-combinant-repartition-et"],
       villepin:[0,"Programme « Réussir à nouveau » : retraite fondée sur la durée de cotisation plutôt que sur un âge légal fixe, réforme relancée par la négociation.",VIL]}},
   {id:"capi", s:"retraite par capitalisation", text:"Faut-il financer une partie des retraites par capitalisation (épargne placée) ?",
    o:["Oui, une part importante et obligatoire","Oui, en complément de la répartition",null,"Plutôt non, priorité à la répartition","Non, il faut même supprimer ses avantages fiscaux"],
    p:{lepen:[2,"Pilier de capitalisation obligatoire et universel pour les moins de 52 ans.",PG+"marine-le-pen-creer-un-pilier-de-capitalisation-obligatoire-et-universel-en-complement-de-la-retraite-par-repartition-pour-les-salaries-et"],
-      philippe:[2,"Généraliser la capitalisation collective, un plan d'épargne retraite pour chacun.",PG+"edouard-philippe-creer-un-pilier-de-capitalisation-a-10-15-des-pensions-d-ici-quinze-ans-pour-garantir-l-equilibre-du-systeme-de-retraites"],
+      philippe:[1,"Programme officiel : capitalisation collective étendue à tous les salariés, à côté de la répartition ; 500 € versés par l'État au premier emploi. Caractère obligatoire non précisé.",EPH+"retraites"],
       lisnard:[2,"Faire évoluer les régimes vers la capitalisation au-delà d'un socle minimal.",PG+"david-lisnard-apres-le-prealable-du-relevement-de-l-age-legal-a-65-ans-faire-evoluer-tous-les-regimes-de-retraite-autres-que-le-socle-de"],
       retailleau:[2,"Capitalisation pour les nouveaux entrants (25 à 30 % de la pension).","https://lessentieldeleco.fr/9412-david-lisnard-un-programme-de-rupture-pour-la-droite/"],
       attal:[1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 53 : un pilier de capitalisation, compte ouvert à la naissance et abondé de 1 000 € par l'État.",ATP],
@@ -468,8 +468,8 @@ const T = [
   {id:"choixecole", s:"choix de l'école", text:"Pour l'école, il faudrait aller vers…",
    o:["Le libre choix : fin de la carte scolaire et même financement public pour le public et le privé","Plus d'autonomie des établissements et un assouplissement de la carte scolaire",null,"Le cadre national actuel, carte scolaire comprise","Plus de mixité imposée : carte scolaire renforcée, y compris pour le privé sous contrat"],
    p:{lisnard:[2,"Supprimer la carte scolaire et instaurer un chèque-éducation finançant à égalité le public et le privé.",PG+"david-lisnard-instaurer-progressivement-un-cheque-education-assurant-un-financement-public-equivalent-que-la-famille-choisisse-un"],
-      retailleau:[1,"Supprimer la carte scolaire et la règle du 80-20 entre public et privé ; 1 000 établissements publics autonomes d'ici 2032.",PG+"bruno-retailleau-supprimer-la-carte-scolaire-mettre-fin-a-la-regle-non-ecrite-du-80-20-entre-enseignement-public-et-enseignement-libre-et"],
-      philippe:[1,"Nouveau statut d'école publique autonome : chefs d'établissement libres d'adapter méthodes et horaires, associés au recrutement.",PG+"edouard-philippe-faire-des-chefs-d-etablissement-les-patrons-de-l-ecole-liberte-d-adapter-les-methodes-et-les-horaires-d-imposer-l-uniforme"],
+      retailleau:[2,"Supprimer la carte scolaire et la règle du 80-20 entre public et privé ; 1 000 établissements publics autonomes d'ici 2032.","https://votons-2027.fr/candidats/retailleau/programme"],
+      philippe:[1,"Programme officiel : statut d'école publique autonome pour les établissements volontaires (méthodes, horaires, organisation des classes).",EPH+"ecole"],
       melenchon:[-2,"Nouvelle carte scolaire contre la ségrégation scolaire, école publique laïque de proximité dans chaque commune.",PG+"jean-luc-melenchon-instaurer-une-nouvelle-carte-scolaire-mettant-fin-a-la-segregation-scolaire"],
       glucksmann:[-2,"Intégrer les établissements privés sous contrat à la carte scolaire pour une répartition plus équitable des élèves.",PG+"raphael-glucksmann-integrer-les-etablissements-prives-sous-contrat-a-la-carte-scolaire-pour-garantir-une-repartition-equitable-des-eleves"],
       villepin:[-2,"Faire prendre à l'enseignement privé, largement financé sur fonds publics, toute sa part de la mixité sociale.",PG+"dominique-de-villepin-faire-prendre-a-l-enseignement-prive-largement-finance-sur-fonds-publics-toute-sa-part-de-la-mixite-sociale-lui"]}},
@@ -479,7 +479,7 @@ const T = [
       lisnard:[2,"Certificat de fin de primaire conditionnant l'entrée au collège ; chefs d'établissement pouvant refuser les élèves qui nuisent au collectif.",PG+"david-lisnard-instaurer-un-certificat-de-fin-de-primaire-dont-la-validation-conditionnera-l-entree-au-college-avec-un-accompagnement"],
       lepen:[1,"Faire du brevet un examen d'orientation après la troisième ; exclure les élèves de plus de 16 ans auteurs de dégradations.",PG+"marine-le-pen-transformer-le-brevet-en-examen-d-orientation-apres-la-troisieme"],
       attal:[0,"Certificat d'études pour entrer au collège, échelle nationale des sanctions dès le primaire, et viser moins de 20 élèves par classe.","https://attalpresident.fr/programme/education"],
-      philippe:[0,"Uniforme et discipline fixés par l'établissement, devoirs sur table ; petits effectifs en maternelle, CP et CE1, salaires des enseignants +20 %.",PG+"edouard-philippe-revaloriser-massivement-le-metier-de-professeur-en-augmentant-les-remunerations-et-en-revisant-le-recrutement-la-formation"],
+      philippe:[0,"Programme officiel : effectifs réduits en maternelle et primaire, enseignants payés environ 20 % de plus ; notes de juin comptées pour l'année suivante, discipline fixée par l'établissement.",EPH+"ecole"],
       glucksmann:[-1,"Réduire le nombre d'élèves par enseignant en primaire et revaloriser le salaire de tous les enseignants sur cinq ans.",PG+"raphael-glucksmann-reduire-le-nombre-d-eleves-par-enseignant-en-primaire-et-experimenter-cette-mesure-dans-le-second-degre-tout-en"],
       melenchon:[-2,"Réduire partout les effectifs par classe, refuser de conditionner l'entrée au lycée au brevet, fin des groupes de niveau.",PG+"jean-luc-melenchon-reduire-partout-les-effectifs-par-classe-pour-faire-mieux-que-la-moyenne-en-europe-qui-est-actuellement-a-19-eleves-par"],
       villepin:[-1,"Programme officiel, chap. 20 : dépense par élève en hausse d'environ 20 % sur dix ans, salaires des enseignants +10 % au moins, petits groupes et classes réduites là où les besoins sont les plus forts ; objectif de +20 points en maths et lecture.",VPR+"chapitre-20.html"]}}
@@ -501,7 +501,8 @@ const T = [
       glucksmann:[1,"Faciliter les démarches de régularisation des travailleurs.",PG+"raphael-glucksmann-faciliter-les-demarches-de-regularisation-des-travailleurs-sans-papiers-programmer-des-cours-de-francais-universels-pour"],
       philippe:[-1,"Programme officiel : « verrou Schengen », aucune régularisation massive au-delà d'un seuil fixé en commun avec les partenaires européens.",EPH+"immigration"],
       lepen:[-2,"Suspendre toutes les régularisations par les préfets.",PG+"marine-le-pen-suspendre-toutes-les-regularisations-de-personnes-en-situation-irreguliere-par-les-prefets"],
-      lisnard:[-2,"Aucune régularisation pour les personnes entrées clandestinement.",PG+"david-lisnard-supprimer-toute-possibilite-de-regularisation-pour-les-etrangers-entres-clandestinement-sur-le-territoire"]}},
+      lisnard:[-2,"Aucune régularisation pour les personnes entrées clandestinement.",PG+"david-lisnard-supprimer-toute-possibilite-de-regularisation-pour-les-etrangers-entres-clandestinement-sur-le-territoire"],
+      attal:[-1,"Programme officiel : pas de régularisation massive décidée par un seul pays dans l'espace Schengen.",ATP]}},
   {id:"sol", s:"droit du sol", text:"Le droit du sol (nationalité pour les enfants nés en France de parents étrangers) devrait…",
    o:["Être supprimé","Ne plus être automatique",null,"Être maintenu tel quel","Être étendu, avec une naturalisation facilitée"],
    p:{lepen:[2,"Supprimer le droit du sol.",PG+"marine-le-pen-supprimer-le-droit-du-sol"],
@@ -551,7 +552,7 @@ const T = [
       philippe:[2,"Programme officiel : 8 EPR en plus des 6 déjà prévus, soit 14 nouveaux réacteurs.",EPH+"energie"],
       attal:[2,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 40 : confirmer la commande des 14 EPR 2 et accélérer leur production.",ATP],
       lisnard:[2,"Priorité au nucléaire : EPR nouvelle génération, mini-réacteurs.",TH+"environnement-energie"],
-      retailleau:[1,"Le nucléaire comme pilier, avec des renouvelables.","https://www.elyseescope.com/le-radar/bruno-retailleau-positions-programme-20261005"],
+      retailleau:[2,"Terminer les six EPR2 prévus (le premier d'ici 2038), puis en commander huit de plus si le chantier avance bien.","https://votons-2027.fr/candidats/retailleau/programme"],
       glucksmann:[1,"Construire à temps de nouvelles unités, doubler les renouvelables.",TH+"environnement-energie"],
       melenchon:[-2,"Arrêter le programme EPR2, fermer progressivement les centrales.",TH+"environnement-energie"],
       villepin:[1,"Poursuivre les six EPR2, mais évaluer coûts et options avant d'en lancer d'autres ; nucléaire et renouvelables contre les énergies fossiles.",PG+"dominique-de-villepin-poursuivre-le-programme-des-six-epr2-mais-prendre-en-compte-l-ensemble-des-couts-et-options-avant-de-lancer-les"]}},
@@ -589,7 +590,7 @@ const T = [
  {id:"lib", name:"Libertés individuelles", qs:[
   {id:"surv", s:"vidéosurveillance par IA", text:"Reconnaissance faciale et vidéosurveillance par IA dans l'espace public…",
    o:["À généraliser","À autoriser de façon ciblée et encadrée",null,"À limiter strictement","À interdire"],
-   p:{philippe:[1,"Reconnaissance faciale ciblée dans un « état d'urgence narco » ; vidéoprotection avec IA pour identifier casseurs et criminels.",TH+"securite-justice"],
+   p:{philippe:[1,"Programme officiel : vidéoprotection assistée par IA ; reconnaissance faciale ciblée, limitée aux zones les plus touchées et dans le temps.",EPH+"securite"],
       retailleau:[1,"Autoriser dans un cadre légal et contrôlé l'analyse vidéo par ordinateur, en interdisant la reconnaissance faciale en temps réel de masse.",TH+"securite-justice"],
       lisnard:[1,"Vidéoprotection et intelligence artificielle pour les forces de l'ordre.",CAND+"david-lisnard"],
       melenchon:[-1,"Garanties renforcées sur les libertés publiques, police désarmée au quotidien.",VS],
@@ -600,7 +601,7 @@ const T = [
       glucksmann:[0,"Organiser une convention citoyenne sur la politique des drogues, sans trancher sur la légalisation.",TH+"securite-justice"],
       attal:[-1,"Opposé à la légalisation, après s'être dit ouvert au débat en 2020.",SS],
       lepen:[-1,"Opposée à la légalisation comme à la dépénalisation.",SS],
-      philippe:[-1,"Programme officiel : ni dépénalisation ni légalisation ; prévention sur le modèle islandais et amendes proportionnelles aux revenus pour les consommateurs.",EPH+"sante"],
+      philippe:[-2,"Programme officiel : ni dépénalisation ni légalisation ; amendes plus fortes pour les consommateurs, selon leurs revenus et recouvrées au besoin sur les prestations sociales ; prévention sur le modèle islandais.",EPH+"securite"],
       retailleau:[-2,"Opposé à la légalisation et à la dépénalisation ; fermeté accrue contre trafiquants et consommateurs.",SS]}},
   {id:"findevie", s:"aide à mourir", text:"L'aide à mourir, légalisée en 2026, devrait…",
    o:["Devenir un droit inscrit dans la Constitution","Être maintenue telle qu'elle a été votée","Être maintenue, en surveillant les dérives","Être réévaluée, voire soumise à référendum","Être abrogée"],
