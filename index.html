@@ -125,6 +125,7 @@ body:has(.qnav) .fbbtn{bottom:92px}body:has(.qnav) .fbpanel{bottom:152px}
 .quad .qframe{fill:color-mix(in srgb,var(--accent) 4%,var(--paper));stroke:var(--line)}
 .quad .qaxis{stroke:var(--line);stroke-width:1.5}
 .quad .qlab{font-size:11.5px;fill:var(--muted);font-weight:600}
+.quad .qtie{stroke:var(--accent);stroke-opacity:.45;stroke-linecap:round}
 .quad .qlead{stroke:var(--muted);stroke-opacity:.6}
 .quad .qpt{fill:var(--muted)}
 .quad .qav{cursor:pointer;outline:none}
@@ -327,6 +328,7 @@ const VIL = "https://votons-2027.fr/candidats/villepin/programme";
 const RET = "https://www.avecretailleau.fr/projet"; // programme officiel de Bruno Retailleau (pages /theme/...)
 const LIS = "https://www.unenouvelleenergie.fr/notre-programme/"; // programme officiel de David Lisnard
 const AEC = "https://melenchon2027.fr/programme/livre/"; // L'Avenir en commun, édition 2027 (Jean-Luc Mélenchon)
+const GLU = "https://drive.google.com/file/d/1Ols_EJxRAxOJeR-fLEKp7IzEk8-TSI1Q/view"; // projet officiel de Place publique (Raphaël Glucksmann), 42 chantiers, PDF du 15 octobre 2026
 const VPR = "https://lafrancehumaniste.fr/programme/reussir-a-nouveau/"; // programme officiel de Dominique de Villepin, par chapitre
 const EPH = "https://www.edouardphilippe.fr/programme/"; // programme officiel d\'Édouard Philippe, par thème
 const MED = "https://www.mediaterranee.com/2272026-salaires-carburant-retraites-les-propositions-de-villepin.html";
@@ -352,7 +354,7 @@ const T = [
    o:["60 ans à taux plein","62 ans, en revenant sur la réforme de 2023","Pas d'âge fixe : la pension dépend de la durée cotisée","Autour de 63-64 ans","65 ans ou plus"],
    p:{melenchon:[2,"L'Avenir en commun 2027 : retraite à 60 ans à taux plein après 40 annuités, réforme à 64 ans abrogée.",AEC+"mettre-en-securite-sociale/chapitre1"],
       lepen:[1,"Départ entre 60 et 62 ans selon l'âge du premier emploi stable.",PG+"marine-le-pen-indexer-l-age-d-ouverture-des-droits-a-la-retraite-et-la-duree-de-cotisation-sur-l-age-d-entree-dans-un-emploi-stable-jusqu-a"],
-      glucksmann:[1,"Abroger la réforme de 2023 ; départ à 60 ans pour certains métiers, plus tard pour d'autres.",PG+"raphael-glucksmann-abroger-la-reforme-macron-de-2023-sur-les-retraites"],
+      glucksmann:[1,"Projet officiel : abroger la réforme de 2023 ; départ à 60 ans pour certains, plus tard pour d'autres selon la pénibilité et l'espérance de vie.",GLU],
       attal:[0,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 53 : supprimer l'âge légal, retraite selon la seule durée de cotisation, avec surcotes et décotes.",ATP],
       retailleau:[-1,"Programme officiel : départ possible dès 63 ans, taux plein garanti à 65 ans.",RET+"/theme/retraites"],
       philippe:[-2,"Programme officiel : âge de départ porté progressivement à 65 ans et durée de cotisation à 45 ans, en moins de dix ans ; départs anticipés maintenus pour carrières longues et santé.",EPH+"retraites"],
@@ -370,7 +372,7 @@ const T = [
   {id:"smic", s:"salaires et Smic", text:"Pour augmenter les salaires, la priorité devrait être de…",
    o:["Augmenter fortement le Smic (vers 1 700 € net)","Augmenter le Smic, en aidant les petites entreprises","Supprimer des cotisations ou la CSG pour augmenter le net","Exonérer les heures supplémentaires pour travailler plus","Ne pas augmenter le Smic, alléger les charges sur les hausses de salaire"],
    p:{melenchon:[2,"L'Avenir en commun 2027 : Smic à 1 700 € net tout de suite, salaires indexés sur l'inflation.",AEC+"une-economie-au-service-des-besoins/chapitre2"],
-      glucksmann:[2,"Smic à 1 700 € net, CSG rendue progressive.",PS],
+      glucksmann:[2,"Projet officiel : Smic à 1 600 € net dans les deux ans ; revoir l'équilibre des impôts entre travail, capital et héritage. (La presse évoque aussi 1 700 €.)",GLU],
       attal:[0,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 10 : supprimer la CSG sur les revenus d'activité, jusqu'à 270 € net de plus par mois.",ATP],
       philippe:[-1,"Programme officiel : heures au-delà de 35 h défiscalisées et sans cotisations salariales, cotisations patronales supprimées au-delà de 37 h.",EPH+"travail"],
       retailleau:[-1,"Heures au-delà de 1 623 h par an exonérées de cotisations et d'impôt sur le revenu.",PS],
@@ -382,7 +384,7 @@ const T = [
   {id:"isf", s:"taxation des grandes fortunes", text:"Faut-il taxer davantage les très grandes fortunes ?",
    o:["Oui : rétablir l'ISF et taxer les milliardaires","Oui, par une contribution ciblée (exceptionnelle ou sur la fortune financière)",null,"Plutôt non, la pression fiscale est déjà trop forte","Non, il faut baisser les impôts sur le capital"],
    p:{melenchon:[2,"L'Avenir en commun 2027 : ISF rétabli avec un volet climatique et impôt minimal de 2 % sur les patrimoines de plus de 100 M€.",AEC+"une-economie-au-service-des-besoins/chapitre2"],
-      glucksmann:[1,"Contribution exceptionnelle d'un an sur les plus hauts patrimoines (50 Md€).",TH+"economie-budget"],
+      glucksmann:[1,"Projet officiel : effort fiscal ciblé sur les très hauts patrimoines et taxation automatique des superprofits.",GLU],
       lepen:[1,"Remplacer l'impôt sur la fortune immobilière par un impôt sur la fortune financière.",TH+"economie-budget"],
       attal:[-1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 10 et 55 : suppression de la CSG sur les revenus d'activité, aucune hausse d'impôt sur l'héritage.",ATP],
       villepin:[2,"Rétablir l'impôt sur la fortune, avec un barème proche de 2016, dans un impôt unique sur le patrimoine.",PG+"dominique-de-villepin-retablir-l-impot-sur-la-fortune-suivant-un-bareme-proche-de-celui-de-2016-dans-le-cadre-d-un-impot-unique-sur-le"],
@@ -405,7 +407,7 @@ const T = [
       philippe:[1,"Programme officiel : environ 150 Md€ d'économies pour un déficit sous 2,5 %, 250 000 postes en moins, sans baisser les dépenses de santé.",EPH+"comptes-publics"],
       attal:[1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 12 : 150 Md€ d'économies sur le quinquennat, hors école et régalien ; déficit sous 3 % avant 2032.",ATP],
       lepen:[1,"Baisser les prélèvements de 46 à 40 % du PIB par réduction de la dépense.",TH+"economie-budget"],
-      glucksmann:[0,"Désendettement « crédible » avec de nouvelles recettes sur les hauts patrimoines.",TH+"economie-budget"],
+      glucksmann:[0,"Projet officiel : désendettement par un mélange d'économies ciblées et de recettes nouvelles.",GLU],
       melenchon:[-2,"Recrutements dans les services publics, gratuités étendues.",CAND+"jean-luc-melenchon"],
       villepin:[0,"Supprimer niches fiscales et sociales (environ 35 Md€ par an), rétablir l'impôt sur la fortune, déficit sous 3 % en 2031.",PG+"dominique-de-villepin-dessiner-une-trajectoire-pour-passer-sous-les-3-de-deficit-en-2031-a-2-9-niveau-auquel-le-ratio-de-dette-par-rapport"]}},
  ]},
@@ -413,7 +415,7 @@ const T = [
   {id:"eff", s:"effectifs des services publics", text:"Les effectifs des services publics (école, hôpital, justice…) doivent…",
    o:["Fortement augmenter, avec des recrutements massifs","Augmenter dans les secteurs en tension","Rester stables, avec une meilleure organisation","Baisser, hors fonctions régaliennes","Baisser nettement : l'État est trop lourd"],
    p:{melenchon:[2,"Plans pluriannuels de recrutement, notamment d'enseignants.",CAND+"jean-luc-melenchon"],
-      glucksmann:[1,"Revaloriser les métiers de l'enseignement.",CAND+"raphael-glucksmann"],
+      glucksmann:[1,"Projet officiel : recruter là où les besoins sont criants, notamment dans la justice, et mieux payer les agents publics.",GLU],
       attal:[-1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 12 : suppression de 100 000 postes de fonctionnaires, année blanche hors école et régalien.",ATP],
       retailleau:[-1,"Faire travailler davantage les fonctionnaires, allonger le délai de carence.","https://acteurspublics.fr/articles/bruno-retailleau-veut-faire-travailler-davantage-les-fonctionnaires/"],
       philippe:[-2,"Programme officiel : 250 000 postes de fonctionnaires en moins, en ne remplaçant pas un départ sur trois dans les fonctions administratives.",EPH+"comptes-publics"],
@@ -446,7 +448,7 @@ const T = [
    p:{attal:[1,"Maintenir la trajectoire de la loi de programmation de la recherche ; universités dirigées par un président aux pouvoirs renforcés.",PG+"gabriel-attal-maintenir-la-trajectoire-de-reinvestissement-public-dans-la-recherche-actee-par-la-loi-de-programmation-de-la-recherche-pour"],
       philippe:[1,"Revoir les filières aux moins bons taux d'insertion, renforcer les sciences ; passer de 40 000 à 100 000 ingénieurs par an.",PG+"edouard-philippe-reformer-l-enseignement-superieur-pour-revoir-les-filieres-qui-ont-les-moins-bons-taux-d-insertion-et-revaloriser-les"],
       retailleau:[2,"Programme officiel : financements concentrés sur 7 priorités industrielles, arrêt pour les recherches sans débouché industriel ; présidents d'université pleinement responsables.",RET+"/theme/industrie-entreprises"],
-      glucksmann:[-1,"Mieux rémunérer les personnels de la recherche publique et en finir avec les appels à projets court-termistes.",PG+"raphael-glucksmann-garantir-une-recherche-libre-mieux-remunerer-les-chercheurs-ingenieurs-et-techniciens-de-la-recherche-publique-mettre"],
+      glucksmann:[-1,"Projet officiel : financement durable et autonomie des laboratoires, fin des appels à projets de court terme ; crédit d'impôt recherche plafonné pour les grands groupes.",GLU],
       melenchon:[-2,"Supprimer le crédit d'impôt recherche au profit des universités et des organismes de recherche, sortir du financement par appels à projets.","https://melenchon2027.fr/?p=17838"],
       villepin:[1,"Programme officiel, chap. 21 : R&D portée à 3 % du PIB, chaires de jeunes professeurs attribuées sur appels à projets, centre de recherche appliquée à côté du CNRS, crédit d'impôt recherche recentré sur la deeptech.",VPR+"chapitre-21.html"]}}
  ]},
@@ -454,7 +456,7 @@ const T = [
   {id:"loyers", s:"encadrement des loyers", text:"L'encadrement des loyers devrait…",
    o:["Être généralisé à toute la France","Être renforcé dans les zones tendues","Être maintenu là où il existe","Être allégé","Être supprimé"],
    p:{melenchon:[2,"Encadrer les loyers sur l'ensemble du territoire.",SPL],
-      glucksmann:[1,"Renforcer l'encadrement et les protections des locataires.",SPL],
+      glucksmann:[1,"Projet officiel : encadrer les loyers dans les zones très tendues et taxer davantage les logements vacants.",GLU],
       attal:[0,"Maintien dans les zones tendues, opposé à sa généralisation.",SPL],
       philippe:[0,"Programme officiel : confier entièrement aux maires la décision d'encadrer ou non les loyers.",EPH+"logement"],
       retailleau:[-2,"Programme officiel, mesure 67 : supprimer l'encadrement des loyers.",RET+"/theme/logement"]}}
@@ -471,20 +473,20 @@ const T = [
  {id:"edu", name:"Éducation", qs:[
   {id:"choixecole", s:"choix de l'école", text:"Pour l'école, il faudrait aller vers…",
    o:["Le libre choix : fin de la carte scolaire et même financement public pour le public et le privé","Plus d'autonomie des établissements et un assouplissement de la carte scolaire",null,"Le cadre national actuel, carte scolaire comprise","Plus de mixité imposée : carte scolaire renforcée, y compris pour le privé sous contrat"],
-   p:{lisnard:[2,"Supprimer la carte scolaire et instaurer un chèque-éducation finançant à égalité le public et le privé.",PG+"david-lisnard-instaurer-progressivement-un-cheque-education-assurant-un-financement-public-equivalent-que-la-famille-choisisse-un"],
+   p:{lisnard:[2,"Programme officiel : supprimer la carte scolaire ; crédit égal pour chaque élève, utilisable dans le public ou le privé.",LIS+"education/"],
       retailleau:[2,"Supprimer la carte scolaire et la règle du 80-20 entre public et privé ; 1 000 établissements publics autonomes d'ici 2032.","https://votons-2027.fr/candidats/retailleau/programme"],
       philippe:[1,"Programme officiel : statut d'école publique autonome pour les établissements volontaires (méthodes, horaires, organisation des classes).",EPH+"ecole"],
       melenchon:[-2,"Nouvelle carte scolaire contre la ségrégation scolaire, école publique laïque de proximité dans chaque commune.",PG+"jean-luc-melenchon-instaurer-une-nouvelle-carte-scolaire-mettant-fin-a-la-segregation-scolaire"],
-      glucksmann:[-2,"Intégrer les établissements privés sous contrat à la carte scolaire pour une répartition plus équitable des élèves.",PG+"raphael-glucksmann-integrer-les-etablissements-prives-sous-contrat-a-la-carte-scolaire-pour-garantir-une-repartition-equitable-des-eleves"],
+      glucksmann:[-2,"Projet officiel : intégrer les établissements privés sous contrat à la carte scolaire.",GLU],
       villepin:[-2,"Faire prendre à l'enseignement privé, largement financé sur fonds publics, toute sa part de la mixité sociale.",PG+"dominique-de-villepin-faire-prendre-a-l-enseignement-prive-largement-finance-sur-fonds-publics-toute-sa-part-de-la-mixite-sociale-lui"]}},
   {id:"niveau", s:"niveau des élèves", text:"Pour améliorer le niveau des élèves, la priorité devrait être…",
    o:["Plus d'exigence et d'autorité : examens d'entrée, groupes de niveau, sanctions","Plus d'exigence d'abord, avec quelques moyens ciblés","Les deux à égalité : exigence et classes moins chargées","D'abord des moyens : classes moins chargées, enseignants mieux payés","Des moyens et moins de sélection : classes réduites partout, ni examen couperet ni groupes de niveau"],
    p:{retailleau:[2,"Examen d'entrée en sixième déterminant des groupes de niveau, brevet conditionnant l'entrée au lycée, internats disciplinaires.",PG+"bruno-retailleau-instaurer-un-examen-d-entree-en-sixieme-qui-determinera-l-affectation-du-collegien-dans-des-groupes-de-niveau-revus"],
-      lisnard:[2,"Certificat de fin de primaire conditionnant l'entrée au collège ; chefs d'établissement pouvant refuser les élèves qui nuisent au collectif.",PG+"david-lisnard-instaurer-un-certificat-de-fin-de-primaire-dont-la-validation-conditionnera-l-entree-au-college-avec-un-accompagnement"],
+      lisnard:[2,"Programme officiel : certificat de fin de primaire exigé pour entrer au collège ; chefs d'établissement libres de refuser les élèves perturbateurs.",LIS+"education/"],
       lepen:[1,"Faire du brevet un examen d'orientation après la troisième ; exclure les élèves de plus de 16 ans auteurs de dégradations.",PG+"marine-le-pen-transformer-le-brevet-en-examen-d-orientation-apres-la-troisieme"],
       attal:[0,"Certificat d'études pour entrer au collège, échelle nationale des sanctions dès le primaire, et viser moins de 20 élèves par classe.","https://attalpresident.fr/programme/education"],
       philippe:[0,"Programme officiel : effectifs réduits en maternelle et primaire, enseignants payés environ 20 % de plus ; notes de juin comptées pour l'année suivante, discipline fixée par l'établissement.",EPH+"ecole"],
-      glucksmann:[-1,"Réduire le nombre d'élèves par enseignant en primaire et revaloriser le salaire de tous les enseignants sur cinq ans.",PG+"raphael-glucksmann-reduire-le-nombre-d-eleves-par-enseignant-en-primaire-et-experimenter-cette-mesure-dans-le-second-degre-tout-en"],
+      glucksmann:[-1,"Projet officiel : moins d'élèves par enseignant en primaire, tutorat, salaires des enseignants revalorisés sur cinq ans.",GLU],
       melenchon:[-2,"Réduire partout les effectifs par classe, refuser de conditionner l'entrée au lycée au brevet, fin des groupes de niveau.",PG+"jean-luc-melenchon-reduire-partout-les-effectifs-par-classe-pour-faire-mieux-que-la-moyenne-en-europe-qui-est-actuellement-a-19-eleves-par"],
       villepin:[-1,"Programme officiel, chap. 20 : dépense par élève en hausse d'environ 20 % sur dix ans, salaires des enseignants +10 % au moins, petits groupes et classes réduites là où les besoins sont les plus forts ; objectif de +20 points en maths et lecture.",VPR+"chapitre-20.html"]}}
  ]},
@@ -492,17 +494,17 @@ const T = [
   {id:"flux", s:"immigration légale", text:"L'immigration légale en France devrait…",
    o:["Être divisée par deux ou plus","Baisser, avec des quotas fixés par la loi","Être mieux choisie selon les besoins, sans objectif de baisse","S'ouvrir davantage via des voies légales de travail","Être largement ouverte, avec un accueil facilité"],
    p:{lepen:[2,"Restreindre le regroupement familial, renvoyer les étrangers sans emploi depuis un an.",TH+"immigration"],
-      lisnard:[2,"Diviser par huit la délivrance de titres de séjour.",PG+"david-lisnard-diviser-par-huit-la-delivrance-de-titres-de-sejour"],
+      lisnard:[2,"Programme officiel : diviser par huit le nombre de titres de séjour, regroupement familial sous conditions de revenus et d'intégration.",LIS+"immigration/"],
       philippe:[2,"Programme officiel : diviser par deux l'immigration légale, suspendre le regroupement familial pendant le quinquennat.",EPH+"immigration"],
       retailleau:[1,"Programme officiel : quotas votés par le Parlement, immigration de travail limitée aux besoins, moins d'étudiants, immigration familiale exceptionnelle.",RET+"/theme/immigration"],
       attal:[1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 29-31 : « accueillir moins pour accueillir mieux », quotas votés par le Parlement, système à points.",ATP],
-      glucksmann:[-1,"Voies légales d'immigration de travail ; abrogation de la loi immigration 2024.",PG+"raphael-glucksmann-creer-des-voies-legales-et-securisees-d-immigration-de-travail-et-passer-des-accords-bilateraux-avec-les-pays-d-origine"],
-      melenchon:[-2,"Abroger les dernières lois asile et immigration, faciliter l'accès aux visas.",PG+"jean-luc-melenchon-abroger-les-dernieres-lois-asile-et-immigration"],
+      glucksmann:[-1,"Projet officiel : abroger la loi immigration de 2024 et créer des voies légales d'immigration de travail, avec des accords avec les pays d'origine.",GLU],
+      melenchon:[-2,"L'Avenir en commun 2027 : abroger les dernières lois asile et immigration, faciliter les visas, carte de séjour de dix ans comme titre de référence.",AEC+"un-monde-ordonne/chapitre3"],
       villepin:[0,"Loi de programmation pluriannuelle avec des objectifs annuels par catégorie (travail, famille, étudiants), après une conférence de consentement d'un an ; pas d'objectif chiffré de baisse.",PG+"dominique-de-villepin-etablir-un-livre-blanc-de-l-immigration-a-l-issue-d-une-conference-de-consentement-d-un-an-conference-d-experts"]}},
   {id:"regul", s:"régularisation des sans-papiers", text:"Les travailleurs sans papiers déjà présents en France…",
    o:["Doivent pouvoir être largement régularisés","Doivent être régularisés plus facilement, au cas par cas","Statu quo","Ne doivent être régularisés qu'exceptionnellement","Ne doivent jamais être régularisés"],
-   p:{melenchon:[2,"Régulariser ceux qui travaillent, étudient ou ont des enfants scolarisés.",PG+"jean-luc-melenchon-instituer-la-carte-de-sejour-de-dix-ans-comme-titre-de-sejour-de-reference-et-regulariser-les-travailleurs-etudiants-et"],
-      glucksmann:[1,"Faciliter les démarches de régularisation des travailleurs.",PG+"raphael-glucksmann-faciliter-les-demarches-de-regularisation-des-travailleurs-sans-papiers-programmer-des-cours-de-francais-universels-pour"],
+   p:{melenchon:[2,"L'Avenir en commun 2027 : régulariser les travailleurs, les étudiants et les parents d'enfants scolarisés.",AEC+"un-monde-ordonne/chapitre3"],
+      glucksmann:[1,"Projet officiel : faciliter la régularisation des travailleurs sans papiers.",GLU],
       philippe:[-1,"Programme officiel : « verrou Schengen », aucune régularisation massive au-delà d'un seuil fixé en commun avec les partenaires européens.",EPH+"immigration"],
       lepen:[-2,"Suspendre toutes les régularisations par les préfets.",PG+"marine-le-pen-suspendre-toutes-les-regularisations-de-personnes-en-situation-irreguliere-par-les-prefets"],
       lisnard:[-2,"Aucune régularisation pour les personnes entrées clandestinement.",PG+"david-lisnard-supprimer-toute-possibilite-de-regularisation-pour-les-etrangers-entres-clandestinement-sur-le-territoire"],
@@ -512,7 +514,7 @@ const T = [
    o:["Être supprimé","Ne plus être automatique",null,"Être maintenu tel quel","Être étendu, avec une naturalisation facilitée"],
    p:{lepen:[2,"Supprimer le droit du sol.",PG+"marine-le-pen-supprimer-le-droit-du-sol"],
       retailleau:[2,"Programme officiel : supprimer le droit du sol.",RET+"/theme/immigration"],
-      lisnard:[1,"Mettre fin à l'automaticité du droit du sol.",PG+"david-lisnard-mettre-fin-a-l-automaticite-du-droit-du-sol"],
+      lisnard:[1,"Programme officiel : mettre fin à l'acquisition automatique de la nationalité par la naissance en France.",LIS+"immigration/"],
       philippe:[1,"Programme officiel : acquisition de la nationalité jamais automatique, sans supprimer le droit du sol (suspendu à Mayotte).",EPH+"immigration"],
       attal:[-1,"Maintenir le droit du sol dans l'Hexagone.",PG+"gabriel-attal-maintenir-le-droit-du-sol-sur-le-territoire-hexagonal"],
       melenchon:[-2,"Droit du sol intégral, accès facilité à la nationalité.",PG+"jean-luc-melenchon-garantir-le-droit-du-sol-integral-a-tous-les-enfants-nes-en-france-le-retablir-sur-l-ensemble-du-territoire-national-et"]}},
@@ -525,29 +527,29 @@ const T = [
       retailleau:[1,"Programme officiel : écarter le droit européen lorsqu'il dépasse les compétences de l'Union.",RET],
       melenchon:[1,"L'Avenir en commun 2027 : souveraineté budgétaire nationale, nouveaux traités soumis à référendum, règles bloquantes non appliquées en attendant.",AEC+"un-monde-ordonne/chapitre1"],
       attal:[-2,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 39 : « États-Unis d'Europe », convergence des impôts, droit du travail commun, budget et Trésor européens.",ATP],
-      glucksmann:[-2,"Augmenter massivement le budget de l'UE, ressources propres.",TH+"economie-budget"],
+      glucksmann:[-2,"Projet officiel : Europe fédérale, budget européen fortement augmenté, ressources propres et vote à la majorité qualifiée.",GLU],
       villepin:[-1,"« Pacte de souveraineté européen » entre États volontaires, « Buy European Act », commande publique européenne de défense.",PG+"dominique-de-villepin-conclure-un-pacte-de-souverainete-europeen-pour-creer-un-conseil-de-securite-europeen-avec-les-etats-membres"],
       philippe:[-1,"Programme officiel : achever le marché unique et l'union des marchés de capitaux, préférence européenne dans l'industrie et la tech, Europe puissance énergétique ; pas de réforme institutionnelle proposée.",EPH+"entreprises"]}},
  ]},
  {id:"def", name:"Défense", qs:[
   {id:"defeu", s:"défense européenne", text:"La défense française devrait…",
    o:["Devenir le pilier d'une défense européenne intégrée, financée en commun","Privilégier l'achat d'armements européens et la coopération",null,"Rester strictement nationale, sans transfert à l'UE","Sortir de l'OTAN et des structures intégrées"],
-   p:{glucksmann:[2,"Défense européenne intégrée, fonds de 500 Md€ par emprunt commun.",TH+"affaires-etrangeres-defense"],
+   p:{glucksmann:[2,"Projet officiel : défense européenne intégrée et fonds de 500 Md€ financé par un emprunt commun.",GLU],
       attal:[1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 27-28 : armes produites en Europe, « dôme de fer » européen, parapluie nucléaire étendu aux alliés sous décision française.",ATP],
       philippe:[1,"Programme officiel : au moins 1 % du PIB européen consacré à des armements fabriqués en Europe, avec préférence européenne.",EPH+"defense"],
       lepen:[-1,"Refuser tout transfert de compétences de défense vers l'UE.",TH+"affaires-etrangeres-defense"],
-      melenchon:[-2,"Sortir du commandement intégré de l'OTAN puis de l'organisation.",TH+"affaires-etrangeres-defense"],
+      melenchon:[-2,"L'Avenir en commun 2027 : quitter le commandement intégré de l'OTAN, puis l'organisation par étapes.",AEC+"un-monde-ordonne/chapitre2"],
       villepin:[1,"Pilier de défense européen dans l'OTAN, conseil de sécurité européen, achats d'armement européens pilotés par la Commission.",PG+"dominique-de-villepin-reformer-l-organisation-du-traite-de-l-atlantique-nord-pour-y-inscrire-un-pilier-de-defense-europeen-membre-immediat"]}},
  ]},
  {id:"intl", name:"Politique étrangère", qs:[
   {id:"ukr", s:"aide à l'Ukraine", text:"Face à la guerre en Ukraine, la France devrait…",
    o:["Augmenter fortement son aide militaire","Maintenir un soutien fort","Aider l'Ukraine à négocier en position de force","Ne pas aller au-delà des engagements actuels, priorité à la diplomatie","Arrêter l'aide militaire"],
-   p:{glucksmann:[2,"Augmenter drastiquement l'aide militaire.",TH+"affaires-etrangeres-defense"],
+   p:{glucksmann:[2,"Projet officiel : augmenter très fortement l'aide militaire à l'Ukraine.",GLU],
       philippe:[1,"Programme officiel : la France prend toute sa part au soutien financier et opérationnel de l'Ukraine, qui a vocation à rejoindre l'OTAN.",EPH+"defense"],
       attal:[1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 28 : poursuivre le soutien à l'Ukraine, en mobilisant les avoirs russes gelés.",ATP],
       lisnard:[0,"Restaurer un rapport de force pour négocier, sans affrontement direct.","https://www.elyseescope.com/candidat/david-lisnard/defense-q21-"],
       lepen:[-1,"Pas d'engagement financier au-delà de ceux déjà pris.",TH+"affaires-etrangeres-defense"],
-      melenchon:[-1,"Priorité à un cadre diplomatique : cessez-le-feu, retrait russe, négociations.",TH+"affaires-etrangeres-defense"],
+      melenchon:[-1,"L'Avenir en commun 2027 : cadre diplomatique pour un cessez-le-feu, le retrait des troupes russes et des garanties de sécurité.",AEC+"un-monde-ordonne/chapitre2"],
       villepin:[1,"Pérenniser le soutien financier et militaire à l'Ukraine dans un conseil de sécurité européen ; adhésion progressive à l'UE.",PG+"dominique-de-villepin-prendre-l-initiative-dans-le-cadre-du-conseil-de-securite-europeen-de-perenniser-l-effort-de-soutien-financier-et-de"]}},
  ]},
  {id:"nuc", name:"Nucléaire et énergie", qs:[
@@ -556,16 +558,16 @@ const T = [
    p:{lepen:[2,"20 EPR2 d'ici 2045, plus des petits réacteurs.",TH+"environnement-energie"],
       philippe:[2,"Programme officiel : 8 EPR en plus des 6 déjà prévus, soit 14 nouveaux réacteurs.",EPH+"energie"],
       attal:[2,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 40 : confirmer la commande des 14 EPR 2 et accélérer leur production.",ATP],
-      lisnard:[2,"Priorité au nucléaire : EPR nouvelle génération, mini-réacteurs.",TH+"environnement-energie"],
+      lisnard:[1,"Programme officiel : prolonger les réacteurs à 60 ans, construire des EPR nouvelle génération et de petits réacteurs, sans nombre annoncé.",LIS+"generer-un-renouveau-civique/"],
       retailleau:[2,"Terminer les six EPR2 prévus (le premier d'ici 2038), puis en commander huit de plus si le chantier avance bien.","https://votons-2027.fr/candidats/retailleau/programme"],
-      glucksmann:[1,"Construire à temps de nouvelles unités, doubler les renouvelables.",TH+"environnement-energie"],
-      melenchon:[-2,"Arrêter le programme EPR2, fermer progressivement les centrales.",TH+"environnement-energie"],
+      glucksmann:[1,"Projet officiel : maintenir les centrales existantes et construire de nouvelles unités, avec un grand plan pour les renouvelables.",GLU],
+      melenchon:[-2,"L'Avenir en commun 2027 : arrêter le programme EPR2 et fermer progressivement les centrales, sans dépasser 60 ans.",AEC+"pour-une-bifurcation-ecologique-et-sociale/chapitre3"],
       villepin:[1,"Poursuivre les six EPR2, mais évaluer coûts et options avant d'en lancer d'autres ; nucléaire et renouvelables contre les énergies fossiles.",PG+"dominique-de-villepin-poursuivre-le-programme-des-six-epr2-mais-prendre-en-compte-l-ensemble-des-couts-et-options-avant-de-lancer-les"]}},
   {id:"elec", s:"prix de l'électricité", text:"Pour le prix de l'électricité, la France devrait…",
    o:["Sortir des règles du marché européen : un prix fixé sur nos coûts de production","Rester dans le marché européen, avec des tarifs fortement régulés",null,"Rester dans le marché européen et miser sur une production moins chère","Laisser jouer davantage la concurrence"],
-   p:{melenchon:[2,"Annuler la libéralisation du marché, tarifs réglementés calculés sur les coûts de production.",SEL],
+   p:{melenchon:[2,"L'Avenir en commun 2027 : revenir sur la libéralisation du marché ; tarifs réglementés fondés sur les coûts de production.",AEC+"pour-une-bifurcation-ecologique-et-sociale/chapitre3"],
       lepen:[2,"Fonder le prix de l'électricité sur les coûts de production français ; TVA à 5,5 %.",SEL],
-      glucksmann:[1,"Fixer une partie de la facture sur le coût de production du nucléaire et des renouvelables ; moratoire sur les hausses de taxes sur l'électricité.",TH+"environnement-energie"],
+      glucksmann:[1,"Projet officiel : fixer une partie de la facture sur le coût de production français et annuler la hausse de taxe de 2024.",GLU],
       attal:[1,"Un prix de l'électricité autour de 75 €/MWh, stable sur cinq ans, et des contrats sous 50 €/MWh pour les industriels exposés.","https://votons-2027.fr/candidats/attal/programme"],
       retailleau:[-1,"Sortir du marché européen est « une fausse piste » ; viser une baisse de 10 % du prix.",SEL],
       villepin:[1,"Contrats d'électricité fondés sur le coût réel de production, pour une facture en baisse d'environ 15 %.",MED]}}
@@ -573,8 +575,8 @@ const T = [
  {id:"env", name:"Environnement", qs:[
   {id:"enr", s:"éolien et solaire", text:"L'éolien et le solaire devraient…",
    o:["Être accélérés massivement, vers 100 % renouvelable","Se développer fortement aux côtés du nucléaire","Continuer au rythme actuel","Perdre leurs tarifs garantis, priorité au nucléaire","Être stoppés pour l'éolien"],
-   p:{melenchon:[2,"100 % renouvelable au plus tard en 2060.",TH+"environnement-energie"],
-      glucksmann:[1,"Au moins doubler les capacités renouvelables d'ici 2035.",TH+"environnement-energie"],
+   p:{melenchon:[2,"L'Avenir en commun 2027 : 100 % d'énergies renouvelables au plus tard en 2060.",AEC+"pour-une-bifurcation-ecologique-et-sociale/chapitre3"],
+      glucksmann:[1,"Projet officiel : grand plan d'investissement pluriannuel dans toutes les énergies renouvelables, aux côtés du nucléaire.",GLU],
       attal:[1,"Rehausser l'éolien en mer, grandes centrales solaires.",TH+"environnement-energie"],
       philippe:[1,"Programme officiel : relancer le nucléaire et développer les renouvelables là où elles sont les plus efficaces.",EPH+"energie"],
       lisnard:[-1,"Fin des prix garantis pour les renouvelables, priorité au nucléaire.",TH+"environnement-energie"],
@@ -584,13 +586,13 @@ const T = [
  {id:"sec", name:"Justice et sécurité", qs:[
   {id:"penal", s:"réponse à la délinquance", text:"Face à la délinquance, la priorité devrait être…",
    o:["Durcir fortement : peines planchers, majorité pénale abaissée","Rétablir des peines minimales pour les crimes et délits graves","Plus de moyens pour la justice et des peines plus lourdes pour les crimes les plus graves","Prévention, police de proximité, moyens de la justice","Revoir les méthodes policières, police de proximité désarmée"],
-   p:{lisnard:[2,"Peines planchers, majorité pénale à 16 ans, excuse de minorité inversée dès 13 ans.",VS],
+   p:{lisnard:[2,"Programme officiel : peines planchers pour les récidivistes, majorité pénale à 16 ans, fin des réductions de peine.",LIS+"securite/"],
       lepen:[2,"Peines planchers et perpétuité réelle.",VS],
       philippe:[2,"Programme officiel : peines planchers, courtes peines de prison dès la première infraction, levée de l'excuse de minorité pour le trafic de drogue.",EPH+"justice"],
       retailleau:[1,"Peines minimales pour certains crimes et délits graves dans la Constitution.","https://www.publicsenat.fr/actualites/politique/presidentielle-2027-bruno-retailleau-veut-renverser-la-table-avec-une-profonde-reforme-constitutionnelle"],
       attal:[1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 19 et 25 : excuse de minorité non automatique, peines avec seuils minimaux, fin des aménagements pour multirécidivistes, 3 000 magistrats et greffiers.",ATP],
-      glucksmann:[-1,"Police de proximité centrée sur la prévention, moyens contre le narcotrafic.",VS],
-      melenchon:[-2,"Police de proximité, démanteler la BAC, interdire LBD et tasers au quotidien.",VS],
+      glucksmann:[-1,"Projet officiel : police de proximité et prévention, moyens renforcés pour la justice et contre le narcotrafic.",GLU],
+      melenchon:[-2,"L'Avenir en commun 2027 : police de proximité, dissolution de la BAC et de la BRAV-M, sortie du tout-carcéral.",AEC+"fonder-la-6e-republique/chapitre2"],
       villepin:[-1,"Sécurité de proximité (polices municipales), brigades contre le narcotrafic, 15 000 places en structures éducatives fermées pour primo-délinquants.",PG+"dominique-de-villepin-creer-une-politique-de-la-securite-de-proximite-en-renforcant-les-polices-municipales-par-des-contrats-locaux"]}},
  ]},
  {id:"lib", name:"Libertés individuelles", qs:[
@@ -598,20 +600,20 @@ const T = [
    o:["À généraliser","À autoriser de façon ciblée et encadrée",null,"À limiter strictement","À interdire"],
    p:{philippe:[1,"Programme officiel : vidéoprotection assistée par IA ; reconnaissance faciale ciblée, limitée aux zones les plus touchées et dans le temps.",EPH+"securite"],
       retailleau:[1,"Autoriser dans un cadre légal et contrôlé l'analyse vidéo par ordinateur, en interdisant la reconnaissance faciale en temps réel de masse.",TH+"securite-justice"],
-      lisnard:[1,"Vidéoprotection et intelligence artificielle pour les forces de l'ordre.",CAND+"david-lisnard"],
-      melenchon:[-1,"Garanties renforcées sur les libertés publiques, police désarmée au quotidien.",VS],
+      lisnard:[1,"Programme officiel : développer la vidéosurveillance et utiliser l'IA pour la prévention ; la reconnaissance faciale n'est pas évoquée.",LIS+"securite/"],
+      melenchon:[-2,"L'Avenir en commun 2027 : interdire la reconnaissance faciale et la surveillance biométrique de masse dans l'espace public.",AEC+"fonder-la-6e-republique/chapitre2"],
       attal:[1,"Livret « Prenons un temps d'avance » (2 déc. 2026), n° 24 : pérenniser la vidéoprotection algorithmique expérimentée pendant les JO.",ATP]}},
   {id:"cannabis", s:"cannabis", text:"Le cannabis devrait…",
    o:["Être légalisé et encadré par l'État","Être dépénalisé pour l'usage personnel",null,"Rester interdit avec des amendes","Être réprimé plus durement"],
    p:{melenchon:[2,"Légaliser le cannabis pour éliminer le trafic et ses violences.","https://www.elyseescope.com/candidat/jean-luc-melenchon/securite"],
-      glucksmann:[0,"Organiser une convention citoyenne sur la politique des drogues, sans trancher sur la légalisation.",TH+"securite-justice"],
+      glucksmann:[0,"Projet officiel : convention citoyenne sur les drogues, y compris la légalisation du cannabis, sans trancher.",GLU],
       attal:[-1,"Opposé à la légalisation, après s'être dit ouvert au débat en 2020.",SS],
       lepen:[-1,"Opposée à la légalisation comme à la dépénalisation.",SS],
       philippe:[-2,"Programme officiel : ni dépénalisation ni légalisation ; amendes plus fortes pour les consommateurs, selon leurs revenus et recouvrées au besoin sur les prestations sociales ; prévention sur le modèle islandais.",EPH+"securite"],
       retailleau:[-2,"Opposé à la légalisation et à la dépénalisation ; fermeté accrue contre trafiquants et consommateurs.",SS]}},
   {id:"findevie", s:"aide à mourir", text:"L'aide à mourir, légalisée en 2026, devrait…",
    o:["Devenir un droit inscrit dans la Constitution","Être maintenue telle qu'elle a été votée","Être maintenue, en surveillant les dérives","Être réévaluée, voire soumise à référendum","Être abrogée"],
-   p:{melenchon:[2,"Inscrire dans la Constitution le droit de mourir dans la dignité (L'Avenir en commun, nov. 2026).",KO],
+   p:{melenchon:[2,"L'Avenir en commun 2027 : inscrire dans la Constitution le droit de mourir dans la dignité, y compris avec assistance.",AEC+"mettre-en-securite-sociale/chapitre2"],
       attal:[1,"A voté la loi et salué « la consécration d'un droit nouveau ».",KO],
       lepen:[0,"Pas d'abrogation, mais une vigilance sur les dérives (porte-parole du RN, juillet 2026).",FI],
       retailleau:[-1,"Faire un bilan au bout d'un an, puis éventuellement un référendum.",FI]}}
@@ -619,7 +621,7 @@ const T = [
  {id:"inst", name:"Réforme des institutions", qs:[
   {id:"ric", s:"référendum d'initiative citoyenne", text:"Les citoyens devraient-ils pouvoir déclencher eux-mêmes un référendum ?",
    o:["Oui, un vrai référendum d'initiative citoyenne","Oui, en abaissant fortement le seuil du référendum d'initiative partagée",null,"Avec prudence, la démocratie représentative suffit","Non"],
-   p:{glucksmann:[2,"Droit d'initiative citoyenne pour déclencher un référendum.",CAND+"raphael-glucksmann"],
+   p:{glucksmann:[2,"Projet officiel : droit d'initiative citoyenne pouvant déclencher un référendum local ou national.",GLU],
       lisnard:[1,"Rendre effectif le référendum d'initiative populaire.","https://lessentieldeleco.fr/9412-david-lisnard-un-programme-de-rupture-pour-la-droite/"],
       retailleau:[1,"Programme officiel : référendum ouvert à tous les sujets législatifs et seuil du référendum d'initiative partagée abaissé.",RET],
       lepen:[2,"Inscrire dans la Constitution un référendum d'initiative citoyenne législatif.",TH+"institutions"],
@@ -633,7 +635,7 @@ const T = [
   {id:"propor", s:"proportionnelle", text:"Les députés devraient être élus…",
    o:["À la proportionnelle intégrale","Largement à la proportionnelle (par exemple par région)","Avec une petite dose de proportionnelle","Plutôt au scrutin majoritaire actuel","Au scrutin majoritaire : la proportionnelle bloquerait le pays"],
    p:{melenchon:[2,"Introduire la proportionnelle intégrale.",SPI],
-      glucksmann:[1,"Instaurer immédiatement la proportionnelle, de préférence par circonscriptions régionales.",VI],
+      glucksmann:[1,"Projet officiel : proportionnelle immédiate, de préférence par circonscriptions régionales.",GLU],
       lepen:[1,"Mettre en place la proportionnelle (programme du RN).",VI],
       attal:[0,"Réservé sur la proportionnelle intégrale, favorable à une dose limitée.",SPI],
       philippe:[-2,"Opposé à la proportionnelle, qui risquerait de créer des gouvernements fragiles.",SPI],
@@ -889,8 +891,11 @@ function quadSvg(sel){
     <g class="qav${on?" on":""}${thin?" thin":""}" data-m="${p.c.id}" tabindex="0" role="button" aria-label="${esc(p.c.name)} : économie ${p.e.v>0?"plutôt marché":"plutôt État"}, société ${p.u.v>0?"plutôt fermeté et souveraineté":"plutôt ouverture"}">
       <circle cx="${p.lx.toFixed(1)}" cy="${p.ly.toFixed(1)}" r="18"/><text x="${p.lx.toFixed(1)}" y="${(p.ly+4).toFixed(1)}" text-anchor="middle">${initials(p.c.name)}</text></g>`}).join("");
   const s=P.find(p=>!p.me&&p.c.id===sel);
-  return `<svg viewBox="0 0 ${S0} ${S0+20}" class="quad" role="group" aria-label="Les candidats sur deux axes : économie et société">${frame}${marks}</svg>
-    ${s?`<p class="small" style="margin:0"><b>${esc(s.c.name)}</b> : ${desc(s)}.</p>`:""}
+  // La matrice résume des moyennes : on relie le candidat choisi à ceux avec qui il est le plus souvent d'accord, question par question.
+  const near=s?P.filter(p=>!p.me&&p!==s).map(p=>({p,v:convPair(q=>q.p[s.c.id]?q.p[s.c.id][0]:null,q=>q.p[p.c.id]?q.p[p.c.id][0]:null).v})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v).slice(0,2):[];
+  const ties=near.map((x,i)=>`<line x1="${s.lx.toFixed(1)}" y1="${s.ly.toFixed(1)}" x2="${x.p.lx.toFixed(1)}" y2="${x.p.ly.toFixed(1)}" class="qtie" stroke-width="${i?2.5:5}"/>`).join("");
+  return `<svg viewBox="0 0 ${S0} ${S0+20}" class="quad" role="group" aria-label="Les candidats sur deux axes : économie et société">${frame}${ties}${marks}</svg>
+    ${s?`<p class="small" style="margin:0"><b>${esc(s.c.name)}</b> : ${desc(s)}.${near.length?` Relié aux deux candidats avec qui il ou elle est le plus souvent d'accord : ${near.map(x=>`${esc(x.p.c.name)} (${pctTxt(x.v)})`).join(" et ")}.`:""}</p>`:""}
     ${ME?`<p class="small" style="margin:0"><b class="mered">Vous</b> : ${desc(ME)}.</p>`:`<p class="small muted" style="margin:0">Répondez au questionnaire pour apparaître sur la matrice.</p>`}`;
 }
 function mapSection(){
@@ -903,7 +908,7 @@ function mapSection(){
     <div id="crankbox" aria-live="polite">${convRank(d,c)}</div>
     <p class="small muted">Accord moyen sur les questions où les deux ont une position sourcée : même réponse = 100 %, réponses opposées = 0 %.</p>
     <div class="stack qbox" style="gap:6px"><h4>Sur deux axes : économie et société</h4>
-      <span class="small muted">Les politistes décrivent l'espace politique avec deux axes : le rôle de l'État dans l'économie, et un axe de société qui va de l'ouverture (immigration, mœurs, Europe) à la fermeté et la souveraineté nationale. Touchez un candidat pour le sélectionner ; le point rouge, c'est vous.</span>
+      <span class="small muted">Les politistes décrivent l'espace politique avec deux axes : le rôle de l'État dans l'économie, et un axe de société qui va de l'ouverture (immigration, mœurs, Europe) à la fermeté et la souveraineté nationale. Touchez un candidat pour le sélectionner ; le point rouge, c'est vous. La position est une moyenne : deux voisins peuvent s'opposer sur des sujets précis, et deux candidats éloignés être souvent d'accord. Les traits relient ceux qui le sont le plus.</span>
       <div id="quadbox">${quadSvg(c)}</div>
       <details class="small"><summary><span class="lk">Comment sont placés les candidats ?</span></summary><p class="muted" style="margin-top:6px">Chaque position est la moyenne des réponses sourcées du candidat aux questions de la Boussole qui relèvent de l'axe. Économie : âge de la retraite, capitalisation, Smic, ISF, succession, dette, effectifs publics, impôts de production, loyers, médecins, prix de l'électricité, choix de l'école. Société : immigration, régularisation, droit du sol, délinquance, vidéosurveillance, cannabis, aide à mourir, Union européenne, autorité à l'école. Contour en pointillés : moins de 5 questions sur un axe. Votre point est calculé de la même façon à partir de vos réponses, sans tenir compte de vos priorités. Ce cadre reprend les deux dimensions du <a href="https://www.chesdata.eu/" target="_blank" rel="noopener">Chapel Hill Expert Survey</a> (économie gauche-droite, et l'axe dit « GAL-TAN », de l'ouverture à la tradition et la souveraineté) et de l'<a href="https://www.sciencespo.fr/cevipof/fr/actualites/quatre-france-politiques-quand-economie-et-immigration-rebattent-les-cartes-du-clivage-gauche-droite/" target="_blank" rel="noopener">analyse du Cevipof</a> ; le placement, lui, est calculé par la Boussole à partir de ses propres questions.</p></details></div>
   </div>`;
