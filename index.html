@@ -119,6 +119,21 @@ body:has(.qnav) .fbbtn{bottom:92px}body:has(.qnav) .fbpanel{bottom:152px}
 .cpct b{font-size:1.15rem}
 .cw{font-size:.7rem;font-weight:700;color:var(--muted)} .cw.c4{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.cfill{transition:none}}
+.qbox{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+.qbox h4{margin:0;font-size:1.05rem}
+.quad{width:100%;max-width:460px;margin:0 auto;display:block;height:auto}
+.quad .qframe{fill:color-mix(in srgb,var(--accent) 4%,var(--paper));stroke:var(--line)}
+.quad .qaxis{stroke:var(--line);stroke-width:1.5}
+.quad .qlab{font-size:11.5px;fill:var(--muted);font-weight:600}
+.quad .qlead{stroke:var(--muted);stroke-opacity:.6}
+.quad .qpt{fill:var(--muted)}
+.quad .qav{cursor:pointer;outline:none}
+.quad .qav circle{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.quad .qav text{font-size:11px;font-weight:800;fill:var(--accent);pointer-events:none}
+.quad .qav.thin circle{stroke-dasharray:3 2.5}
+.quad .qav.on circle{fill:var(--accent);stroke:var(--ink);stroke-width:2}
+.quad .qav.on text{fill:var(--accent-ink)}
+.quad .qav:focus-visible circle{stroke:var(--ink);stroke-width:3}
 .newtag{display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.02em;background:var(--red);color:#fff;border-radius:999px;padding:2px 7px;vertical-align:middle;margin-left:4px}
 .multi{display:flex;align-items:center;gap:10px;margin:0 0 -2px;font-size:.95rem;color:var(--ink)}
 .multi .mi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:.85rem}
@@ -831,6 +846,31 @@ function convRank(d,c){
       <span class="cmid"><span class="cnm">${esc(x.p.name)}</span><span class="ctrack"><span class="cfill ${x.p.me?"me":convCls(x.c.v)}" data-w="${Math.round(100*x.c.v)}" style="width:0;transition-delay:${k*60}ms"></span></span></span>
       <span class="cpct"><b>${Math.round(100*x.c.v)} %</b><span class="cw ${convCls(x.c.v)}">${convWord(x.c.v)}</span></span></button></li>`).join("")}</ol>`;
 }
+
+// ——— Matrice à deux axes (cadre du Chapel Hill Expert Survey et du Cevipof) ———
+// Axe économique : −1 = plus d'État, +1 = plus de marché. Axe culturel : −1 = ouverture, +1 = autorité et nation.
+// Le signe indique si l'option A (+2) va vers le marché / vers l'autorité (+1) ou l'inverse (−1).
+const AX_ECO={age:-1,capi:1,smic:-1,isf:-1,succ:-1,dep:1,eff:-1,prod:1,loyers:-1,medecins:-1,elec:-1,choixecole:1};
+const AX_CUL={flux:1,regul:-1,sol:1,penal:1,surv:1,cannabis:-1,findevie:-1,niveau:1,ue:1};
+function axPos(id,W){let s=0,n=0;for(const[q,w]of Object.entries(W)){const x=QBY[q]&&QBY[q].p[id];if(x){s+=w*x[0]/2;n++}}return {v:n?s/n:0,n}}
+function quadSvg(sel){
+  const S0=340,pad=32,inner=S0-2*pad,X=v=>pad+(v+1)/2*inner,Y=v=>pad+(1-(v+1)/2)*inner;
+  const P=C.map(c=>{const e=axPos(c.id,AX_ECO),u=axPos(c.id,AX_CUL);return {c,e,u,x:X(e.v),y:Y(u.v)}});
+  P.forEach(p=>{p.lx=p.x;p.ly=p.y});
+  for(let it=0;it<120;it++)for(const a of P)for(const b of P){if(a===b)continue;const dx=a.lx-b.lx,dy=a.ly-b.ly,d=Math.hypot(dx,dy)||.01;if(d<38){const m=(38-d)/2;a.lx+=dx/d*m*.5;a.ly+=dy/d*m*.5}}
+  P.forEach(p=>{p.lx=Math.max(pad-12,Math.min(S0-pad+12,p.lx));p.ly=Math.max(pad-12,Math.min(S0-pad+12,p.ly))});
+  const mid=S0/2;
+  const frame=`<rect x="${pad}" y="${pad}" width="${inner}" height="${inner}" rx="14" class="qframe"/>
+    <line x1="${mid}" y1="${pad}" x2="${mid}" y2="${S0-pad}" class="qaxis"/><line x1="${pad}" y1="${mid}" x2="${S0-pad}" y2="${mid}" class="qaxis"/>
+    <text x="${pad}" y="${S0-pad+26}" class="qlab">← Plus d'État</text><text x="${S0-pad}" y="${S0-pad+26}" class="qlab" text-anchor="end">Plus de marché →</text>
+    <text x="${mid}" y="${pad-14}" class="qlab" text-anchor="middle">↑ Autorité, nation</text><text x="${mid}" y="${S0-pad+42}" class="qlab" text-anchor="middle">↓ Ouverture, libertés</text>`;
+  const marks=P.map(p=>{const on=p.c.id===sel,thin=p.u.n<5||p.e.n<5;return `${Math.hypot(p.lx-p.x,p.ly-p.y)>3?`<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${p.lx.toFixed(1)}" y2="${p.ly.toFixed(1)}" class="qlead"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.5" class="qpt"/>`:""}
+    <g class="qav${on?" on":""}${thin?" thin":""}" data-m="${p.c.id}" tabindex="0" role="button" aria-label="${esc(p.c.name)} : économie ${p.e.v>0?"plutôt marché":"plutôt État"}, valeurs ${p.u.v>0?"plutôt autorité":"plutôt ouverture"}">
+      <circle cx="${p.lx.toFixed(1)}" cy="${p.ly.toFixed(1)}" r="18"/><text x="${p.lx.toFixed(1)}" y="${(p.ly+4).toFixed(1)}" text-anchor="middle">${initials(p.c.name)}</text></g>`}).join("");
+  const s=P.find(p=>p.c.id===sel);
+  return `<svg viewBox="0 0 ${S0} ${S0+20}" class="quad" role="group" aria-label="Les candidats sur deux axes : économie et valeurs">${frame}${marks}</svg>
+    ${s?`<p class="small" style="margin:0"><b>${esc(s.c.name)}</b> : ${s.e.v<-.15?"plutôt plus d'État":s.e.v>.15?"plutôt plus de marché":"au centre"} sur l'économie (${s.e.n} questions), ${s.u.v<-.15?"plutôt ouverture":s.u.v>.15?"plutôt autorité et nation":"au centre"} sur les valeurs (${s.u.n} questions).</p>`:""}`;
+}
 function mapSection(){
   const d=convData(false),c=mapCtr(d);
   const chips=d.pts.slice().sort((a,b)=>(b.me?1:0)-(a.me?1:0)||a.x-b.x);
@@ -840,15 +880,21 @@ function mapSection(){
     <div class="cchips" role="group" aria-label="Choisir un candidat">${chips.map(p=>`<button data-m="${p.id}" aria-pressed="${p.id===c}"><span class="av${p.me?" me":""}">${p.me?"Vous":initials(p.name)}</span><span>${esc(p.me?"Vous":p.label)}</span></button>`).join("")}</div>
     <div id="crankbox" aria-live="polite">${convRank(d,c)}</div>
     <p class="small muted">Accord moyen sur les questions où les deux ont une position sourcée : même réponse = 100 %, réponses opposées = 0 %.</p>
+    <div class="stack qbox" style="gap:6px"><h4>Sur deux axes : économie et valeurs</h4>
+      <span class="small muted">Les politistes décrivent l'espace politique européen avec deux axes : le rôle de l'État dans l'économie, et l'ouverture face à l'autorité et à la nation. Touchez un candidat pour le sélectionner.</span>
+      <div id="quadbox">${quadSvg(c)}</div>
+      <details class="small"><summary><span class="lk">Comment sont placés les candidats ?</span></summary><p class="muted" style="margin-top:6px">Chaque position est la moyenne des réponses sourcées du candidat aux questions de la Boussole qui relèvent de l'axe. Économie : âge de la retraite, capitalisation, Smic, ISF, succession, dette, effectifs publics, impôts de production, loyers, médecins, prix de l'électricité, choix de l'école. Valeurs : immigration, régularisation, droit du sol, délinquance, vidéosurveillance, cannabis, aide à mourir, Union européenne, autorité à l'école. Contour en pointillés : moins de 5 questions sur un axe. Ce cadre reprend les deux dimensions du <a href="https://www.chesdata.eu/" target="_blank" rel="noopener">Chapel Hill Expert Survey</a> (économie gauche-droite, et « GAL-TAN ») et de l'<a href="https://www.sciencespo.fr/cevipof/fr/actualites/quatre-france-politiques-quand-economie-et-immigration-rebattent-les-cartes-du-clivage-gauche-droite/" target="_blank" rel="noopener">analyse du Cevipof</a> ; le placement, lui, est calculé par la Boussole à partir de ses propres questions.</p></details></div>
   </div>`;
 }
 function bindMap(){
   const card=$("carte"); if(!card) return;
   const grow=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>card.querySelectorAll(".cfill").forEach(f=>f.style.width=f.dataset.w+"%")));
-  const pick=id=>{S.mapSel=id;const d=convData(false),c=mapCtr(d);$("crankbox").innerHTML=convRank(d,c);
+  const pick=id=>{S.mapSel=id;const d=convData(false),c=mapCtr(d);$("crankbox").innerHTML=convRank(d,c);$("quadbox").innerHTML=quadSvg(c);bindQuad();
     card.querySelectorAll(".cchips [data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===c));bindRows();grow()};
   const bindRows=()=>card.querySelectorAll(".crow").forEach(b=>b.onclick=()=>{pick(b.dataset.m);const ch=card.querySelector(`.cchips [data-m="${b.dataset.m}"]`);if(ch)ch.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});card.scrollIntoView({block:"start",behavior:"smooth"})});
+  const bindQuad=()=>card.querySelectorAll(".quad [data-m]").forEach(g=>{g.onclick=()=>pick(g.dataset.m);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(g.dataset.m)}}});
   card.querySelectorAll(".cchips [data-m]").forEach(b=>b.onclick=()=>pick(b.dataset.m));
+  bindQuad();
   bindRows();grow();
 }
 // Graphique « haltère » : point creux = il y a un mois, point plein = aujourd'hui, reliés par un trait.
