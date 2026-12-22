@@ -133,6 +133,10 @@ body:has(.qnav) .fbbtn{bottom:92px}body:has(.qnav) .fbpanel{bottom:152px}
 .quad .qav.thin circle{stroke-dasharray:3 2.5}
 .quad .qav.on circle{fill:var(--accent);stroke:var(--ink);stroke-width:2}
 .quad .qav.on text{fill:var(--accent-ink)}
+.quad .qav.me{cursor:default}
+.quad .qav.me circle{fill:var(--red);stroke:var(--paper);stroke-width:2}
+.quad .qav.me text{fill:#fff;font-size:10px}
+.mered{color:var(--red)}
 .quad .qav:focus-visible circle{stroke:var(--ink);stroke-width:3}
 .newtag{display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.02em;background:var(--red);color:#fff;border-radius:999px;padding:2px 7px;vertical-align:middle;margin-left:4px}
 .multi{display:flex;align-items:center;gap:10px;margin:0 0 -2px;font-size:.95rem;color:var(--ink)}
@@ -856,6 +860,10 @@ function axPos(id,W){let s=0,n=0;for(const[q,w]of Object.entries(W)){const x=QBY
 function quadSvg(sel){
   const S0=340,pad=32,inner=S0-2*pad,X=v=>pad+(v+1)/2*inner,Y=v=>pad+(1-(v+1)/2)*inner;
   const P=C.map(c=>{const e=axPos(c.id,AX_ECO),u=axPos(c.id,AX_CUL);return {c,e,u,x:X(e.v),y:Y(u.v)}});
+  // Votre point, à partir de vos réponses (moyenne de vos choix ; « Je ne sais pas » ignoré), s'il y a au moins 3 questions par axe.
+  const uv=userVal(),uax=W=>{let s=0,n=0;for(const[q,w]of Object.entries(W))if(uv[q]!=null){s+=w*uv[q]/2;n++}return {v:n?s/n:0,n}};
+  const ue=uax(AX_ECO),uu=uax(AX_CUL),ME=ue.n>=3&&uu.n>=3?{c:{id:"me",name:"Vous"},e:ue,u:uu,x:X(ue.v),y:Y(uu.v),me:true}:null;
+  if(ME)P.push(ME);
   P.forEach(p=>{p.lx=p.x;p.ly=p.y});
   for(let it=0;it<120;it++)for(const a of P)for(const b of P){if(a===b)continue;const dx=a.lx-b.lx,dy=a.ly-b.ly,d=Math.hypot(dx,dy)||.01;if(d<38){const m=(38-d)/2;a.lx+=dx/d*m*.5;a.ly+=dy/d*m*.5}}
   P.forEach(p=>{p.lx=Math.max(pad-12,Math.min(S0-pad+12,p.lx));p.ly=Math.max(pad-12,Math.min(S0-pad+12,p.ly))});
@@ -864,12 +872,15 @@ function quadSvg(sel){
     <line x1="${mid}" y1="${pad}" x2="${mid}" y2="${S0-pad}" class="qaxis"/><line x1="${pad}" y1="${mid}" x2="${S0-pad}" y2="${mid}" class="qaxis"/>
     <text x="${pad}" y="${S0-pad+26}" class="qlab">← Plus d'État</text><text x="${S0-pad}" y="${S0-pad+26}" class="qlab" text-anchor="end">Plus de marché →</text>
     <text x="${mid}" y="${pad-14}" class="qlab" text-anchor="middle">↑ Autorité, nation</text><text x="${mid}" y="${S0-pad+42}" class="qlab" text-anchor="middle">↓ Ouverture, libertés</text>`;
-  const marks=P.map(p=>{const on=p.c.id===sel,thin=p.u.n<5||p.e.n<5;return `${Math.hypot(p.lx-p.x,p.ly-p.y)>3?`<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${p.lx.toFixed(1)}" y2="${p.ly.toFixed(1)}" class="qlead"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.5" class="qpt"/>`:""}
+  const desc=p=>`${p.e.v<-.15?"plutôt plus d'État":p.e.v>.15?"plutôt plus de marché":"au centre"} sur l'économie (${p.e.n} questions), ${p.u.v<-.15?"plutôt ouverture":p.u.v>.15?"plutôt autorité et nation":"au centre"} sur les valeurs (${p.u.n} questions)`;
+  const marks=P.map(p=>{if(p.me)return `<g class="qav me" aria-label="Vous : ${desc(p)}"><circle cx="${p.lx.toFixed(1)}" cy="${p.ly.toFixed(1)}" r="19"/><text x="${p.lx.toFixed(1)}" y="${(p.ly+4).toFixed(1)}" text-anchor="middle">Vous</text></g>`;
+    const on=p.c.id===sel,thin=p.u.n<5||p.e.n<5;return `${Math.hypot(p.lx-p.x,p.ly-p.y)>3?`<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${p.lx.toFixed(1)}" y2="${p.ly.toFixed(1)}" class="qlead"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.5" class="qpt"/>`:""}
     <g class="qav${on?" on":""}${thin?" thin":""}" data-m="${p.c.id}" tabindex="0" role="button" aria-label="${esc(p.c.name)} : économie ${p.e.v>0?"plutôt marché":"plutôt État"}, valeurs ${p.u.v>0?"plutôt autorité":"plutôt ouverture"}">
       <circle cx="${p.lx.toFixed(1)}" cy="${p.ly.toFixed(1)}" r="18"/><text x="${p.lx.toFixed(1)}" y="${(p.ly+4).toFixed(1)}" text-anchor="middle">${initials(p.c.name)}</text></g>`}).join("");
-  const s=P.find(p=>p.c.id===sel);
+  const s=P.find(p=>!p.me&&p.c.id===sel);
   return `<svg viewBox="0 0 ${S0} ${S0+20}" class="quad" role="group" aria-label="Les candidats sur deux axes : économie et valeurs">${frame}${marks}</svg>
-    ${s?`<p class="small" style="margin:0"><b>${esc(s.c.name)}</b> : ${s.e.v<-.15?"plutôt plus d'État":s.e.v>.15?"plutôt plus de marché":"au centre"} sur l'économie (${s.e.n} questions), ${s.u.v<-.15?"plutôt ouverture":s.u.v>.15?"plutôt autorité et nation":"au centre"} sur les valeurs (${s.u.n} questions).</p>`:""}`;
+    ${s?`<p class="small" style="margin:0"><b>${esc(s.c.name)}</b> : ${desc(s)}.</p>`:""}
+    ${ME?`<p class="small" style="margin:0"><b class="mered">Vous</b> : ${desc(ME)}.</p>`:`<p class="small muted" style="margin:0">Répondez au questionnaire pour apparaître sur la matrice.</p>`}`;
 }
 function mapSection(){
   const d=convData(false),c=mapCtr(d);
@@ -881,9 +892,9 @@ function mapSection(){
     <div id="crankbox" aria-live="polite">${convRank(d,c)}</div>
     <p class="small muted">Accord moyen sur les questions où les deux ont une position sourcée : même réponse = 100 %, réponses opposées = 0 %.</p>
     <div class="stack qbox" style="gap:6px"><h4>Sur deux axes : économie et valeurs</h4>
-      <span class="small muted">Les politistes décrivent l'espace politique européen avec deux axes : le rôle de l'État dans l'économie, et l'ouverture face à l'autorité et à la nation. Touchez un candidat pour le sélectionner.</span>
+      <span class="small muted">Les politistes décrivent l'espace politique européen avec deux axes : le rôle de l'État dans l'économie, et l'ouverture face à l'autorité et à la nation. Touchez un candidat pour le sélectionner ; le point rouge, c'est vous.</span>
       <div id="quadbox">${quadSvg(c)}</div>
-      <details class="small"><summary><span class="lk">Comment sont placés les candidats ?</span></summary><p class="muted" style="margin-top:6px">Chaque position est la moyenne des réponses sourcées du candidat aux questions de la Boussole qui relèvent de l'axe. Économie : âge de la retraite, capitalisation, Smic, ISF, succession, dette, effectifs publics, impôts de production, loyers, médecins, prix de l'électricité, choix de l'école. Valeurs : immigration, régularisation, droit du sol, délinquance, vidéosurveillance, cannabis, aide à mourir, Union européenne, autorité à l'école. Contour en pointillés : moins de 5 questions sur un axe. Ce cadre reprend les deux dimensions du <a href="https://www.chesdata.eu/" target="_blank" rel="noopener">Chapel Hill Expert Survey</a> (économie gauche-droite, et « GAL-TAN ») et de l'<a href="https://www.sciencespo.fr/cevipof/fr/actualites/quatre-france-politiques-quand-economie-et-immigration-rebattent-les-cartes-du-clivage-gauche-droite/" target="_blank" rel="noopener">analyse du Cevipof</a> ; le placement, lui, est calculé par la Boussole à partir de ses propres questions.</p></details></div>
+      <details class="small"><summary><span class="lk">Comment sont placés les candidats ?</span></summary><p class="muted" style="margin-top:6px">Chaque position est la moyenne des réponses sourcées du candidat aux questions de la Boussole qui relèvent de l'axe. Économie : âge de la retraite, capitalisation, Smic, ISF, succession, dette, effectifs publics, impôts de production, loyers, médecins, prix de l'électricité, choix de l'école. Valeurs : immigration, régularisation, droit du sol, délinquance, vidéosurveillance, cannabis, aide à mourir, Union européenne, autorité à l'école. Contour en pointillés : moins de 5 questions sur un axe. Votre point est calculé de la même façon à partir de vos réponses, sans tenir compte de vos priorités. Ce cadre reprend les deux dimensions du <a href="https://www.chesdata.eu/" target="_blank" rel="noopener">Chapel Hill Expert Survey</a> (économie gauche-droite, et « GAL-TAN ») et de l'<a href="https://www.sciencespo.fr/cevipof/fr/actualites/quatre-france-politiques-quand-economie-et-immigration-rebattent-les-cartes-du-clivage-gauche-droite/" target="_blank" rel="noopener">analyse du Cevipof</a> ; le placement, lui, est calculé par la Boussole à partir de ses propres questions.</p></details></div>
   </div>`;
 }
 function bindMap(){
