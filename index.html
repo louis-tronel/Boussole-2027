@@ -686,6 +686,15 @@ const INFO = {
 // Règle : pas de verdict, pas de « consensus » inventé, chaque phrase renvoie à sa source.
 const VAL = "Les études éclairent les conséquences ; le choix lui-même relève de vos valeurs.";
 const EXP = {
+  isf: {facts:[
+    ["En comptant les bénéfices gardés dans les sociétés, l'impôt direct atteint environ 46 % du revenu au seuil des 0,1 % les plus riches, puis retombe à 26 % pour les quelque 75 foyers tout en haut (données de 2016).", "https://www.ipp.eu/wp-content/uploads/2023/09/Note_IPP_92-OLD.pdf", "Institut des politiques publiques, 2023"],
+    ["Le remplacement de l'ISF par l'IFI a coûté plus de 4 Md€ de recettes en 2022. Depuis, les retours de contribuables aisés dépassent les départs, mais sur quelques centaines de foyers et sans lien de cause à effet démontré.", "https://www.strategie.gouv.fr/sites/strategie.gouv.fr/files/atoms/files/fs-2023-rapport-isf-quatrieme_rapport_complet_17octobre_avis.pdf", "France Stratégie, 2023"]],
+   views:[
+    ["Taxer plus le capital fait partir des contribuables, mais peu : pour une hausse de 4 Md€ sur le 1 % le plus aisé, la valeur ajoutée du pays baisserait d'environ 0,05 %. L'étude ne mesure pas l'optimisation ni l'investissement, qui pourraient peser davantage.", "https://cae-eco.fr/static/pdf/Communique_de_presse_F118_V2.pdf", "Focus du Conseil d'analyse économique, 2025"],
+    ["Le chiffre de 26 % est discuté : il repose sur une seule année et attribue à la personne les bénéfices de sa société. Un plancher de 2 % sans plafonnement risquerait la censure constitutionnelle et pourrait freiner l'investissement dans les entreprises.", "https://www.senat.fr/rap/l24-689/l24-6891.pdf", "Commission des finances du Sénat, 2025"],
+    ["Le rendement d'un impôt plancher de 2 % au-delà de 100 M€ divise les économistes : environ 20 Md€ par an selon Gabriel Zucman, plutôt 5 Md€ selon d'autres, qui anticipent départs et optimisation.", "https://www.moneyvox.fr/actu/105103/budget-bientot-une-nouvelle-taxe-sur-les-hauts-patrimoines", "MoneyVox, 2025"]],
+   values:"Faire contribuer davantage les plus riches ou alléger l'impôt pour favoriser l'investissement : la priorité donnée à l'un ou à l'autre relève de vos valeurs."},
+
   age: {facts:[
     ["Le système de retraite était en déficit de 5,1 Md€ en 2025 ; sans nouvelle réforme, ce déficit se creuserait jusqu'à 2,4 % du PIB en 2070.","https://www.cor-retraites.fr/sites/default/files/2026-06/RA_Part2_Chap3.pdf","Conseil d'orientation des retraites, juin 2026"],
     ["Les dépenses de retraite représentent 14,1 % du PIB (2025), un niveau élevé en comparaison internationale ; cette part resterait quasi stable jusqu'en 2045, puis atteindrait 15,3 % en 2070.","https://www.cor-retraites.fr/sites/default/files/2026-06/RA_Part2_Chap1.pdf","COR, juin 2026"]],
@@ -895,7 +904,7 @@ function quadSvg(sel){
   const near=s?P.filter(p=>!p.me&&p!==s).map(p=>({p,v:convPair(q=>q.p[s.c.id]?q.p[s.c.id][0]:null,q=>q.p[p.c.id]?q.p[p.c.id][0]:null).v})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v).slice(0,2):[];
   const ties=near.map((x,i)=>`<line x1="${s.lx.toFixed(1)}" y1="${s.ly.toFixed(1)}" x2="${x.p.lx.toFixed(1)}" y2="${x.p.ly.toFixed(1)}" class="qtie" stroke-width="${i?2.5:5}"/>`).join("");
   return `<svg viewBox="0 0 ${S0} ${S0+20}" class="quad" role="group" aria-label="Les candidats sur deux axes : économie et société">${frame}${ties}${marks}</svg>
-    ${s?`<p class="small" style="margin:0"><b>${esc(s.c.name)}</b> : ${desc(s)}.${near.length?` Relié aux deux candidats avec qui il ou elle est le plus souvent d'accord : ${near.map(x=>`${esc(x.p.c.name)} (${pctTxt(x.v)})`).join(" et ")}.`:""}</p>`:""}
+    ${s?`<p class="small" style="margin:0"><b>${esc(s.c.name)}</b> : ${desc(s)}.${near.length?` Le plus souvent d'accord avec ${near.map(x=>`${esc(x.p.c.name)} (${pctTxt(x.v)})`).join(" et ")}.`:""}</p>`:""}
     ${ME?`<p class="small" style="margin:0"><b class="mered">Vous</b> : ${desc(ME)}.</p>`:`<p class="small muted" style="margin:0">Répondez au questionnaire pour apparaître sur la matrice.</p>`}`;
 }
 function mapSection(){
@@ -908,7 +917,7 @@ function mapSection(){
     <div id="crankbox" aria-live="polite">${convRank(d,c)}</div>
     <p class="small muted">Accord moyen sur les questions où les deux ont une position sourcée : même réponse = 100 %, réponses opposées = 0 %.</p>
     <div class="stack qbox" style="gap:6px"><h4>Sur deux axes : économie et société</h4>
-      <span class="small muted">Les politistes décrivent l'espace politique avec deux axes : le rôle de l'État dans l'économie, et un axe de société qui va de l'ouverture (immigration, mœurs, Europe) à la fermeté et la souveraineté nationale. Touchez un candidat pour le sélectionner ; le point rouge, c'est vous. La position est une moyenne : deux voisins peuvent s'opposer sur des sujets précis, et deux candidats éloignés être souvent d'accord. Les traits relient ceux qui le sont le plus.</span>
+      <span class="small muted">Touchez un candidat : les traits le relient aux deux avec qui il est le plus souvent d'accord. Sa position, elle, est une moyenne : deux voisins peuvent s'opposer sur des sujets précis. Le point rouge, c'est vous.</span>
       <div id="quadbox">${quadSvg(c)}</div>
       <details class="small"><summary><span class="lk">Comment sont placés les candidats ?</span></summary><p class="muted" style="margin-top:6px">Chaque position est la moyenne des réponses sourcées du candidat aux questions de la Boussole qui relèvent de l'axe. Économie : âge de la retraite, capitalisation, Smic, ISF, succession, dette, effectifs publics, impôts de production, loyers, médecins, prix de l'électricité, choix de l'école. Société : immigration, régularisation, droit du sol, délinquance, vidéosurveillance, cannabis, aide à mourir, Union européenne, autorité à l'école. Contour en pointillés : moins de 5 questions sur un axe. Votre point est calculé de la même façon à partir de vos réponses, sans tenir compte de vos priorités. Ce cadre reprend les deux dimensions du <a href="https://www.chesdata.eu/" target="_blank" rel="noopener">Chapel Hill Expert Survey</a> (économie gauche-droite, et l'axe dit « GAL-TAN », de l'ouverture à la tradition et la souveraineté) et de l'<a href="https://www.sciencespo.fr/cevipof/fr/actualites/quatre-france-politiques-quand-economie-et-immigration-rebattent-les-cartes-du-clivage-gauche-droite/" target="_blank" rel="noopener">analyse du Cevipof</a> ; le placement, lui, est calculé par la Boussole à partir de ses propres questions.</p></details></div>
   </div>`;

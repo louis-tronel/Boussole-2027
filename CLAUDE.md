@@ -9,7 +9,7 @@
   Mélenchon https://melenchon2027.fr/programme/livre/ (6 parties, chapitres) ; Villepin (ci-dessus) ;
   Retailleau https://www.avecretailleau.fr/projet ; Lisnard https://www.unenouvelleenergie.fr/notre-programme/ ;
   Glucksmann : PDF officiel des 42 chantiers (15 oct. 2026, constante GLU) ; suivre aussi https://glucks2027.fr ; Le Pen https://rassemblementnational.fr/22-mesures (vérifier la date : semble être le programme de 2022).
-- État au 23/12/2026. Programme officiel lu : Philippe, Glucksmann (PDF complet), Lisnard (pages du site), Retailleau (thèmes publiés), Attal (page générale),
+- État au 22/12/2026. Programme officiel lu : Philippe, Glucksmann (PDF complet), Lisnard (pages du site), Retailleau (thèmes publiés), Attal (page générale),
   Villepin (cases vides). Mélenchon : 15 chapitres sur 23, reste « Une économie… » chap. 3 et « Le goût du futur » chap. 2 à 7
   (à vérifier là : école, recherche, IA, médecins, cannabis, loyers, droit du sol, recrutements). Le Pen : aucun programme 2027 trouvé sur le site du RN.
 - Sources secondaires (Poligraph, Votons 2027, presse) : seulement pour compléter ce que le programme ne dit pas,
