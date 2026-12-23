@@ -34,3 +34,7 @@
 - Toute nouvelle fonctionnalité doit être facile à trouver : accessible depuis l'accueil et/ou les raccourcis de la page de résultats,
   signalée (pastille « Nouveau » pendant ~2 semaines via `isNew("AAAA-MM-JJ")`), et testée sur mobile (390 px) en clair et en sombre.
 - Toujours un moyen évident de revenir en arrière (lien « ← Accueil », bouton retour) ; pas de section cachée en bas de page sans raccourci.
+
+## À compléter
+- Questions ajoutées le 23/12/2026 (parcours commun porté à 25) : `secu`, `univ`, `agri`, `climat`. Il manque leur encadré EXP (faits et analyses sourcés).
+- Positions à confirmer dans les programmes officiels : Attal, Philippe et Le Pen sur `agri` et `secu`, Mélenchon et Villepin sur les quatre. Cases vides : `secu` Glucksmann, Lisnard ; `univ` Lisnard (sources contradictoires), Villepin ; `agri` Villepin ; `climat` Retailleau.
