@@ -38,3 +38,4 @@
 ## À compléter
 - Questions ajoutées le 23/12/2026 (parcours commun porté à 25) : `secu`, `univ`, `agri`, `climat`. Il manque leur encadré EXP (faits et analyses sourcés).
 - Positions à confirmer dans les programmes officiels : Attal, Philippe et Le Pen sur `agri` et `secu`, Mélenchon et Villepin sur les quatre. Cases vides : `secu` Glucksmann, Lisnard ; `univ` Lisnard (sources contradictoires), Villepin ; `agri` Villepin ; `climat` Retailleau.
+- Logement : question `constr` ajoutée le 23/12/2026 dans le parcours commun ; `defeu` est passée en départage. Confirmer dans les programmes officiels : Villepin, Lisnard, Le Pen, Mélenchon.
