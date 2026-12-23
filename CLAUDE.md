@@ -10,8 +10,8 @@
   Retailleau https://www.avecretailleau.fr/projet ; Lisnard https://www.unenouvelleenergie.fr/notre-programme/ ;
   Glucksmann : PDF officiel des 42 chantiers (15 oct. 2026, constante GLU) ; suivre aussi https://glucks2027.fr ; Le Pen https://rassemblementnational.fr/22-mesures (vérifier la date : semble être le programme de 2022).
 - État au 22/12/2026. Programme officiel lu : Philippe, Glucksmann (PDF complet), Lisnard (pages du site), Retailleau (thèmes publiés), Attal (page générale),
-  Villepin (cases vides). Mélenchon : 15 chapitres sur 23, reste « Une économie… » chap. 3 et « Le goût du futur » chap. 2 à 7
-  (à vérifier là : école, recherche, IA, médecins, cannabis, loyers, droit du sol, recrutements). Le Pen : aucun programme 2027 trouvé sur le site du RN.
+  Villepin (cases vides). Mélenchon : 18 chapitres sur 23 au 24/12, reste « Une économie… » chap. 3 et « Le goût du futur » chap. 3, 5, 6, 7
+  (à vérifier là : IA, loyers, logement, 100 % Sécu, droit du sol, recrutements). Le Pen : aucun programme 2027 trouvé sur le site du RN.
 - Sources secondaires (Poligraph, Votons 2027, presse) : seulement pour compléter ce que le programme ne dit pas,
   ou quand le candidat n'a pas encore publié de programme. Le préciser dans le résumé si utile.
 - **Sans source, pas de position.** Si le programme est muet sur un sujet, laisser la case vide plutôt que déduire.
@@ -36,6 +36,6 @@
 - Toujours un moyen évident de revenir en arrière (lien « ← Accueil », bouton retour) ; pas de section cachée en bas de page sans raccourci.
 
 ## À compléter
-- Questions ajoutées le 23/12/2026 (parcours commun porté à 25) : `secu`, `univ`, `agri`, `climat`. Il manque leur encadré EXP (faits et analyses sourcés).
-- Positions à confirmer dans les programmes officiels : Attal, Philippe et Le Pen sur `agri` et `secu`, Mélenchon et Villepin sur les quatre. Cases vides : `secu` Glucksmann, Lisnard ; `univ` Lisnard (sources contradictoires), Villepin ; `agri` Villepin ; `climat` Retailleau.
-- Logement : question `constr` ajoutée le 23/12/2026 dans le parcours commun ; `defeu` est passée en départage. Confirmer dans les programmes officiels : Villepin, Lisnard, Le Pen, Mélenchon.
+- Questions ajoutées le 23/12/2026 (parcours commun à 25) : `secu`, `univ`, `agri`, `climat`, `constr`. Encadrés EXP faits.
+- Positions encore issues de sources secondaires, à confirmer dans un programme officiel : `secu` Mélenchon, Villepin (chap. 13), Retailleau, Le Pen, Attal (décision passée, son programme est muet) ; `univ` Attal, Philippe, Le Pen ; `agri` Attal (programme du parti), Le Pen ; `climat` Lisnard, Le Pen ; `constr` Mélenchon, Lisnard, Le Pen.
+- Cases vides : `secu` Glucksmann, Lisnard ; `univ` Lisnard (sources contradictoires), Villepin ; `climat` Retailleau (thème Écologie « à venir » sur son site).
